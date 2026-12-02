@@ -20,7 +20,11 @@ import argparse
 import datetime
 import json
 import re
+import shlex
 import sys
+from pathlib import Path
+
+from harness_manifest_builder import LOOP_DEFAULTS, installed_skills
 
 SCHEMA = "agent-harness/plan.v1"
 
@@ -69,7 +73,7 @@ def build_task(idx, skill, goal, defaults):
     checks = []
     tool_cmds = []
     for tool in skill.get("tools", []):
-        tool_cmds.append("python3 %s --help  # discover flags first" % tool["script"])
+        tool_cmds.append("python3 %s --help  # discover flags first" % shlex.quote(tool["script"]))
         checks.extend(tool.get("verification", []))
     if not checks:
         checks.append({
@@ -127,12 +131,51 @@ SAMPLE_PLAN = {
 }
 
 
+def load_manifest(path, plugin_roots):
+    skill_dir = Path(__file__).resolve().parents[1]
+    own_root = skill_dir.parent.parent
+    if path:
+        path = Path(path).resolve()
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        if path.parent != skill_dir / "assets" / "harnesses":
+            if plugin_roots:
+                raise ValueError("Use --plugin-root with installed skills or a bundled domain")
+            return manifest
+
+        # Bundled upstream catalogs describe a domain, not the consumer's filesystem.
+        # A checkout and the versioned marketplace cache use different peer layouts.
+        domain = manifest["domain"]
+        peer_name = {"engineering-team": "engineering", "c-level-advisor": "c-level",
+                     "product-team": "product", "project-management": "pm"}.get(domain, domain)
+        if not plugin_roots:
+            for peer in (own_root.parent / peer_name,
+                         own_root.parent.parent / peer_name / own_root.name):
+                if (peer / "skills").is_dir():
+                    plugin_roots = [peer]
+                    break
+        skills = installed_skills([own_root, *plugin_roots])
+        names = {skill["name"] for skill in manifest["skills"]}
+        skills = [s for s in skills if s["name"] in names or
+                  peer_name in (Path(s["path"]).parents[1].name,
+                                Path(s["path"]).parents[2].name)]
+        if not skills:
+            raise ValueError(f"No installed skills for {domain}. Pass its installed --plugin-root.")
+        return {**manifest, "skills": skills, "skill_count": len(skills)}
+
+    return {"domain": "installed", "loop_defaults": LOOP_DEFAULTS,
+            "skills": installed_skills([own_root, *plugin_roots])}
+
+
 def main():
     ap = argparse.ArgumentParser(
         description="Compile a goal into a verifiable task plan from a domain "
                     "harness manifest.")
     ap.add_argument("--goal", help="The goal statement to compile.")
     ap.add_argument("--manifest", help="Path to a harness manifest JSON.")
+    ap.add_argument("--plugin-root", action="append", default=[], metavar="DIR",
+                    help="Include an installed plugin alongside george-core (repeatable).")
+    ap.add_argument("--check", action="append", default=[], metavar="COMMAND",
+                    help="Outcome check to run in the consumer project. Requires --max-tasks 1.")
     ap.add_argument("--max-tasks", type=int, default=5)
     ap.add_argument("--min-score", type=int, default=2,
                     help="Minimum match score for a skill to become a task.")
@@ -145,8 +188,10 @@ def main():
     if args.sample:
         print(json.dumps(SAMPLE_PLAN, indent=2))
         return 0
-    if not args.goal or not args.manifest:
-        ap.error("--goal and --manifest are required (or use --sample)")
+    if not args.goal:
+        ap.error("--goal is required (or use --sample)")
+    if args.check and args.max_tasks != 1:
+        ap.error("--check applies to one task; specify --max-tasks 1")
 
     goal_tokens = tokenize(args.goal)
     if len(goal_tokens) < 4:
@@ -158,8 +203,10 @@ def main():
         }, indent=2))
         return 3
 
-    with open(args.manifest, encoding="utf-8") as f:
-        manifest = json.load(f)
+    try:
+        manifest = load_manifest(args.manifest, args.plugin_root)
+    except (ValueError, OSError) as exc:
+        ap.error(str(exc))
     defaults = manifest.get("loop_defaults", {})
 
     scored = []
@@ -185,6 +232,10 @@ def main():
 
     tasks = [build_task(i + 1, sk, args.goal, defaults)
              for i, (_, _, _, sk) in enumerate(eligible[: args.max_tasks])]
+    if args.check:
+        checks = [c for c in tasks[0]["verification"] if c.get("kind") != "manual-evidence"]
+        tasks[0]["verification"] = checks + [
+            {"cmd": cmd, "expect_exit": 0, "kind": "outcome"} for cmd in args.check]
 
     plan = {
         "schema": SCHEMA,

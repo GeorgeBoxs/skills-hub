@@ -5,7 +5,7 @@ Personal hub of Claude Code and Codex skills: **the single marketplace that all 
 ## Layout
 
 ```
-.claude-plugin/marketplace.json   # marketplace manifest (11 plugins, 112 skills)
+.claude-plugin/marketplace.json   # marketplace manifest (11 plugins, 116 skills)
 plugins/
   george-core/   # own skills (6)
   design/        # design and UX (7)
@@ -13,7 +13,7 @@ plugins/
   product/       # product (9)
   growth/        # growth and marketing (13)
   security/      # cybersecurity (10)
-  engineering/   # engineering (13)
+  engineering/   # engineering (17)
   business/      # sales, revops, customer success (4)
   c-level/       # virtual C-suite and strategy (32)
   finance/       # finance and SaaS metrics (3)
@@ -67,6 +67,8 @@ template's default `enabledPlugins` — install them as needed:
 - A new upstream source = a new entry in `sources.lock` (repo, branch, sha, mappings).
 - Repo-specific skills (such as `repo-conventions`) do **not** belong here — they live in their own project's `.claude/skills/`.
 
-## Licenses
+## Engineering integrations
 
-The vendored skills are MIT-licensed, from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills); see `THIRD_PARTY_NOTICES.md` and the exact pin in `sources.lock`.
+Engineering includes paired regression evals, local transcript verification, Superpowers' verification-before-completion and Addy Osmani's source-driven-development. The sync PR reports three deterministic consumer checks. Run them locally with `python3 scripts/consumer_pilot.py`. Use `--baseline <hub-checkout>` for comparison and `--template <startup-template-checkout>` to exercise a clean clone of the actual consumer.
+
+Upstream licenses and attribution are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Exact revisions and mappings are in [sources.lock](sources.lock).

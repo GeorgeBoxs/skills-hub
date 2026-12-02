@@ -85,6 +85,7 @@ def cmd_init(args):
         "tasks": [{
             "id": t["id"],
             "skill": t.get("skill"),
+            "skill_path": t.get("skill_path"),
             "objective": t.get("objective"),
             "verification": t.get("verification", []),
             "max_attempts": t.get("max_attempts", 3),
@@ -117,6 +118,7 @@ def directive(state):
     for t in state["tasks"]:
         if t["status"] in ("pending", "in_progress"):
             return {"action": "execute", "task": t["id"],
+                    "skill_path": t.get("skill_path"),
                     "objective": t["objective"],
                     "attempt": t["attempts"] + 1,
                     "max_attempts": t["max_attempts"],
@@ -147,6 +149,14 @@ def cmd_record(args):
     if task["status"] in ("verified", "escalated"):
         return emit({"error": "task %s is %s; recording on it is invalid"
                      % (task["id"], task["status"])}, 6)
+    if args.phase == "verify" and args.exit_code == 0 and any(
+        check.get("kind") == "outcome" for check in task["verification"]
+    ):
+        latest = task["evidence"][-1] if task["evidence"] else {}
+        if latest.get("phase") != "verify-run" or not all(
+            check["passed"] for check in latest["checks"]
+        ):
+            return emit({"error": "Run verify to collect the project outcome before recording evidence"}, 6)
 
     state["iteration"] += 1
     entry = {"at": now(), "phase": args.phase, "exit_code": args.exit_code,
