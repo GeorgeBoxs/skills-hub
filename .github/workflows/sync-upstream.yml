@@ -24,6 +24,7 @@ jobs:
     outputs:
       patch: ${{ steps.upload.outputs.artifact-id }}
       report: ${{ steps.report.outputs.markdown }}
+      security: ${{ steps.audit.outcome }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -54,6 +55,41 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+      - name: Check out the NVIDIA scanner and its dependency lock
+        uses: actions/checkout@v6
+        with:
+          repository: NVIDIA/SkillSpector
+          ref: d695bf06922eabf07ba2c4bc0c91d4af932c512a # v2.13.8
+          path: .ci-tools/skillspector
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned scanner
+        working-directory: .ci-tools/skillspector
+        run: |
+          python -m pip install uv==0.11.23
+          uv sync --frozen --no-dev --python "$pythonLocation/bin/python"
+
+      - name: Scan changed skills before executing their tools
+        id: audit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: |
+          python scripts/scan_skill_updates.py --base "$BASE_SHA" \
+            --scanner .ci-tools/skillspector/.venv/bin/skillspector \
+            --reports "$RUNNER_TEMP/skill-reports"
+
+      - name: Save security evidence
+        if: ${{ !cancelled() && (steps.audit.outcome == 'success' || steps.audit.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-security-reports
+          path: ${{ runner.temp }}/skill-reports/
+          retention-days: 7
+
       - name: Run consumer pilot
         run: python3 scripts/consumer_pilot.py --baseline "$RUNNER_TEMP/baseline" --report "$RUNNER_TEMP/pilot.md"
 
@@ -61,6 +97,9 @@ jobs:
         id: report
         if: always()
         run: |
+          if [ -f "$RUNNER_TEMP/skill-reports/summary.md" ]; then
+            cat "$RUNNER_TEMP/skill-reports/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ ! -f "$RUNNER_TEMP/pilot.md" ]; then
             echo "Consumer pilot did not finish. See the run log." > "$RUNNER_TEMP/pilot.md"
           fi
@@ -95,10 +134,13 @@ jobs:
         env:
           PILOT_RESULT: ${{ needs.verify.result }}
           PILOT_REPORT: ${{ needs.verify.outputs.report }}
+          SECURITY_RESULT: ${{ needs.verify.outputs.security }}
         run: |
           git apply --allow-empty --binary "$RUNNER_TEMP/upstream/sync.patch"
           {
             echo 'Review the skill diffs before merging. Merging releases the update to consumers.'
+            echo
+            echo "NVIDIA SkillSpector: $SECURITY_RESULT. See the security report artifact in the Actions run."
             echo
             echo "$PILOT_REPORT"
             echo
