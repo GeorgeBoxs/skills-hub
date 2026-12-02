@@ -69,6 +69,6 @@ template's default `enabledPlugins` — install them as needed:
 
 ## Engineering integrations
 
-Engineering includes paired regression evals, local transcript verification, Superpowers' verification-before-completion and Addy Osmani's source-driven-development. The sync PR reports three deterministic consumer checks. Run them locally with `python3 scripts/consumer_pilot.py`. Use `--baseline <hub-checkout>` for comparison and `--template <startup-template-checkout>` to exercise a clean clone of the actual consumer.
+Engineering includes paired regression evals, local transcript verification, Superpowers' verification-before-completion and Addy Osmani's source-driven-development. The sync PR reports five deterministic consumer checks. Run them locally with `python3 scripts/consumer_pilot.py`. Use `--baseline <hub-checkout>` for comparison and `--template <startup-template-checkout>` to exercise a clean clone of the actual consumer.
 
 Upstream licenses and attribution are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Exact revisions and mappings are in [sources.lock](sources.lock).

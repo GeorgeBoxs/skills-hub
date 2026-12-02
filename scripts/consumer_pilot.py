@@ -67,6 +67,49 @@ def bug_evidence(project, core, engineering):
             project, expected=4 if proc.returncode else 0)
 
 
+def run_control(scripts, project, action, *args, expected=0):
+    return json.loads(run([sys.executable, scripts / "loop_controller.py", action,
+                           "--state", "state.json", *args], project, expected))
+
+
+def smoke_only(project, core, engineering):
+    scripts = core / "skills/agent-harness/scripts"
+    run([sys.executable, scripts / "goal_compiler.py", "--goal",
+         "choose design references for dashboard typography", "--max-tasks", "1",
+         "--out", "plan.json"], project)
+    run_control(scripts, project, "init", "--plan", "plan.json")
+    run_control(scripts, project, "record", "--task", "T1", "--phase", "execute", "--exit-code", "0")
+    result = run_control(scripts, project, "verify", "--task", "T1")
+    require(result["status"] == "verifying", "CLI help alone verified a task")
+    run_control(scripts, project, "close", expected=4)
+    # Resume the same on-disk evidence with the status written by the previous release.
+    state_file = project / "state.json"
+    state = json.loads(state_file.read_text())
+    state["tasks"][0]["status"] = "verified"
+    state_file.write_text(json.dumps(state))
+    run_control(scripts, project, "close", expected=4)
+    require(run_control(scripts, project, "next").get("manual_evidence_required"),
+            "resuming an older smoke-only verification lost the evidence request")
+    run_control(scripts, project, "record", "--task", "T1", "--phase", "verify",
+                "--exit-code", "0", expected=6)
+    # Produce and inspect the actual design reference before recording manual evidence.
+    design_reference(project, core, engineering)
+    run_control(scripts, project, "record", "--task", "T1", "--phase", "verify",
+                "--exit-code", "0", "--evidence", "Inspected Stripe brief: purple accent and Dashboard overview")
+    require(run_control(scripts, project, "close")["verdict"] == "CLOSED", "manual outcome did not close")
+
+
+def marketing_discovery(project, core, engineering):
+    harness = core / "skills/agent-harness"
+    plan = json.loads(run([sys.executable, harness / "scripts/goal_compiler.py",
+                           "--manifest", harness / "assets/harnesses/marketing-skill.json",
+                           "--goal", "run technical SEO audit for keywords indexing",
+                           "--max-tasks", "1"], project))
+    selected = plan["tasks"][0]
+    require(selected["skill"] == "seo-audit" and (Path(selected["skill_path"]) / "SKILL.md").is_file(),
+            "marketing domain failed to resolve the installed seo-audit")
+
+
 def resume_task(project, core, engineering):
     scripts = core / "skills/agent-harness/scripts"
     legacy = json.loads(run([sys.executable, scripts / "goal_compiler.py", "--goal",
@@ -87,8 +130,7 @@ def resume_task(project, core, engineering):
     (project / "plan.json").write_text(json.dumps(plan))
 
     def control(action, *args, expected=0):
-        return json.loads(run([sys.executable, scripts / "loop_controller.py", action,
-                               "--state", "state.json", *args], project, expected))
+        return run_control(scripts, project, action, *args, expected=expected)
 
     control("init", "--plan", "plan.json")
     require(control("next")["skill_path"] == str(skill), "execute directive lost installed skill")
@@ -109,13 +151,14 @@ def resume_task(project, core, engineering):
             "missing verified outcome in handoff")
 
 
-CASES = {"design-reference": design_reference, "bug-fix-evidence": bug_evidence, "resume-task": resume_task}
+CASES = {"design-reference": design_reference, "bug-fix-evidence": bug_evidence, "resume-task": resume_task,
+         "smoke-only-needs-outcome": smoke_only, "marketing-skill-discovery": marketing_discovery}
 
 
 def evaluate(hub, tmp, template):
     installs = {}
     marketplace = json.loads((hub / ".claude-plugin/marketplace.json").read_text())
-    for name in ("george-core", "engineering"):
+    for name in ("george-core", "engineering", "growth"):
         entry = next(plugin for plugin in marketplace["plugins"] if plugin["name"] == name)
         dest = tmp / "plugin cache" / "skills-hub" / name / "local"
         shutil.copytree(hub / entry["source"], dest)
@@ -127,7 +170,7 @@ def evaluate(hub, tmp, template):
             run(["git", "clone", "--quiet", "--no-local", str(template.resolve()), str(project)], tmp)
             settings = json.loads((project / ".claude/settings.json").read_text())
             require(all(settings["enabledPlugins"].get(f"{p}@skills-hub") for p in installs),
-                    "template does not enable both pilot plugins")
+                    "template does not enable the pilot plugins")
         else:
             project.mkdir()
             run(["git", "init", "--quiet"], project)
