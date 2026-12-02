@@ -9,6 +9,7 @@ have no mapping yet are listed with their descriptions as candidates to
 vendor. Results are summarized in SYNC_NOTES.md so the sync PR diff carries
 its own review notes. Stdlib only; requires git.
 """
+import errno
 import json
 import re
 import shutil
@@ -16,6 +17,9 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +29,23 @@ LOCK_PATH = ROOT / "sources.lock"
 def run(*args: str, cwd: str | None = None) -> str:
     res = subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True)
     return res.stdout.strip()
+
+
+@contextmanager
+def temporary_clone() -> Iterator[str]:
+    directory = tempfile.TemporaryDirectory(prefix="skills-hub-sync-")
+    try:
+        yield directory.name
+    finally:
+        for attempt in range(3):
+            try:
+                directory.cleanup()
+                break
+            except OSError as err:
+                if err.errno != errno.ENOTEMPTY or attempt == 2:
+                    raise
+                print(f"Temporary clone still not empty; retrying cleanup: {err}", file=sys.stderr)
+                time.sleep(0.25 * (attempt + 1))
 
 
 def added_skill_dirs(clone: str, old_sha: str) -> list[str]:
@@ -111,8 +132,10 @@ def main() -> int:
     for source in lock["sources"]:
         repo = source["repo"]
         branch = source.get("branch", "main")
-        with tempfile.TemporaryDirectory() as tmp:
-            run("git", "clone", "--depth", "1", "--branch", branch, repo, tmp)
+        with temporary_clone() as tmp:
+            # A disposable clone does not need maintenance that can outlive fetch.
+            run("git", "clone", "-c", "maintenance.auto=false",
+                "--depth", "1", "--branch", branch, repo, tmp)
             new_sha = run("git", "-C", tmp, "rev-parse", "HEAD")
             old_sha = source.get("sha", "")
 
