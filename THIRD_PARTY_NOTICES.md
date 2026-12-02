@@ -2,10 +2,15 @@
 
 Skills under `plugins/business`, `plugins/c-level`, `plugins/design`,
 `plugins/engineering`, `plugins/security`, `plugins/finance`, `plugins/growth`,
-`plugins/landing-cro`, `plugins/pm` and `plugins/product` are vendored from
+`plugins/landing-cro`, `plugins/pm` and `plugins/product` are vendored, with the two exceptions below, from
 [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills)
 (see `sources.lock` for the exact pinned commit and per-skill mapping) and are
 redistributed under the MIT License reproduced below.
+
+Two engineering skills use the same MIT permission notice and warranty disclaimer below.
+
+- `verification-before-completion` — Copyright (c) 2025 Jesse Vincent. [Superpowers](https://github.com/obra/superpowers)
+- `source-driven-development` — Copyright (c) 2025 Addy Osmani. [Agent Skills](https://github.com/addyosmani/agent-skills)
 
 Skills under `plugins/george-core` are original work of this repository's owner, except
 the design style descriptors in

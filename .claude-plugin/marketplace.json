@@ -8,7 +8,7 @@
   "homepage": "https://github.com/GeorgeBoxs/skills-hub",
   "repository": "https://github.com/GeorgeBoxs/skills-hub",
   "metadata": {
-    "description": "112 skills in 11 domain plugins. Updates follow reviewed commits on main; enable marketplace auto-update in your agent."
+    "description": "116 skills in 11 domain plugins. Updates follow reviewed commits on main; enable marketplace auto-update in your agent."
   },
   "plugins": [
     {
@@ -90,7 +90,7 @@
     {
       "name": "engineering",
       "source": "./plugins/engineering",
-      "description": "Engineering: agent-workflow-designer, api-design-reviewer, api-test-suite-builder, ci-cd-pipeline-builder, database-designer, sql-database-assistant, migration-architect, monorepo-navigator, env-secrets-manager, git-worktree-manager, pr-review-expert, spec-driven-workflow, tech-debt-tracker.",
+      "description": "Engineering: agent-workflow-designer, api-design-reviewer, api-test-suite-builder, ci-cd-pipeline-builder, database-designer, sql-database-assistant, migration-architect, monorepo-navigator, env-secrets-manager, git-worktree-manager, pr-review-expert, spec-driven-workflow, tech-debt-tracker, agent-regression-evals, agent-run-forensics, verification-before-completion, source-driven-development.",
       "category": "engineering",
       "keywords": [
         "engineering",

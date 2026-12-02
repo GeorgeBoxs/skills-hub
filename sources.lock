@@ -430,6 +430,14 @@
         {
           "from": "engineering/skills/skill-security-auditor",
           "to": "plugins/security/skills/skill-security-auditor"
+        },
+        {
+          "from": "engineering/skills/agent-regression-evals",
+          "to": "plugins/engineering/skills/agent-regression-evals"
+        },
+        {
+          "from": "engineering/skills/agent-run-forensics",
+          "to": "plugins/engineering/skills/agent-run-forensics"
         }
       ]
     },
@@ -440,6 +448,30 @@
       "kind": "design-catalog",
       "sha": "fcc70284932276d085f01ef9f83edde90b1258cb",
       "mappings": []
+    },
+    {
+      "name": "obra-superpowers",
+      "repo": "https://github.com/obra/superpowers.git",
+      "branch": "main",
+      "sha": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "mappings": [
+        {
+          "from": "skills/verification-before-completion",
+          "to": "plugins/engineering/skills/verification-before-completion"
+        }
+      ]
+    },
+    {
+      "name": "addyosmani-agent-skills",
+      "repo": "https://github.com/addyosmani/agent-skills.git",
+      "branch": "main",
+      "sha": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "mappings": [
+        {
+          "from": "skills/source-driven-development",
+          "to": "plugins/engineering/skills/source-driven-development"
+        }
+      ]
     }
   ]
 }

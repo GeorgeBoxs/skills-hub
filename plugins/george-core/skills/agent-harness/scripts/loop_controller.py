@@ -32,6 +32,7 @@ import argparse
 import datetime
 import json
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -45,9 +46,32 @@ def now():
         "%Y-%m-%dT%H:%M:%SZ")
 
 
+def is_outcome_check(check):
+    if check.get("kind") in ("smoke", "manual-evidence"):
+        return False
+    try:
+        words = shlex.split(check["cmd"], comments=True)
+    except ValueError:
+        # Leave shell syntax and exit-code handling to verify.
+        return True
+    return bool(words) and words[-1] not in ("--help", "-h")
+
+
+def checks_passed(task):
+    last = task["evidence"][-1] if task["evidence"] else {}
+    return last.get("phase") == "verify-run" and all(c["passed"] for c in last["checks"])
+
+
 def load(path):
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        data = json.load(f)
+    # Older controllers marked open tasks verified after only running tool help.
+    if data.get("schema") == STATE_SCHEMA and data.get("status") == "open":
+        for task in data["tasks"]:
+            if (task["status"] == "verified" and checks_passed(task)
+                    and not any(map(is_outcome_check, task["verification"]))):
+                task["status"] = "verifying"
+    return data
 
 
 def save(state, path):
@@ -85,6 +109,7 @@ def cmd_init(args):
         "tasks": [{
             "id": t["id"],
             "skill": t.get("skill"),
+            "skill_path": t.get("skill_path"),
             "objective": t.get("objective"),
             "verification": t.get("verification", []),
             "max_attempts": t.get("max_attempts", 3),
@@ -117,16 +142,20 @@ def directive(state):
     for t in state["tasks"]:
         if t["status"] in ("pending", "in_progress"):
             return {"action": "execute", "task": t["id"],
+                    "skill_path": t.get("skill_path"),
                     "objective": t["objective"],
                     "attempt": t["attempts"] + 1,
                     "max_attempts": t["max_attempts"],
                     "then": "record --phase execute --exit-code <code>"}, 0
         if t["status"] == "verifying":
+            if checks_passed(t):
+                return {"action": "verify", "task": t["id"], "manual_evidence_required": True,
+                        "rule": "inspect the task result and record --phase verify "
+                                "--exit-code 0 --evidence '<observed outcome>'"}, 0
             return {"action": "verify", "task": t["id"],
                     "checks": t["verification"],
-                    "rule": "run every check; ALL must meet expect_exit; then "
-                            "record --phase verify with the worst exit code "
-                            "and an --evidence line naming what you observed"}, 0
+                    "rule": "run verify --state <state> --task <task> from the "
+                            "consumer project to collect check results"}, 0
     return {"action": "close",
             "detail": "all tasks verified — run `close` to emit the handoff"}, 0
 
@@ -147,6 +176,12 @@ def cmd_record(args):
     if task["status"] in ("verified", "escalated"):
         return emit({"error": "task %s is %s; recording on it is invalid"
                      % (task["id"], task["status"])}, 6)
+    if args.phase == "verify" and args.exit_code == 0:
+        runnable = [c for c in task["verification"] if c.get("kind") != "manual-evidence"]
+        requires_run = any(c.get("kind") == "outcome" for c in runnable) or (
+            runnable and not any(map(is_outcome_check, runnable)))
+        if requires_run and not checks_passed(task):
+            return emit({"error": "Run verify before recording manual outcome evidence"}, 6)
 
     state["iteration"] += 1
     entry = {"at": now(), "phase": args.phase, "exit_code": args.exit_code,
@@ -160,8 +195,7 @@ def cmd_record(args):
         if ok:
             task["status"] = "verifying"
             result = {"task": task["id"], "status": "verifying",
-                      "next": "run the verification checks, then record "
-                              "--phase verify"}
+                      "next": "run verify for this task in the consumer project"}
             code = 0
         else:
             code, result = _fail(task)
@@ -171,7 +205,7 @@ def cmd_record(args):
                                   "(status=%s); execute must succeed first"
                          % (task["id"], task["status"])}, 6)
         if ok:
-            if not args.evidence:
+            if not (args.evidence or "").strip():
                 return emit({"error": "a passing verify record requires "
                                       "--evidence naming what was observed "
                                       "(no verification theater)"}, 6)
@@ -239,22 +273,16 @@ def cmd_verify(args):
 
     manual = [c for c in task["verification"]
               if c.get("kind") == "manual-evidence"]
-    if worst == 0 and runnable and not manual:
+    if worst == 0 and any(map(is_outcome_check, runnable)) and not manual:
         task["status"] = "verified"
         result = {"task": task["id"], "status": "verified",
                   "checks_run": len(results)}
         code = 0
-    elif worst == 0 and manual:
+    elif worst == 0:
         result = {"task": task["id"], "status": "verifying",
                   "checks_run": len(results),
-                  "detail": "executable checks pass; a manual-evidence check "
-                            "remains — record --phase verify --exit-code 0 "
-                            "--evidence '<what you observed>' to finish"}
-        code = 0
-    elif not runnable:
-        result = {"task": task["id"], "status": "verifying",
-                  "detail": "no executable checks; record --phase verify "
-                            "with --evidence instead"}
+                  "detail": "inspect the task result and record --phase verify "
+                            "--exit-code 0 --evidence '<observed outcome>' to finish"}
         code = 0
     else:
         code, result = _fail(task)
@@ -344,6 +372,7 @@ def run_sample():
          "--evidence", "check failed: unexpected output"],
         ["record", "--state", state_path, "--task", "T1",
          "--phase", "execute", "--exit-code", "0"],
+        ["verify", "--state", state_path, "--task", "T1"],
         ["record", "--state", state_path, "--task", "T1",
          "--phase", "verify", "--exit-code", "0",
          "--evidence", "smoke check exit 0, output matches objective"],

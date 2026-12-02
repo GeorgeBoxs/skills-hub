@@ -17,7 +17,9 @@ import datetime
 import json
 import os
 import re
+import shlex
 import sys
+from pathlib import Path
 
 SCHEMA = "agent-harness/manifest.v1"
 
@@ -105,7 +107,7 @@ def scan_skill(skill_dir, skill_md, repo_root):
     text = read_text(skill_md)
     meta = parse_frontmatter(text)
     body = text.lower()
-    rel_dir = os.path.relpath(skill_dir, repo_root)
+    rel_dir = os.path.relpath(skill_dir, repo_root) if repo_root else str(skill_dir)
 
     tools = []
     scripts_dir = os.path.join(skill_dir, "scripts")
@@ -120,13 +122,16 @@ def scan_skill(skill_dir, skill_md, repo_root):
             script_paths.append(os.path.join(skill_dir, fn))
 
     for sp in script_paths:
-        rel = os.path.relpath(sp, repo_root)
+        rel = os.path.relpath(sp, repo_root) if repo_root else sp
         src = read_text(sp)
+        if repo_root is None and not ("__main__" in src and "argparse" in src):
+            continue
         tools.append({
             "script": rel,
             "wired": os.path.basename(sp) in text,
             "supports_sample": "--sample" in src,
-            "verification": build_checks(rel, src),
+            # Some tools intentionally demonstrate failure in their samples.
+            "verification": build_checks(rel, src if repo_root else ""),
         })
 
     signals = {k: bool(re.search(rx, body)) for k, rx in SIGNALS.items()}
@@ -142,12 +147,27 @@ def scan_skill(skill_dir, skill_md, repo_root):
 
 
 def build_checks(rel_script, src):
+    rel_script = shlex.quote(rel_script)
     checks = [{"cmd": "python3 %s --help" % rel_script, "expect_exit": 0,
                "kind": "smoke"}]
     if "--sample" in src:
         checks.append({"cmd": "python3 %s --sample" % rel_script,
                        "expect_exit": 0, "kind": "sample"})
     return checks
+
+
+def installed_skills(plugin_roots):
+    """Only direct skill entries are installable. Nested examples are not skills."""
+    skills = {}
+    for root in dict.fromkeys(Path(p).resolve() for p in plugin_roots):
+        if not (root / "skills").is_dir():
+            raise ValueError(f"No installed skills directory under {root}")
+        for doc in sorted((root / "skills").glob("*/SKILL.md")):
+            skill = scan_skill(doc.parent, doc, None)
+            if skill["name"] in skills:
+                raise ValueError(f"Ambiguous installed skill {skill['name']!r} in {root}")
+            skills[skill["name"]] = skill
+    return list(skills.values())
 
 
 def build_manifest(domain_path, repo_root, timestamp=True):

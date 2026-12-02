@@ -1,6 +1,6 @@
 ---
 name: agent-harness
-description: "Turn any domain folder of skills into a bounded agentic loop: compile a goal into a verifiable task plan, execute tasks with the domain's own tools, verify every task with machine-run checks, retry with caps, escalate to a human when budgets exhaust, and refuse to close until everything is verified or explicitly waived. Use when you want an agent or subagent to pick up a goal and drive it to a verified close across one of this repo's 18 domains ('run this goal through the engineering harness', 'set up an agentic loop for marketing work', 'make the finance domain self-verifying'). NOT for authoring Claude Code Workflow-tool .js scripts (workflow-builder), N-agent tournaments on one task (agenthub), single-file metric optimization (autoresearch-agent), or discovering published loop recipes (loop-library)."
+description: "Turn any domain folder of skills into a bounded agentic loop: compile a goal into a verifiable task plan, execute tasks with the domain's own tools, verify every task with machine-run checks, retry with caps, escalate to a human when budgets exhaust, and refuse to close until everything is verified or explicitly waived. Use to run a task with the skills installed in a consumer project and resume it from disk."
 ---
 
 # Agent Harness
@@ -17,43 +17,38 @@ GOAL → goal_compiler → PLAN → loop_controller: [execute → verify]* → C
                                      └── ESCALATE on exhausted budgets — never fake success
 ```
 
-Three layers, all JSON: a committed per-domain **manifest** (what skills/tools/checks
-exist), a per-goal **plan** (which tasks, which verifications, what "done" means), and a
-per-run **state file** (the single source of truth; a fresh session resumes from it alone).
+## Run from the consumer project
 
-## Quick start
+Use the directory containing this installed SKILL.md as `HARNESS`. Keep your working directory at the root of the project. The compiler discovers the skills shipped alongside the harness. To include another enabled plugin, pass its actual installation directory with `--plugin-root`. A bundled domain JSON selects installed skills in that domain. For an SEO audit, select `assets/harnesses/marketing-skill.json`; the harness resolves the installed `growth` plugin. A custom manifest keeps its own paths and checks.
 
 ```bash
-# 0. Pick the domain manifest (18 committed under assets/harnesses/, e.g. engineering-team.json)
-ls assets/harnesses/
-
-# 1. Compile the goal (refuses vague goals with exit 3 + forcing questions)
-python3 scripts/goal_compiler.py \
-  --goal "audit the payments service and design an SLO with an error budget" \
-  --manifest assets/harnesses/engineering.json --out plan.json
-
-# 2. Initialize the loop state
-python3 scripts/loop_controller.py init --plan plan.json --state .agent-harness/state.json
-
-# 3. Drive the loop — repeat until directive is "close" or "escalate"
-python3 scripts/loop_controller.py next --state .agent-harness/state.json
-#    → {"action": "execute", "task": "T1", ...}: open the task's skill (SKILL.md at
-#      skill_path), do the work with its tools, then:
-python3 scripts/loop_controller.py record --state .agent-harness/state.json \
-  --task T1 --phase execute --exit-code 0
-#    → the controller runs the task's checks ITSELF (subprocess, timeout, evidence log):
-python3 scripts/loop_controller.py verify --state .agent-harness/state.json --task T1 --cwd <repo-root>
-
-# 4. Close — refused (exit 4) while any task is unverified and unwaived
-python3 scripts/loop_controller.py close --state .agent-harness/state.json
+# Set HARNESS to this skill's absolute installation directory first.
+mkdir -p .agent-harness
+python3 "$HARNESS/scripts/goal_compiler.py" \
+  --goal "choose design references for dashboard typography" --max-tasks 1 \
+  --check "test -s .agent-harness/design-brief.md" --out .agent-harness/plan.json
+CTRL="$HARNESS/scripts/loop_controller.py"
+STATE=.agent-harness/state.json
+python3 "$CTRL" init --plan .agent-harness/plan.json --state "$STATE"
+python3 "$CTRL" next --state "$STATE"
 ```
 
-Regenerate a manifest after skills change (diff-stable, CI-checkable):
+Open SKILL.md at the returned `skill_path`, choose a catalog reference, and run its brief generator. Save the brief to the path in the outcome check. Record the tool's actual exit code. For example, with `SELECTED` set to the returned design skill directory and `SLUG` set to the chosen reference:
 
 ```bash
-python3 scripts/harness_manifest_builder.py --domain engineering-team \
-  --repo-root <repo-root> --out-dir assets/harnesses --no-timestamp
+python3 "$SELECTED/scripts/design_brief.py" "$SLUG" > .agent-harness/design-brief.md
+python3 "$CTRL" record --state "$STATE" --task T1 --phase execute --exit-code "$?"
+python3 "$CTRL" next --state "$STATE"
 ```
+
+On the verify directive, run the checks from the consumer project. Inspect the brief against the requested design before closing. A new session can call `next` with the same state file to resume.
+
+```bash
+python3 "$CTRL" verify --state "$STATE" --task T1 --cwd .
+python3 "$CTRL" close --state "$STATE"
+```
+
+A successful tool help check leaves the task awaiting outcome evidence. Supply a project-specific `--check` when compiling, or inspect the result and record what you observed before closing.
 
 ## Hard rules
 
