@@ -47,7 +47,7 @@ jobs:
       # Freeze the patch before running any code from the refreshed skills.
       - uses: actions/upload-artifact@v4
         id: upload
-        if: github.event_name != 'pull_request' && !inputs.dry_run
+        if: github.event_name != 'pull_request'
         with:
           name: upstream-patch
           path: ${{ runner.temp }}/sync.patch
@@ -74,7 +74,7 @@ jobs:
   publish:
     needs: verify
     if: >-
-      ${{ !cancelled() && github.event_name != 'pull_request' && !inputs.dry_run
+      ${{ !cancelled() && github.event_name != 'pull_request'
           && needs.verify.outputs.patch != '' }}
     runs-on: ubuntu-latest
     permissions:
@@ -108,6 +108,7 @@ jobs:
           } > "$RUNNER_TEMP/pr-body.md"
 
       - name: Open review PR
+        if: ${{ !inputs.dry_run }}
         uses: peter-evans/create-pull-request@v8
         with:
           branch: sync/upstream-skills

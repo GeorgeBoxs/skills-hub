@@ -126,9 +126,8 @@ def directive(state):
         if t["status"] == "verifying":
             return {"action": "verify", "task": t["id"],
                     "checks": t["verification"],
-                    "rule": "run every check; ALL must meet expect_exit; then "
-                            "record --phase verify with the worst exit code "
-                            "and an --evidence line naming what you observed"}, 0
+                    "rule": "run verify --state <state> --task <task> from the "
+                            "consumer project to collect check results"}, 0
     return {"action": "close",
             "detail": "all tasks verified — run `close` to emit the handoff"}, 0
 
@@ -170,8 +169,7 @@ def cmd_record(args):
         if ok:
             task["status"] = "verifying"
             result = {"task": task["id"], "status": "verifying",
-                      "next": "run the verification checks, then record "
-                              "--phase verify"}
+                      "next": "run verify for this task in the consumer project"}
             code = 0
         else:
             code, result = _fail(task)
