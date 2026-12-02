@@ -5,7 +5,7 @@
       "name": "alirezarezvani-claude-skills",
       "repo": "https://github.com/alirezarezvani/claude-skills.git",
       "branch": "main",
-      "sha": "19392f7a08264ed00486a251f5b2098321771f94",
+      "sha": "b0f2dfc1c27038155a910f7bc045d68b6e583a93",
       "mappings": [
         {
           "from": "engineering-team/a11y-audit/skills/a11y-audit",
@@ -438,7 +438,7 @@
       "repo": "https://github.com/VoltAgent/awesome-design-md.git",
       "branch": "main",
       "kind": "design-catalog",
-      "sha": "f6961238d5cddcf8042a74a70fc400ec67181abb",
+      "sha": "fcc70284932276d085f01ef9f83edde90b1258cb",
       "mappings": []
     }
   ]
