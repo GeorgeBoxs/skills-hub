@@ -146,6 +146,7 @@ def load_manifest(path, plugin_roots):
         # A checkout and the versioned marketplace cache use different peer layouts.
         domain = manifest["domain"]
         peer_name = {"engineering-team": "engineering", "c-level-advisor": "c-level",
+                     "marketing-skill": "growth",
                      "product-team": "product", "project-management": "pm"}.get(domain, domain)
         if not plugin_roots:
             for peer in (own_root.parent / peer_name,

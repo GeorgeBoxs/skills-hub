@@ -19,7 +19,7 @@ GOAL → goal_compiler → PLAN → loop_controller: [execute → verify]* → C
 
 ## Run from the consumer project
 
-Use the directory containing this installed SKILL.md as `HARNESS`. Keep your working directory at the root of the project. The compiler discovers the skills shipped alongside the harness. To include another enabled plugin, pass its actual installation directory with `--plugin-root`. A bundled domain JSON selects installed skills in that domain. A custom manifest keeps its own paths and checks.
+Use the directory containing this installed SKILL.md as `HARNESS`. Keep your working directory at the root of the project. The compiler discovers the skills shipped alongside the harness. To include another enabled plugin, pass its actual installation directory with `--plugin-root`. A bundled domain JSON selects installed skills in that domain. For an SEO audit, select `assets/harnesses/marketing-skill.json`; the harness resolves the installed `growth` plugin. A custom manifest keeps its own paths and checks.
 
 ```bash
 # Set HARNESS to this skill's absolute installation directory first.
@@ -47,6 +47,8 @@ On the verify directive, run the checks from the consumer project. Inspect the b
 python3 "$CTRL" verify --state "$STATE" --task T1 --cwd .
 python3 "$CTRL" close --state "$STATE"
 ```
+
+A successful tool help check leaves the task awaiting outcome evidence. Supply a project-specific `--check` when compiling, or inspect the result and record what you observed before closing.
 
 ## Hard rules
 
