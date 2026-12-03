@@ -5,13 +5,14 @@ Personal hub of Claude Code and Codex skills: **the single marketplace that all 
 ## Layout
 
 ```
-.claude-plugin/marketplace.json   # marketplace manifest (11 plugins, 116 skills)
+.claude-plugin/marketplace.json   # marketplace manifest (12 plugins, 136 skills)
 plugins/
   george-core/   # own skills (6)
   design/        # design and UX (7)
+  game-dev/      # mobile games, game design, 2D/3D assets, engines and release (17)
   landing-cro/   # landing pages and conversion (7)
   product/       # product (9)
-  growth/        # growth and marketing (13)
+  growth/        # growth and marketing (16)
   security/      # cybersecurity (10)
   engineering/   # engineering (17)
   business/      # sales, revops, customer success (4)
@@ -53,6 +54,20 @@ The business plugins (`business`, `c-level`, `finance`, `pm`) are intentionally 
 template's default `enabledPlugins` — install them as needed:
 `/plugin install c-level@skills-hub`.
 
+### Mobile game projects
+
+Install `game-dev@skills-hub` for a game project. Use `/plugin install game-dev@skills-hub` in Claude Code or `codex plugin add game-dev@skills-hub` in Codex. Enable `growth@skills-hub` for store listings, trailers and acquisition.
+
+| Work | Skills |
+| --- | --- |
+| Turn a pitch into a playable loop, then plan the first playtest | `gameplay-mechanism-designer`, `game-design-reality-check`, `game-design`, `level-design` |
+| Build a touch-first game on iOS or Android | `mobile-games`, `unity-development`, `godot-development`, `game-ui-design` |
+| Prototype 2D and 3D games, plan art and animation, and design audio | `2d-games`, `3d-games`, `game-art`, `shader-programming`, `animation-systems`, `game-audio`, `game-universe-studio` |
+| Design the in-game economy, check a store submission and monitor rollout | `game-monetization`, `mobile-release` |
+| Improve the store listing, storyboard trailers and test acquisition campaigns | `growth:app-store-optimization`, `growth:cinematic-shot-prompting`, `growth:ad-creative`, `growth:marketing-demand-acquisition` |
+
+Run `python3 scripts/sync_upstream.py --discover game-dev` to search the current skill sources for unmapped candidates. Weekly sync PRs highlight new matches with **[game-dev]**. Add the mappings you want to `sources.lock` to start syncing those skills.
+
 ## How updates flow
 
 - **Upstream → hub**: the `sync-upstream` workflow (Mondays 06:00 UTC, or manually via *Run workflow*) clones the upstreams from `sources.lock`, replaces the vendored copies, bumps the SHA and opens a PR. Reviewing the diff is the only manual step. `SYNC_NOTES.md` (also used as the PR description) shows warnings (e.g. a skill removed upstream) and new upstream skills with their descriptions.
@@ -74,3 +89,5 @@ Engineering includes paired regression evals, local transcript verification, Sup
 Upstream licenses and attribution are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Exact revisions and mappings are in [sources.lock](sources.lock).
 
 CI scans each added or modified skill directory with [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) v2.13.8 before the consumer pilot. Static scanning runs without an LLM or API keys. A scanner failure, incomplete coverage or a `DO_NOT_INSTALL` recommendation fails verification. `CAUTION` remains visible for human review. The Actions summary names each skill and the corresponding JSON report in the seven-day artifact. Weekly syncs can still open a review PR with a failed status so the owner can inspect the findings.
+
+The game UI review records four documentation findings about controller button labels, an exit confirmation and reduced motion. CI applies their NVIDIA fingerprints only when the full set of files and their SHA-256 hashes match the [review](scripts/security-reviews/game-dev/game-ui-design/). A changed file, added file, executable or symlink triggers a scan without that baseline. The scanner records each reviewed finding and its reason in the JSON report.

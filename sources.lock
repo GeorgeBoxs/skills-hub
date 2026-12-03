@@ -438,6 +438,26 @@
         {
           "from": "engineering/skills/agent-run-forensics",
           "to": "plugins/engineering/skills/agent-run-forensics"
+        },
+        {
+          "from": "marketing-skill/skills/ad-creative",
+          "to": "plugins/growth/skills/ad-creative"
+        },
+        {
+          "from": "marketing-skill/skills/cinematic-shot-prompting",
+          "to": "plugins/growth/skills/cinematic-shot-prompting"
+        },
+        {
+          "from": "engineering/skills/game-universe-studio",
+          "to": "plugins/game-dev/skills/game-universe-studio"
+        },
+        {
+          "from": "engineering/skills/mobile-release",
+          "to": "plugins/game-dev/skills/mobile-release"
+        },
+        {
+          "from": "marketing-skill/skills/marketing-demand-acquisition",
+          "to": "plugins/growth/skills/marketing-demand-acquisition"
         }
       ]
     },
@@ -472,6 +492,119 @@
           "to": "plugins/engineering/skills/source-driven-development"
         }
       ]
+    },
+    {
+      "name": "qiuaoru-coder-game-design-agent-skills",
+      "repo": "https://github.com/qiuaoru-coder/game-design-agent-skills.git",
+      "branch": "main",
+      "sha": "29e8c759ca26c6bd4f337744b647dc728bf322b6",
+      "mappings": [
+        {
+          "from": "game-design-reality-check",
+          "to": "plugins/game-dev/skills/game-design-reality-check"
+        },
+        {
+          "from": "gameplay-mechanism-designer",
+          "to": "plugins/game-dev/skills/gameplay-mechanism-designer"
+        }
+      ]
+    },
+    {
+      "name": "omer-metin-skills-for-antigravity",
+      "repo": "https://github.com/omer-metin/skills-for-antigravity.git",
+      "branch": "main",
+      "sha": "e8dcf4e8737921a10088bd5c9eb65e81f74c051f",
+      "mappings": [
+        {
+          "from": "skills/game-monetization",
+          "to": "plugins/game-dev/skills/game-monetization"
+        },
+        {
+          "from": "skills/godot-development",
+          "to": "plugins/game-dev/skills/godot-development"
+        },
+        {
+          "from": "skills/shader-programming",
+          "to": "plugins/game-dev/skills/shader-programming"
+        },
+        {
+          "from": "skills/unity-development",
+          "to": "plugins/game-dev/skills/unity-development"
+        },
+        {
+          "from": "skills/animation-systems",
+          "to": "plugins/game-dev/skills/animation-systems"
+        },
+        {
+          "from": "skills/game-ui-design",
+          "to": "plugins/game-dev/skills/game-ui-design"
+        },
+        {
+          "from": "skills/level-design",
+          "to": "plugins/game-dev/skills/level-design"
+        }
+      ]
+    },
+    {
+      "name": "vudovn-antigravity-kit",
+      "repo": "https://github.com/vudovn/antigravity-kit.git",
+      "branch": "main",
+      "sha": "549ba3dc2eb1d40fccb5b6d792eba4101c80cd69",
+      "discovery_root": ".agents/skills",
+      "mappings": [
+        {
+          "from": ".agents/skills/game-development/2d-games",
+          "to": "plugins/game-dev/skills/2d-games"
+        },
+        {
+          "from": ".agents/skills/game-development/3d-games",
+          "to": "plugins/game-dev/skills/3d-games"
+        },
+        {
+          "from": ".agents/skills/game-development/game-art",
+          "to": "plugins/game-dev/skills/game-art"
+        },
+        {
+          "from": ".agents/skills/game-development/game-audio",
+          "to": "plugins/game-dev/skills/game-audio"
+        },
+        {
+          "from": ".agents/skills/game-development/game-design",
+          "to": "plugins/game-dev/skills/game-design"
+        },
+        {
+          "from": ".agents/skills/game-development/mobile-games",
+          "to": "plugins/game-dev/skills/mobile-games"
+        }
+      ]
     }
-  ]
+  ],
+  "discovery": {
+    "game-dev": [
+      "game design",
+      "game development",
+      "game engine",
+      "game art",
+      "game audio",
+      "game ui",
+      "game monetization",
+      "gaming",
+      "gameplay",
+      "gamedev",
+      "playtest",
+      "mobile game",
+      "mobile games",
+      "2d games",
+      "3d games",
+      "3d modeling",
+      "3d graphics",
+      "sprite",
+      "shader",
+      "godot",
+      "unity",
+      "unreal engine",
+      "mobile release",
+      "app store optimization"
+    ]
+  }
 }
