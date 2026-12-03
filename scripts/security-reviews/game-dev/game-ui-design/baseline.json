@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "scanner_version": "2.13.8",
+  "rules": [],
+  "fingerprints": [
+    {
+      "hash": "sha256:d25cc65fb3ccfb72513ca38977e12e0ab4b7d071fb94b9260426949dd86e4b13",
+      "rule_id": "AR2",
+      "file": "references/sharp_edges.md",
+      "reason": "The Alt+F4 example describes a game that exits before showing the player a confirmation."
+    },
+    {
+      "hash": "sha256:e25e3341a354721ea6c35fd683f79e88d423bbef8f13ba6f3f51422e5223c965",
+      "rule_id": "EA2",
+      "file": "references/validations.md",
+      "reason": "The accessibility check concerns animations that ignore the player’s reduced-motion preference."
+    },
+    {
+      "hash": "sha256:8ff07f2eda2b32f52f4280eeadc454b835c2d18aad31217cdac81f8c9fff57ef",
+      "rule_id": "P6",
+      "file": "references/patterns.md",
+      "reason": "The gamepad legend displays the current action for a controller button."
+    },
+    {
+      "hash": "sha256:d5e3cee1bd1e7c39f2d921e6acdbb3e30e038766aa593f8515bdfa030c11a35a",
+      "rule_id": "P6",
+      "file": "references/sharp_edges.md",
+      "reason": "The UI shows the player which actions are bound to Y/Triangle and X/Square."
+    }
+  ]
+}

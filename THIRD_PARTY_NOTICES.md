@@ -12,6 +12,13 @@ Two engineering skills use the same MIT permission notice and warranty disclaime
 - `verification-before-completion` — Copyright (c) 2025 Jesse Vincent. [Superpowers](https://github.com/obra/superpowers)
 - `source-driven-development` — Copyright (c) 2025 Addy Osmani. [Agent Skills](https://github.com/addyosmani/agent-skills)
 
+The `game-dev` plugin includes the following upstream work. License texts and the game mechanism framework attribution ship inside [the plugin](plugins/game-dev/licenses/).
+
+- `game-universe-studio` and `mobile-release` come from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills) under MIT.
+- `gameplay-mechanism-designer` and `game-design-reality-check` are copyright (c) 2026 qiuaoru-coder, under MIT. The mechanism framework draws on the work of 六边形老闪（张鹏）. [Upstream notices](https://github.com/qiuaoru-coder/game-design-agent-skills/blob/main/THIRD_PARTY_NOTICES.md)
+- The Unity, Godot, shader, animation systems, game UI, level design and game monetization skills come from the Markdown conversion by omer-metin of Vibeship Spawner Skills, copyright (c) Vibeship (vibeforge1111), under Apache-2.0. [Upstream credits](https://github.com/omer-metin/skills-for-antigravity#origin--quality)
+- The six Antigravity Kit skills for 2D, 3D, art, audio, game design and mobile games are copyright (c) 2026 VUDOVN, under MIT. [Antigravity Kit](https://github.com/vudovn/antigravity-kit)
+
 Skills under `plugins/george-core` are original work of this repository's owner, except
 the design style descriptors in
 `plugins/george-core/skills/design-references/references/catalog.md`, which are

@@ -9,6 +9,7 @@ have no mapping yet are listed with their descriptions as candidates to
 vendor. Results are summarized in SYNC_NOTES.md so the sync PR diff carries
 its own review notes. Stdlib only; requires git.
 """
+import argparse
 import errno
 import json
 import re
@@ -48,7 +49,18 @@ def temporary_clone() -> Iterator[str]:
                 time.sleep(0.25 * (attempt + 1))
 
 
-def added_skill_dirs(clone: str, old_sha: str) -> list[str]:
+def skill_dirs(files: str, root: str) -> list[str]:
+    """Keep canonical skill files within the source's discovery root, skipping hidden mirrors."""
+    directories = []
+    for path in map(PurePosixPath, filter(None, files.split("\0"))):
+        if path.name != "SKILL.md" or not path.parent.parts or not path.is_relative_to(root):
+            continue
+        if not any(part.startswith(".") for part in path.relative_to(root).parts):
+            directories.append(str(path.parent))
+    return sorted(directories)
+
+
+def added_skill_dirs(clone: str, old_sha: str, root: str = ".") -> list[str]:
     """Directories whose SKILL.md appeared between old_sha and HEAD.
 
     Hidden trees are skipped: upstreams mirror their skills there for other
@@ -59,16 +71,11 @@ def added_skill_dirs(clone: str, old_sha: str) -> list[str]:
         "git", "-C", clone, "diff", "-z", "--name-only", "--no-renames",
         "--diff-filter=A", old_sha, "HEAD",
     )
-    dirs = []
-    for path in map(PurePosixPath, added.split("\0")):
-        parts = path.parent.parts
-        if path.name == "SKILL.md" and parts and not any(p.startswith(".") for p in parts):
-            dirs.append(path.parent.as_posix())
-    return sorted(dirs)
+    return skill_dirs(added, root)
 
 
-def describe(skill_md: Path) -> str:
-    """The frontmatter `description` of a SKILL.md, shortened for the notes."""
+def describe(skill_md: Path, *, full: bool = False) -> str:
+    """Read the skill description from its frontmatter."""
     try:
         lines = skill_md.read_text(encoding="utf-8-sig", errors="replace").splitlines()
     except OSError:
@@ -89,7 +96,37 @@ def describe(skill_md: Path) -> str:
     text = " ".join(filter(None, parts))
     if len(text) > 1 and text[0] in "\"'" and text[-1] == text[0]:
         text = text[1:-1]
-    return textwrap.shorten(text, 200, placeholder="…") or "(no description)"
+    text = text or "(no description)"
+    return text if full else textwrap.shorten(text, 200, placeholder="…")
+
+
+def candidate_lines(clone, directories, mappings, domains, only_domain=None):
+    mapped = {m["from"] for m in mappings}
+    # Some sources ship identical skills inside both a standalone and a domain plugin.
+    # Compare git tree IDs so a genuinely different skill with the same name stays visible.
+    trees = {}
+    if directories and mapped:
+        for record in run("git", "-C", clone, "ls-tree", "-rdz", "HEAD").split("\0"):
+            if record:
+                header, path = record.split("\t", 1)
+                trees[path] = header.split()[-1]
+    mapped_trees = {trees[path] for path in mapped if path in trees}
+    lines = []
+    for directory in directories:
+        path = PurePosixPath(directory)
+        if trees.get(directory) in mapped_trees or any(str(parent) in mapped for parent in (path, *path.parents)):
+            continue
+        description = describe(Path(clone) / directory / "SKILL.md", full=True)
+        tokens = re.findall(r"[^\W_]+", (directory + " " + description).casefold())
+        words = f" {' '.join(tokens)} "
+        matches = [domain for domain, terms in domains.items()
+                   if any(f" {term.casefold()} " in words for term in terms)]
+        if only_domain and only_domain not in matches:
+            continue
+        label = " ".join(f"**[{domain}]**" for domain in matches)
+        short = textwrap.shorten(description, 200, placeholder="…")
+        lines.append(f"{label} `{directory}` — {short}".lstrip())
+    return lines
 
 
 def sync_design_catalog(clone: Path, repo: str, source_name: str, new_sha: str) -> int:
@@ -125,6 +162,11 @@ def sync_design_catalog(clone: Path, repo: str, source_name: str, new_sha: str) 
 
 def main() -> int:
     lock = json.loads(LOCK_PATH.read_text())
+    domains = lock.get("discovery", {})
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--discover", choices=sorted(domains), metavar="DOMAIN",
+                        help="list existing unmapped skills matching a watched domain, without updating the hub")
+    discover = parser.parse_args().discover
     notes: list[str] = []
     warnings: list[str] = []
     candidates: dict[str, list[str]] = {}
@@ -132,12 +174,24 @@ def main() -> int:
     for source in lock["sources"]:
         repo = source["repo"]
         branch = source.get("branch", "main")
+        root = source.get("discovery_root", ".")
+        if discover and source.get("kind") == "design-catalog":
+            continue
         with temporary_clone() as tmp:
             # A disposable clone does not need maintenance that can outlive fetch.
             run("git", "clone", "-c", "maintenance.auto=false",
                 "--depth", "1", "--branch", branch, repo, tmp)
             new_sha = run("git", "-C", tmp, "rev-parse", "HEAD")
             old_sha = source.get("sha", "")
+
+            if discover:
+                files = run("git", "-C", tmp, "ls-files", "-z", "--", "*/SKILL.md")
+                directories = skill_dirs(files, root)
+                entries = candidate_lines(tmp, directories, source["mappings"], domains, discover)
+                print(f"\n{repo} @ {new_sha[:7]} ({len(entries)} candidates)")
+                for entry in entries:
+                    print(f"- {entry}")
+                continue
 
             if source.get("kind") == "design-catalog":
                 count = sync_design_catalog(Path(tmp), repo, source["name"], new_sha)
@@ -161,7 +215,7 @@ def main() -> int:
 
             if old_sha and old_sha != new_sha:
                 try:
-                    added = added_skill_dirs(tmp, old_sha)
+                    added = added_skill_dirs(tmp, old_sha, root)
                 except subprocess.CalledProcessError as err:
                     print(err.stderr, file=sys.stderr)
                     warnings.append(
@@ -169,15 +223,9 @@ def main() -> int:
                         f"new-skill check skipped"
                     )
                     added = []
-                mapped = [m["from"] for m in source["mappings"]]
-                fresh = [
-                    d for d in added
-                    if not any(d == m or d.startswith(m + "/") for m in mapped)
-                ]
+                fresh = candidate_lines(tmp, added, source["mappings"], domains)
                 if fresh:
-                    candidates[repo] = [
-                        f"`{d}` — {describe(Path(tmp) / d / 'SKILL.md')}" for d in fresh
-                    ]
+                    candidates[repo] = fresh
 
             source["sha"] = new_sha
             notes.append(
@@ -185,6 +233,8 @@ def main() -> int:
                 f"({len(source['mappings'])} mappings)"
             )
 
+    if discover:
+        return 0
     LOCK_PATH.write_text(json.dumps(lock, indent=2) + "\n")
 
     lines = ["# Last upstream sync", ""]
