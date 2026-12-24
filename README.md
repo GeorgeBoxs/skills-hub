@@ -5,11 +5,11 @@ Personal hub of Claude Code and Codex skills: **the single marketplace that all 
 ## Layout
 
 ```
-.claude-plugin/marketplace.json   # marketplace manifest (12 plugins, 136 skills)
+.claude-plugin/marketplace.json   # marketplace manifest (12 plugins, 143 skills)
 plugins/
   george-core/   # own skills (6)
   design/        # design and UX (7)
-  game-dev/      # mobile games, game design, 2D/3D assets, engines and release (17)
+  game-dev/      # mobile games, game design, 2D/3D assets, engines and release (24)
   landing-cro/   # landing pages and conversion (7)
   product/       # product (9)
   growth/        # growth and marketing (16)
@@ -64,13 +64,17 @@ Install `game-dev@skills-hub` for a game project. Use `/plugin install game-dev@
 | Build a touch-first game on iOS or Android | `mobile-games`, `unity-development`, `godot-development`, `game-ui-design` |
 | Prototype 2D and 3D games, plan art and animation, and design audio | `2d-games`, `3d-games`, `game-art`, `shader-programming`, `animation-systems`, `game-audio`, `game-universe-studio` |
 | Design the in-game economy, check a store submission and monitor rollout | `game-monetization`, `mobile-release` |
+| Measure frame time and replay browser controls | `performance-optimization`, `web-game-playtest` |
+| Plan Unity analytics and manage atlas imports | `instrument-game-telemetry`, `manage-sprite-atlas` |
+| Inspect local Android traces and image memory | `android-profiler`, `bitmap-memory-analyzer` |
+| Prepare and check assets with local PNG helpers | `create-game-assets` |
 | Improve the store listing, storyboard trailers and test acquisition campaigns | `growth:app-store-optimization`, `growth:cinematic-shot-prompting`, `growth:ad-creative`, `growth:marketing-demand-acquisition` |
 
 Run `python3 scripts/sync_upstream.py --discover game-dev` to search the current skill sources for unmapped candidates. Weekly sync PRs highlight new matches with **[game-dev]**. Add the mappings you want to `sources.lock` to start syncing those skills.
 
 ## How updates flow
 
-- **Upstream → hub**: the `sync-upstream` workflow (Mondays 06:00 UTC, or manually via *Run workflow*) clones the upstreams from `sources.lock`, replaces the vendored copies, bumps the SHA and opens a PR. Reviewing the diff is the only manual step. `SYNC_NOTES.md` (also used as the PR description) shows warnings (e.g. a skill removed upstream) and new upstream skills with their descriptions.
+- **Upstream → hub**: the `sync-upstream` workflow (Mondays 06:00 UTC, or manually via *Run workflow*) clones the upstreams from `sources.lock`, replaces the vendored copies, bumps the SHA and opens a PR. Reviewed imports also require renewed approval when the upstream tree changes. `SYNC_NOTES.md` (also used as the PR description) shows warnings (e.g. a skill removed upstream) and new upstream skills with their descriptions.
 - **New upstream skills** are not picked up automatically: the sync only refreshes what is mapped in `sources.lock`. To take a candidate from `SYNC_NOTES.md`, add its mapping to `sources.lock` and re-run `scripts/sync_upstream.py`.
 - **Design references**: the same workflow refreshes the awesome-design-md catalog; full DESIGN.md files are read on demand.
 - **Hub → projects**: Enable auto-update for `skills-hub` in Claude Code’s plugin manager. Installed plugins then follow reviewed commits on `main`; reload plugins or start a new session after updating. Codex uses its own marketplace and cache: refresh with `codex plugin marketplace upgrade skills-hub` and install/update the desired plugins with `codex plugin add <name>@skills-hub`.
@@ -88,6 +92,25 @@ Engineering includes paired regression evals, local transcript verification, Sup
 
 Upstream licenses and attribution are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Exact revisions and mappings are in [sources.lock](sources.lock).
 
-CI scans each added or modified skill directory with [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) v2.13.8 before the consumer pilot. Static scanning runs without an LLM or API keys. A scanner failure, incomplete coverage or a `DO_NOT_INSTALL` recommendation fails verification. `CAUTION` remains visible for human review. The Actions summary names each skill and the corresponding JSON report in the seven-day artifact. Weekly syncs can still open a review PR with a failed status so the owner can inspect the findings.
+CI scans each added or modified skill directory with [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) v2.13.8 before the consumer pilot. Static scanning runs without an LLM or API keys. A scanner failure, incomplete coverage or a `DO_NOT_INSTALL` recommendation fails verification. An automatic import with `CAUTION` requires a recorded review. The Actions summary names each skill and the corresponding JSON report in the seven-day artifact. Weekly syncs can still open a review PR with a failed status so the owner can inspect the findings.
 
 The game UI review records four documentation findings about controller button labels, an exit confirmation and reduced motion. CI applies their NVIDIA fingerprints only when the full set of files and their SHA-256 hashes match the [review](scripts/security-reviews/game-dev/game-ui-design/). A changed file, added file, executable or symlink triggers a scan without that baseline. The scanner records each reviewed finding and its reason in the JSON report.
+
+## Release categories
+
+| Category | CI admission | Use in a project |
+| --- | --- | --- |
+| `auto` | Complete, successful static scan with SAFE | Ordinary project permissions |
+| `manual` | Reviewed file list and SHA-256 hashes, complete SAFE or CAUTION | Only the reviewed bundle is eligible |
+| `confirm` | All manual checks plus a reviewed approval section | The agent must present the operation and wait for explicit user confirmation before the listed sensitive action |
+
+These checks cover changed skills and all outstanding review invalidations. They do not merge pull requests. The confirmation step is an agent instruction. External account permissions and device isolation remain the responsibility of the runtime. The telemetry adaptation only prepares local changes. Cloud publishing, automatic Perfetto installation, raw bitmap dumps and bulk atlas scripts are excluded.
+
+The browser runner requires an absolute `HUB_PLAYWRIGHT_ROOT` pointing to an isolated tools directory containing a locked Playwright installation under `node_modules`. Use a trusted build and static loopback server. The helper blocks off-origin requests and redirects. For untrusted games use OS-level network isolation. PNG checks accept flat 8-bit RGB and RGBA up to 4 megapixels without an external decoder.
+
+### Reviewing an upstream update
+
+1. Inspect the changed upstream skill tree and any new files. A changed or missing tree in `reviewed_imports` sets `pending` in `sources.lock`. Weekly sync keeps the approved files and reports the pending tree. CI blocks release even when the skill itself has no diff.
+2. In a separate checkout at the pinned revision, stage only the relative paths in `include`, with mode 0644. Apply the reviewed `changes.patch` using Git and reconcile upstream edits. Keep the patch relative to the skill root. Review the full result, then update the tree ID and remove `pending`. Never edit a deployed copy by hand.
+3. Record the decision and rationale under `scripts/security-reviews/<plugin>/<skill>/`. Use `skill_policy.files` on the reviewed staging directory for `files.json` and `skill_policy.import_digest` on the approved mapping and patch for `import_sha256`. Ordinary manual reviews only need the file manifest and decision. The scheduled job never refreshes approvals.
+4. Regenerate through sync. Run `python3 scripts/sync_upstream.py --verify-reviewed` to reproduce the protected imports at their exact commits without changing the workspace. Stage the reviewed diff and run the scanner before executing any new helpers. Then run `python3 -B -m unittest discover -s scripts` and the consumer pilot.

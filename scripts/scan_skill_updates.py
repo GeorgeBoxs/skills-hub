@@ -2,12 +2,13 @@
 """Statically inspect changed marketplace skills before running their code."""
 import argparse
 import concurrent.futures
-import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
+
+from skill_policy import REVIEWS, ROOT, review_dir, validate
 
 
 def changed_skills(base):
@@ -28,33 +29,53 @@ def changed_skills(base):
     return sorted(roots)
 
 
-def reviewed_baseline(root, reviews):
-    """Use a review only for the complete, unchanged bundle on which it was made."""
-    if len(root.parts) != 4 or root.parts[0] != "plugins" or root.parts[2] != "skills":
-        return None
-    review = reviews / root.parts[1] / root.name
-    if not review.is_dir():
-        return None
-    expected = json.loads((review / "files.json").read_text())
-    actual = {}
-    for path in root.rglob("*"):
-        if path.is_symlink():
-            return None
-        if path.is_dir():
-            continue
-        name = path.relative_to(root).as_posix()
-        if name not in expected or not path.is_file() or path.stat().st_mode & 0o111:
-            return None
-        actual[name] = hashlib.sha256(path.read_bytes()).hexdigest()
-    return review / "baseline.json" if actual == expected else None
+def policies(base):
+    """Check all standing reviews even when the only change is the source lock."""
+    imports = {}
+    seen = set()
+    for source in json.loads((ROOT / "sources.lock").read_text())["sources"]:
+        for mapping in source.get("mappings", []) + source.get("reviewed_imports", []):
+            path = Path(mapping["to"])
+            if (len(path.parts) != 4 or path.parts[::2] != ("plugins", "skills")
+                    or ".." in path.parts or path in seen):
+                raise ValueError(f"Invalid or duplicate skill: {path}")
+            seen.add(path)
+        for mapping in source.get("reviewed_imports", []):
+            imports[Path(mapping["to"])] = mapping
+    registered = {Path("plugins", path.parent.parent.name, "skills", path.parent.name)
+                  for path in REVIEWS.glob("*/*/review.json")}
+    # Removing a review must not implicitly downgrade a skill to automatic.
+    old = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "-z", base,
+                                   "--", "scripts/security-reviews"])
+    for filename in old.split(b"\0"):
+        path = Path(os.fsdecode(filename))
+        if path.name in ("review.json", "files.json"):
+            skill = Path("plugins", path.parent.parent.name, "skills", path.parent.name)
+            if skill.exists():
+                registered.add(skill)
+    result = {}
+    for skill in sorted(registered | imports.keys()):
+        try:
+            result[skill] = validate(skill, review_dir(skill), imports.get(skill))
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            result[skill] = f"BLOCKED ({exc})"
+    return result
 
 
-def scan(scanner, root, reports, label):
+def allowed(recommendation, category):
+    if category == "auto":
+        return recommendation == "SAFE"
+    return category in ("manual", "confirm") and recommendation in ("SAFE", "CAUTION")
+
+
+def scan(scanner, root, reports, label, category="auto"):
     path = root.absolute()
     if path != path.resolve() or not (path / "SKILL.md").is_file():
         return label, "INVALID SKILL ROOT", False
     try:
-        baseline = reviewed_baseline(root, Path(__file__).resolve().parent / "security-reviews")
+        baseline = None
+        if category == "manual" and root == Path("plugins/game-dev/skills/game-ui-design"):
+            baseline = review_dir(root) / "baseline.json"
         flags = ["--baseline", baseline] if baseline else []
         # Keep the scanner's working directory outside the submitted skill.
         result = subprocess.run(
@@ -66,7 +87,9 @@ def scan(scanner, root, reports, label):
         complete = report["analysis_completeness"]["is_complete"] is True
         static = report["metadata"]["llm_requested"] is False
         ok = (result.returncode == 0 and report["execution_successful"] is True
-              and static and complete and risk in ("SAFE", "CAUTION"))
+              and static and complete and allowed(risk, category))
+        if category == "auto" and risk == "CAUTION":
+            risk += " / manual review required"
         if not complete:
             risk += " / INCOMPLETE"
         if baseline:
@@ -86,7 +109,9 @@ def main():
     scanner = args.scanner.resolve(strict=True)
     reports = args.reports.resolve()
     reports.mkdir(parents=True, exist_ok=True)
-    roots = changed_skills(args.base)
+    decisions = policies(args.base)
+    roots = sorted(set(changed_skills(args.base)) |
+                   {p for p, status in decisions.items() if status.startswith("BLOCKED")})
     with tempfile.TemporaryDirectory() as tmp:
         if roots:
             targets = [(root, root.as_posix()) for root in roots]
@@ -101,13 +126,14 @@ def main():
             for index, (root, label) in enumerate(targets):
                 dest = reports / str(index)
                 dest.mkdir()
-                jobs.append(pool.submit(scan, scanner, root, dest, label))
+                jobs.append(pool.submit(scan, scanner, root, dest, label, decisions.get(root, "auto")))
             results = [job.result() for job in jobs]
     summary = ["### NVIDIA SkillSpector", "", f"Changed skills: {len(roots)}.", ""]
     for index, (label, verdict, passed) in enumerate(results):
         # Escape untrusted paths for the Markdown job summary and PR.
         safe_label = json.dumps(label, ensure_ascii=True).replace('`', '\\u0060')
-        summary.append(f"- {'PASS' if passed else 'REVIEW'} · `{safe_label}` · {verdict} · report {index}")
+        category = decisions.get(targets[index][0], "auto")
+        summary.append(f"- {'PASS' if passed else 'REVIEW'} · `{safe_label}` · {category} · {verdict} · report {index}")
     text = "\n".join(summary) + "\n"
     (reports / "summary.md").write_text(text)
     print(text)

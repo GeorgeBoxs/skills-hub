@@ -1,0 +1,42 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -24,6 +24,8 @@
+ (`shader-programming`).
+
+ ## Core workflow
++
++Use a trusted local test scene with synthetic saves. Review scene scripts before loading them. Bound the sample count and stop a stalled run. Never run a third-party scene in the user’s main project.
+
+ 1. **Turn the complaint into a number.** Target FPS gives the budget: 60 FPS is 16.67 ms, 30 is
+    33.3 ms, 120 is 8.33 ms. Find a repeatable worst-case scene and save it (a test level, a
+@@ -120,7 +122,8 @@
+     n.set_process(true); n.visible = true
+     return n
+ func release(n: Node2D) -> void:
+-    n.set_process(false); n.visible = false       # disable + hide; don't free
++    n.set_process(false)
++    n.visible = false
+     _pool.append(n)
+ # Pre-warm at load. Also reset velocity, timers and signal connections on release.
+ ```
+diff --git a/assets/frame_stats.gd b/assets/frame_stats.gd
+--- a/assets/frame_stats.gd
++++ b/assets/frame_stats.gd
+@@ -10,11 +10,15 @@
+     var budget_ms := args[2].to_float() if args.size() > 2 else 1000.0 / 60.0
+     if (args.size() > 3 or (args.size() > 1 and not args[1].is_valid_int())
+             or (args.size() > 2 and not args[2].is_valid_float())
+-            or frames < 1 or not is_finite(budget_ms) or budget_ms <= 0):
++            or frames < 1 or frames > 36000 or not is_finite(budget_ms) or budget_ms <= 0):
+         printerr("Expected a scene, a positive sample count and a positive frame budget in ms.")
+         quit(2)
+         return
+
++    if not scene_path.begins_with("res://") or ".." in scene_path or not scene_path.ends_with(".tscn"):
++        printerr("Expected a trusted project .tscn scene and up to 36000 samples.")
++        quit(2)
++        return
+     OS.low_processor_usage_mode_sleep_usec = 0
+     await process_frame
+     if not ResourceLoader.exists(scene_path, "PackedScene") or change_scene_to_file(scene_path) != OK:

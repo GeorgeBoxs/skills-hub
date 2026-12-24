@@ -1,0 +1,7 @@
+{
+  "SKILL.md": "1836062c7cb6bb911b42beda61ef2e806e3cbdc59f035111f8a5335cef6d8e45",
+  "references/perfetto/sql.md": "e415a607465cba86d7563fc48009fed902d46f40b768c6ba119c0409976a8820",
+  "workflows/system-trace-analysis/references/compose.md": "7bb4c0bab03843e706bc41a5b9522f107ea4b2972bb58e56f4da1aee418fc754",
+  "workflows/system-trace-analysis/references/gpu.md": "754ee2a01af89687ec8112cd617496780f75d6d0c084cbf91d907b4839b70167",
+  "workflows/system-trace-analysis/system-trace-analysis.md": "3b459b52d18ae41dd5fdcf86542c5590db9c6913e9a55e89fe5ccc4e9a3b2316"
+}

@@ -8,7 +8,7 @@
   "homepage": "https://github.com/GeorgeBoxs/skills-hub",
   "repository": "https://github.com/GeorgeBoxs/skills-hub",
   "metadata": {
-    "description": "136 skills in 12 domain plugins. Updates follow reviewed commits on main; enable marketplace auto-update in your agent."
+    "description": "143 skills in 12 domain plugins. Updates follow reviewed commits on main; enable marketplace auto-update in your agent."
   },
   "plugins": [
     {

@@ -151,7 +151,8 @@ class User(Base):
     email = Column(String(255), unique=True, nullable=False, index=True)
     name = Column(String(255), nullable=True)
     role = Column(Enum(Role), default=Role.USER, nullable=False)
-    posts = relationship('Post', back_populates='author', cascade='all, delete-orphan')
+    # Choose cascading removal only if child ownership and retention policy require it.
+    posts = relationship('Post', back_populates='author')
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
@@ -270,8 +271,8 @@ Every ORM should provide a way to execute raw SQL for complex queries:
 
 | ORM | Pattern |
 |-----|---------|
-| **Prisma** | `` prisma.$queryRaw`SELECT * FROM users WHERE id = ${id}` `` |
-| **Drizzle** | `db.execute(sql`SELECT * FROM users WHERE id = ${id}`)` |
+| **Prisma** | Use its tagged SQL template with bound values and fixed identifiers. |
+| **Drizzle** | Use its tagged SQL template with bound values and fixed identifiers. |
 | **TypeORM** | `dataSource.query('SELECT * FROM users WHERE id = $1', [id])` |
 | **SQLAlchemy** | `session.execute(text('SELECT * FROM users WHERE id = :id'), {'id': id})` |
 
@@ -323,73 +324,16 @@ with Session() as session:
 
 ## Migration Workflows
 
-### Prisma
-```bash
-# Generate migration from schema changes
-npx prisma migrate dev --name add_posts_table
+Work from the project's locked tooling. Preview generated files and inspect data loss,
+transaction boundaries, locks, rollback and backup readiness. Test on a disposable copy.
+Wait for explicit user confirmation before applying any migration to a named target.
 
-# Regenerate the client (Prisma 7: migrate dev no longer runs this)
-npx prisma generate
-
-# Apply in production
-npx prisma migrate deploy
-
-# Reset database (dev only)
-npx prisma migrate reset
-```
-
-**Files:** `prisma/migrations/<timestamp>_<name>/migration.sql`
-
-### Drizzle
-```bash
-# Generate migration SQL from schema diff
-npx drizzle-kit generate:pg
-
-# Push schema directly (dev only, no migration files)
-npx drizzle-kit push:pg
-
-# Apply migrations
-npx drizzle-kit migrate
-```
-
-**Files:** `drizzle/<timestamp>_<name>.sql`
-
-### TypeORM
-```bash
-# Auto-generate migration from entity changes
-npx typeorm migration:generate -d data-source.ts -n AddPostsTable
-
-# Create empty migration
-npx typeorm migration:create -n CustomMigration
-
-# Run pending migrations
-npx typeorm migration:run -d data-source.ts
-
-# Revert last migration
-npx typeorm migration:revert -d data-source.ts
-```
-
-**Files:** `src/migrations/<timestamp>-<Name>.ts`
-
-### SQLAlchemy (Alembic)
-```bash
-# Initialize Alembic
-alembic init alembic
-
-# Auto-generate migration from model changes
-alembic revision --autogenerate -m "add posts table"
-
-# Apply all pending
-alembic upgrade head
-
-# Revert one step
-alembic downgrade -1
-
-# Show current state
-alembic current
-```
-
-**Files:** `alembic/versions/<hash>_<slug>.py`
+| Adapter | Prepare locally | Review before applying |
+| --- | --- | --- |
+| Prisma | Generate a migration in an isolated development database. Regenerate the client separately on Prisma 7. | Review migration.sql and pending migrations. Keep resets out of release scripts. |
+| Drizzle | Generate a diff from the schema and snapshot. | Check generated SQL and journal order. Avoid direct schema pushes to shared databases. |
+| TypeORM | Generate from a reviewed data source against a development copy. | Check up and down functions, names and execution order. |
+| SQLAlchemy | Compare Alembic metadata with the intended schema. | Review both directions and check revision ancestry. |
 
 ---
 

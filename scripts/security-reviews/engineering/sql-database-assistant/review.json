@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "No automatic database connection. Bound SQL examples, separate preview from execution and reserve distinct new files for migration and rollback.",
+  "import_sha256": "19c8236b701a58d1a4e9a0a3146be0d538ac54acd207d2f25503cf938062d8b3"
+}

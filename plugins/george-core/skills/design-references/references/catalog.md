@@ -1,6 +1,6 @@
 # Design reference catalog
 
-Synced from [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) at `f263c87`: 134 designs. Updated by the weekly upstream sync. MIT © 2026 VoltAgent.
+Synced from [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) at `990a5dc`: 134 designs. Updated by the weekly upstream sync. MIT © 2026 VoltAgent.
 
 Read a brief with `python scripts/design_brief.py <slug>`. DESIGN.md files are fetched on demand; *legacy* marks files without token front matter.
 

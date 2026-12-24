@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "No installer, bundled executable, remote trace or background service. Confirm the test device and local recording scope.",
+  "import_sha256": "598eb95fe08ed3add3f161f0f449634bb9b238f47cf0da4ad367712565ff937c"
+}

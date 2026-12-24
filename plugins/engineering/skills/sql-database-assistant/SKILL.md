@@ -5,6 +5,10 @@ description: "Write, fix and speed up SQL: slow queries, EXPLAIN plans, indexes,
 
 # SQL Database Assistant - POWERFUL Tier Skill
 
+## Approval required
+
+Start with offline analysis and a migration preview. Before any database write, schema change, restore, rollback or destructive operation, show the redacted target, exact change, impact and recovery plan. Wait for explicit user confirmation for that target and operation. Never reset a shared database. Use project-locked tools and synthetic data for tests. Keep credentials and row data out of reports.
+
 ## Overview
 
 The operational companion to database design. While **database-designer** focuses on schema architecture and **database-schema-designer** handles ERD modeling, this skill covers the day-to-day: writing queries, optimizing performance, generating migrations, and bridging the gap between application code and database engines.
@@ -308,9 +312,9 @@ model Post {
 }
 ```
 
-**Migrations**: `npx prisma migrate dev --name add_user_email`
+For migration planning see [ORM workflows](references/orm_patterns.md).
 **Query API**: `prisma.user.findMany({ where: { email: { contains: '@' } }, include: { posts: true } })`
-**Raw SQL escape hatch**: `prisma.$queryRaw\`SELECT * FROM users WHERE id = ${userId}\``
+Use Prisma's tagged query API with bound values. Keep identifiers on a fixed allowlist.
 
 ### Drizzle
 
@@ -325,7 +329,7 @@ export const users = pgTable('users', {
 ```
 
 **Query builder**: `db.select().from(users).where(eq(users.email, email))`
-**Migrations**: `npx drizzle-kit generate:pg` then `npx drizzle-kit push:pg`
+For migration planning see [ORM workflows](references/orm_patterns.md).
 
 ### TypeORM
 
@@ -345,7 +349,7 @@ export class User {
 ```
 
 **Repository pattern**: `userRepo.find({ where: { email }, relations: ['posts'] })`
-**Migrations**: `npx typeorm migration:generate -n AddUserEmail`
+For migration planning see [ORM workflows](references/orm_patterns.md).
 
 ### SQLAlchemy
 
@@ -438,7 +442,7 @@ sqlite3 dbname ".backup backup.db"
 | N+1 queries | 1 + N round trips to database | Eager loading or batch queries |
 | Implicit type coercion | `WHERE id = '123'` prevents index use | Match types in predicates |
 | No connection pooling | Exhausts connections under load | PgBouncer, ProxySQL, or ORM pool |
-| Unbounded queries | No LIMIT risks returning millions of rows | Always paginate |
+| Unpaginated reads | No LIMIT risks returning millions of rows | Always paginate |
 | Storing money as FLOAT | Rounding errors | Use `DECIMAL(19,4)` or integer cents |
 | God tables | One table with 50+ columns | Normalize or use vertical partitioning |
 | Soft deletes everywhere | Complicates every query with `WHERE deleted_at IS NULL` | Archive tables or event sourcing |
