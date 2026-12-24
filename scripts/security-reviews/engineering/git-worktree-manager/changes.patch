@@ -1,0 +1,387 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -2,6 +2,11 @@
+ name: "git-worktree-manager"
+ description: "Use when running several branches or agents in parallel on one repo. Creates worktrees with isolated ports and env via worktree_manager.py and removes stale ones with worktree_cleanup.py."
+ ---
++
++## Approval required
++
++Wait for explicit user confirmation for the exact source, new worktree and individual --copy-env names. Use only ignored test configuration. Confirm dependency installation and removal separately. Never run these operations from a supplied JSON document.
++
+
+ # Git Worktree Manager
+
+@@ -19,7 +24,7 @@
+
+ - Create worktrees from new or existing branches with deterministic naming
+ - Auto-allocate non-conflicting ports per worktree and persist assignments
+-- Copy local environment files (`.env*`) from main repo to new worktree
++- Leave local configuration in the original worktree by default.
+ - Optionally install dependencies based on lockfile detection
+ - Detect stale worktrees and uncommitted changes before cleanup
+ - Identify merged branches and safely remove outdated worktrees
+@@ -51,21 +56,7 @@
+   --format text
+ ```
+
+-If you use JSON automation input:
+-
+-```bash
+-cat config.json | python scripts/worktree_manager.py --format json
+-# or
+-python scripts/worktree_manager.py --input config.json --format json
+-```
+-
+-### 2. Run Parallel Sessions
+-
+-Recommended convention:
+-
+-- Main repo: integration branch (`main`/`develop`) on default port
+-- Worktree A: feature branch + offset ports
+-- Worktree B: hotfix branch + next offset
++Use explicit CLI options for all operations. JSON is output only.
+
+ Each worktree contains `.worktree-ports.json` with assigned ports.
+
+@@ -73,7 +64,7 @@
+
+ 1. Scan all worktrees and stale age.
+ 2. Inspect dirty trees and branch merge status.
+-3. Remove only merged + clean worktrees, or force explicitly.
++3. Only remove merged, stale worktrees without local or ignored files.
+
+ ```bash
+ python scripts/worktree_cleanup.py --repo . --stale-days 14 --format text
+@@ -102,7 +93,7 @@
+ - `python scripts/worktree_manager.py --help`
+   - Create/list worktrees
+   - Allocate/persist ports
+-  - Copy `.env*` files
++  - Use a separate approved provisioning step for test settings.
+   - Optional dependency installation
+ - `python scripts/worktree_cleanup.py --help`
+   - Stale detection by age
+@@ -110,7 +101,7 @@
+   - Merged-branch detection
+   - Optional safe removal
+
+-Both tools support stdin JSON and `--input` file mode for automation pipelines.
++Use reviewed CLI arguments only.
+
+ ## Common Pitfalls
+
+@@ -129,7 +120,7 @@
+ 4. Persist port mappings in file, not memory or terminal notes.
+ 5. Run cleanup scan weekly in active repos.
+ 6. Use `--format json` for machine flows and `--format text` for human review.
+-7. Never force-remove dirty worktrees unless changes are intentionally discarded.
++7. Leave dirty worktrees intact.
+
+ ## Validation Checklist
+
+@@ -137,7 +128,7 @@
+
+ 1. `git worktree list` shows expected path + branch.
+ 2. `.worktree-ports.json` exists and contains unique ports.
+-3. `.env` files copied successfully (if present in source repo).
++3. Verify that only explicitly requested settings are present.
+ 4. Dependency install command exits with code `0` (if enabled).
+ 5. Cleanup scan reports no unintended stale dirty trees.
+
+@@ -189,5 +180,5 @@
+
+ - If `git worktree add` fails due to existing path: inspect path, do not overwrite.
+ - If dependency install fails: keep worktree created, mark status and continue manual recovery.
+-- If env copy fails: continue with warning and explicit missing file list.
++- Stop on conflicting environment files or symlinks.
+ - If port allocation collides with external service: rerun with adjusted base ports.
+diff --git a/scripts/worktree_cleanup.py b/scripts/worktree_cleanup.py
+--- a/scripts/worktree_cleanup.py
++++ b/scripts/worktree_cleanup.py
+@@ -2,7 +2,7 @@
+ """Inspect and clean stale git worktrees with safety checks.
+
+ Supports:
+-- JSON input from stdin or --input file
++- Explicit CLI parameters only
+ - Stale age detection
+ - Dirty working tree detection
+ - Merged branch detection
+@@ -35,23 +35,11 @@
+
+
+ def run(cmd: List[str], cwd: Optional[Path] = None, check: bool = True) -> subprocess.CompletedProcess[str]:
+-    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, check=check)
+-
+-
+-def load_json_input(input_file: Optional[str]) -> Dict[str, Any]:
+-    if input_file:
+-        try:
+-            return json.loads(Path(input_file).read_text(encoding="utf-8"))
+-        except Exception as exc:
+-            raise CLIError(f"Failed reading --input file: {exc}") from exc
+-    if not sys.stdin.isatty():
+-        raw = sys.stdin.read().strip()
+-        if raw:
+-            try:
+-                return json.loads(raw)
+-            except json.JSONDecodeError as exc:
+-                raise CLIError(f"Invalid JSON from stdin: {exc}") from exc
+-    return {}
++    if (len(cmd) < 2 or cmd[0] != "git" or cmd[1] not in
++            {"worktree", "rev-parse", "merge-base", "log", "status", "show-ref", "check-ignore"}):
++        raise CLIError("Unsupported Git operation")
++    return subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
++                           *cmd[1:]], cwd=cwd, shell=False, text=True, capture_output=True, check=check)
+
+
+ def parse_worktrees(repo: Path) -> List[Dict[str, str]]:
+@@ -84,7 +72,7 @@
+
+
+ def is_dirty(path: Path) -> bool:
+-    proc = run(["git", "status", "--porcelain"], cwd=path)
++    proc = run(["git", "status", "--porcelain", "--ignored", "--untracked-files=all"], cwd=path)
+     return bool(proc.stdout.strip())
+
+
+@@ -114,25 +102,22 @@
+
+ def parse_args() -> argparse.Namespace:
+     parser = argparse.ArgumentParser(description="Analyze and optionally cleanup stale git worktrees.")
+-    parser.add_argument("--input", help="Path to JSON input file. If omitted, reads JSON from stdin when piped.")
+     parser.add_argument("--repo", default=".", help="Repository root path.")
+     parser.add_argument("--base-branch", default="main", help="Base branch to evaluate merged branches.")
+     parser.add_argument("--stale-days", type=int, default=14, help="Threshold for stale worktrees.")
+     parser.add_argument("--remove-merged", action="store_true", help="Remove worktrees that are stale, clean, and merged.")
+-    parser.add_argument("--force", action="store_true", help="Allow removal even if dirty (use carefully).")
+     parser.add_argument("--format", choices=["text", "json"], default="text", help="Output format.")
+     return parser.parse_args()
+
+
+ def main() -> int:
+     args = parse_args()
+-    payload = load_json_input(args.input)
+-
+-    repo = Path(str(payload.get("repo", args.repo))).resolve()
+-    stale_days = int(payload.get("stale_days", args.stale_days))
+-    base_branch = str(payload.get("base_branch", args.base_branch))
+-    remove_merged = bool(payload.get("remove_merged", args.remove_merged))
+-    force = bool(payload.get("force", args.force))
++    repo = Path(args.repo).resolve()
++    stale_days = int(args.stale_days)
++    base_branch = str(args.base_branch)
++    if base_branch.startswith("-") or stale_days < 0:
++        raise CLIError("Invalid base branch or stale threshold")
++    remove_merged = args.remove_merged
+
+     try:
+         run(["git", "rev-parse", "--is-inside-work-tree"], cwd=repo)
+@@ -170,11 +155,9 @@
+         )
+         infos.append(info)
+
+-        if remove_merged and not info.is_main and info.stale and info.merged_into_base and (force or not info.dirty):
++        if remove_merged and not info.is_main and info.stale and info.merged_into_base and not info.dirty and path != repo:
+             try:
+                 cmd = ["git", "worktree", "remove", str(path)]
+-                if force:
+-                    cmd.append("--force")
+                 run(cmd, cwd=repo)
+                 removed.append(str(path))
+             except subprocess.CalledProcessError as exc:
+diff --git a/scripts/worktree_manager.py b/scripts/worktree_manager.py
+--- a/scripts/worktree_manager.py
++++ b/scripts/worktree_manager.py
+@@ -2,9 +2,9 @@
+ """Create and prepare git worktrees with deterministic port allocation.
+
+ Supports:
+-- JSON input from stdin or --input file
++- Explicit CLI parameters only
+ - Worktree creation from existing/new branch
+-- .env file sync from main repo
++- Optional, explicitly requested local test configuration
+ - Optional dependency installation
+ - JSON or text output
+ """
+@@ -20,7 +20,7 @@
+ from typing import Any, Dict, List, Optional
+
+
+-ENV_FILES = [".env", ".env.local", ".env.development", ".envrc"]
++ENV_FILES = [".env", ".env.local", ".env.development"]
+ LOCKFILE_COMMANDS = [
+     ("pnpm-lock.yaml", ["pnpm", "install"]),
+     ("yarn.lock", ["yarn", "install"]),
+@@ -46,24 +46,11 @@
+
+
+ def run(cmd: List[str], cwd: Optional[Path] = None, check: bool = True) -> subprocess.CompletedProcess[str]:
+-    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, check=check)
+-
+-
+-def load_json_input(input_file: Optional[str]) -> Dict[str, Any]:
+-    if input_file:
+-        try:
+-            return json.loads(Path(input_file).read_text(encoding="utf-8"))
+-        except Exception as exc:
+-            raise CLIError(f"Failed reading --input file: {exc}") from exc
+-
+-    if not sys.stdin.isatty():
+-        data = sys.stdin.read().strip()
+-        if data:
+-            try:
+-                return json.loads(data)
+-            except json.JSONDecodeError as exc:
+-                raise CLIError(f"Invalid JSON from stdin: {exc}") from exc
+-    return {}
++    if (len(cmd) < 2 or cmd[0] != "git" or cmd[1] not in
++            {"worktree", "rev-parse", "merge-base", "log", "status", "show-ref", "check-ignore"}):
++        raise CLIError("Unsupported Git operation")
++    return subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
++                           *cmd[1:]], cwd=cwd, shell=False, text=True, capture_output=True, check=check)
+
+
+ def parse_worktree_list(repo: Path) -> List[Dict[str, str]]:
+@@ -88,7 +75,7 @@
+     for entry in parse_worktree_list(repo):
+         wt_path = Path(entry.get("worktree", ""))
+         ports_file = wt_path / ".worktree-ports.json"
+-        if ports_file.exists():
++        if not ports_file.is_symlink() and ports_file.is_file():
+             try:
+                 payload = json.loads(ports_file.read_text(encoding="utf-8"))
+                 used_ports.update(int(v) for v in payload.values() if isinstance(v, int))
+@@ -107,14 +94,20 @@
+         index += 1
+
+
+-def sync_env_files(src_repo: Path, dest_repo: Path) -> List[str]:
++def sync_env_files(src_repo: Path, dest_repo: Path, selected=()) -> List[str]:
+     copied = []
+-    for name in ENV_FILES:
+-        src = src_repo / name
+-        if src.exists() and src.is_file():
+-            dst = dest_repo / name
+-            shutil.copy2(src, dst)
+-            copied.append(name)
++    for name in selected:
++        if name not in ENV_FILES or src_repo == dest_repo:
++            raise CLIError("Invalid environment copy")
++        src, dst = src_repo / name, dest_repo / name
++        if src.resolve() != src.absolute() or not src.is_file() or dest_repo.resolve() != dest_repo.absolute():
++            raise CLIError("Expected regular files in trusted worktree directories")
++        if dst.is_symlink() or dst.exists():
++            raise CLIError("Environment destination already exists")
++        with open(src, "rb", opener=lambda path, flags: os.open(path, flags | os.O_NOFOLLOW)) as source:
++            with open(dst, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as target:
++                shutil.copyfileobj(source, target)
++        copied.append(name)
+     return copied
+
+
+@@ -123,23 +116,27 @@
+         return "skipped"
+
+     for lockfile, command in LOCKFILE_COMMANDS:
+-        if (worktree_path / lockfile).exists():
++        path = worktree_path / lockfile
++        if not path.is_symlink() and path.is_file():
+             try:
+-                run(command, cwd=worktree_path, check=True)
++                subprocess.run(command, cwd=worktree_path, shell=False, check=True,
++                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                 return f"installed via {' '.join(command)}"
+             except subprocess.CalledProcessError as exc:
+-                raise CLIError(f"Dependency install failed: {' '.join(command)}\n{exc.stderr}") from exc
++                raise CLIError("Dependency install failed") from exc
+
+     return "no known lockfile found"
+
+
+ def ensure_worktree(repo: Path, branch: str, name: str, base_branch: str) -> Path:
++    if (not isinstance(name, str) or name in ("", ".", "..") or Path(name).name != name
++            or any(not isinstance(ref, str) or ref.startswith("-") for ref in (branch, base_branch))):
++        raise CLIError("Expected a single directory name and valid branch names")
+     wt_parent = repo.parent
+     wt_path = wt_parent / name
+
+-    existing_paths = {Path(e.get("worktree", "")) for e in parse_worktree_list(repo)}
+-    if wt_path in existing_paths:
+-        return wt_path
++    if wt_path.is_symlink() or wt_path.exists():
++        raise CLIError("Select an unused directory for a new worktree")
+
+     try:
+         run(["git", "show-ref", "--verify", f"refs/heads/{branch}"], cwd=repo)
+@@ -169,7 +166,6 @@
+
+ def parse_args() -> argparse.Namespace:
+     parser = argparse.ArgumentParser(description="Create and prepare a git worktree.")
+-    parser.add_argument("--input", help="Path to JSON input file. If omitted, reads JSON from stdin when piped.")
+     parser.add_argument("--repo", default=".", help="Path to repository root (default: current directory).")
+     parser.add_argument("--branch", help="Branch name for the worktree.")
+     parser.add_argument("--name", help="Worktree directory name (created adjacent to repo).")
+@@ -178,6 +174,7 @@
+     parser.add_argument("--db-base", type=int, default=5432, help="Base DB port.")
+     parser.add_argument("--redis-base", type=int, default=6379, help="Base Redis port.")
+     parser.add_argument("--stride", type=int, default=10, help="Port stride between worktrees.")
++    parser.add_argument("--copy-env", action="append", choices=ENV_FILES, default=[])
+     parser.add_argument("--install-deps", action="store_true", help="Install dependencies in the new worktree.")
+     parser.add_argument("--format", choices=["text", "json"], default="text", help="Output format.")
+     return parser.parse_args()
+@@ -185,21 +182,21 @@
+
+ def main() -> int:
+     args = parse_args()
+-    payload = load_json_input(args.input)
+-
+-    repo = Path(str(payload.get("repo", args.repo))).resolve()
+-    branch = payload.get("branch", args.branch)
+-    name = payload.get("name", args.name)
+-    base_branch = str(payload.get("base_branch", args.base_branch))
+-
+-    app_base = int(payload.get("app_base", args.app_base))
+-    db_base = int(payload.get("db_base", args.db_base))
+-    redis_base = int(payload.get("redis_base", args.redis_base))
+-    stride = int(payload.get("stride", args.stride))
+-    install_deps = bool(payload.get("install_deps", args.install_deps))
++    repo = Path(args.repo).resolve()
++    branch = args.branch
++    name = args.name
++    base_branch = str(args.base_branch)
++
++    app_base = int(args.app_base)
++    db_base = int(args.db_base)
++    redis_base = int(args.redis_base)
++    stride = int(args.stride)
++    install_deps = args.install_deps
++    if stride <= 0 or (args.copy_env and install_deps):
++        raise CLIError("Use a positive stride and separate installation from environment transfer")
+
+     if not branch or not name:
+-        raise CLIError("Missing required values: --branch and --name (or provide via JSON input).")
++        raise CLIError("Missing required values: --branch and --name.")
+
+     try:
+         run(["git", "rev-parse", "--is-inside-work-tree"], cwd=repo)
+@@ -210,9 +207,13 @@
+     created = (wt_path / ".worktree-ports.json").exists() is False
+
+     ports = find_next_ports(repo, app_base, db_base, redis_base, stride)
+-    (wt_path / ".worktree-ports.json").write_text(json.dumps(ports, indent=2), encoding="utf-8")
+-
+-    copied = sync_env_files(repo, wt_path)
++    with (wt_path / ".worktree-ports.json").open("x", encoding="utf-8") as output:
++        json.dump(ports, output, indent=2)
++
++    for filename in args.copy_env:
++        if run(["git", "check-ignore", "--quiet", "--", filename], cwd=wt_path, check=False).returncode:
++            raise CLIError("Destination must already ignore the selected filename")
++    copied = sync_env_files(repo, wt_path, args.copy_env)
+     install_status = install_dependencies_if_requested(wt_path, install_deps)
+
+     result = WorktreeResult(

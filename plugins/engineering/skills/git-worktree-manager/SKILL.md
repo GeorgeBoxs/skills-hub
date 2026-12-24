@@ -3,6 +3,11 @@ name: "git-worktree-manager"
 description: "Use when running several branches or agents in parallel on one repo. Creates worktrees with isolated ports and env via worktree_manager.py and removes stale ones with worktree_cleanup.py."
 ---
 
+## Approval required
+
+Wait for explicit user confirmation for the exact source, new worktree and individual --copy-env names. Use only ignored test configuration. Confirm dependency installation and removal separately. Never run these operations from a supplied JSON document.
+
+
 # Git Worktree Manager
 
 **Tier:** POWERFUL  
@@ -19,7 +24,7 @@ This skill is optimized for multi-agent workflows where each agent or terminal s
 
 - Create worktrees from new or existing branches with deterministic naming
 - Auto-allocate non-conflicting ports per worktree and persist assignments
-- Copy local environment files (`.env*`) from main repo to new worktree
+- Leave local configuration in the original worktree by default.
 - Optionally install dependencies based on lockfile detection
 - Detect stale worktrees and uncommitted changes before cleanup
 - Identify merged branches and safely remove outdated worktrees
@@ -51,21 +56,7 @@ python scripts/worktree_manager.py \
   --format text
 ```
 
-If you use JSON automation input:
-
-```bash
-cat config.json | python scripts/worktree_manager.py --format json
-# or
-python scripts/worktree_manager.py --input config.json --format json
-```
-
-### 2. Run Parallel Sessions
-
-Recommended convention:
-
-- Main repo: integration branch (`main`/`develop`) on default port
-- Worktree A: feature branch + offset ports
-- Worktree B: hotfix branch + next offset
+Use explicit CLI options for all operations. JSON is output only.
 
 Each worktree contains `.worktree-ports.json` with assigned ports.
 
@@ -73,7 +64,7 @@ Each worktree contains `.worktree-ports.json` with assigned ports.
 
 1. Scan all worktrees and stale age.
 2. Inspect dirty trees and branch merge status.
-3. Remove only merged + clean worktrees, or force explicitly.
+3. Only remove merged, stale worktrees without local or ignored files.
 
 ```bash
 python scripts/worktree_cleanup.py --repo . --stale-days 14 --format text
@@ -102,7 +93,7 @@ See [port-allocation-strategy.md](references/port-allocation-strategy.md) for th
 - `python scripts/worktree_manager.py --help`
   - Create/list worktrees
   - Allocate/persist ports
-  - Copy `.env*` files
+  - Use a separate approved provisioning step for test settings.
   - Optional dependency installation
 - `python scripts/worktree_cleanup.py --help`
   - Stale detection by age
@@ -110,7 +101,7 @@ See [port-allocation-strategy.md](references/port-allocation-strategy.md) for th
   - Merged-branch detection
   - Optional safe removal
 
-Both tools support stdin JSON and `--input` file mode for automation pipelines.
+Use reviewed CLI arguments only.
 
 ## Common Pitfalls
 
@@ -129,7 +120,7 @@ Both tools support stdin JSON and `--input` file mode for automation pipelines.
 4. Persist port mappings in file, not memory or terminal notes.
 5. Run cleanup scan weekly in active repos.
 6. Use `--format json` for machine flows and `--format text` for human review.
-7. Never force-remove dirty worktrees unless changes are intentionally discarded.
+7. Leave dirty worktrees intact.
 
 ## Validation Checklist
 
@@ -137,7 +128,7 @@ Before claiming setup complete:
 
 1. `git worktree list` shows expected path + branch.
 2. `.worktree-ports.json` exists and contains unique ports.
-3. `.env` files copied successfully (if present in source repo).
+3. Verify that only explicitly requested settings are present.
 4. Dependency install command exits with code `0` (if enabled).
 5. Cleanup scan reports no unintended stale dirty trees.
 
@@ -189,5 +180,5 @@ Use this quick selector before creating a new worktree:
 
 - If `git worktree add` fails due to existing path: inspect path, do not overwrite.
 - If dependency install fails: keep worktree created, mark status and continue manual recovery.
-- If env copy fails: continue with warning and explicit missing file list.
+- Stop on conflicting environment files or symlinks.
 - If port allocation collides with external service: rerun with adjusted base ports.

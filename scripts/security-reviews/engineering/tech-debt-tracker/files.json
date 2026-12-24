@@ -1,0 +1,20 @@
+{
+  "README.md": "1a847da1e467f753b06493160a66d59ed808025007ecbc4f50832fd62f314c38",
+  "SKILL.md": "3b053fdb0cf4141d22c68c10d07d1d2b61d4840f340ce36575895a40eff9de42",
+  "assets/historical_debt_2024-01-15.json": "4ae4f44c2f24068165a96b5f9fd058416c852c0d4eef62bf2db835c762e3ca70",
+  "assets/historical_debt_2024-02-01.json": "b6c65b533b005bc3c4b7cbe5efaf8de07f346424e3a5c055d8b5e6eea142277c",
+  "assets/sample_codebase/src/frontend.js": "a9eedae239571e0aa8d1d0263ee9ded5b212fe5b2c5e92431b22257654be142b",
+  "assets/sample_codebase/src/payment_processor.py": "54fdc459e3619cc3a6a06a96d0468dae8413ec4a81c53fe71879346e918ea564",
+  "assets/sample_codebase/src/user_service.py": "f948b98c2b9ed10227fe7b4770e90c396a09b25cda71e66ac48e4a42f2fe5213",
+  "assets/sample_debt_inventory.json": "3c72c6947de5bde8f8517e693633d8aba64e59cdc3060ce8ff7245942509acc9",
+  "expected_outputs/sample_dashboard_output.json": "4b14c1ebbb20ed884cb6dc8337bff5da0f9f7b0b7569aca4d912dbf48d34e5e7",
+  "expected_outputs/sample_prioritization_output.json": "4c4c024c64b5169bc5d8cc10d834d5934ad3b1fa7f9f2fc9ad1f14d85a8fbc11",
+  "expected_outputs/sample_scan_output.json": "f44089c4bc4d4dea5e13d89ffd6f4c55489f819edc5b9d7a64c5866905ee8e0d",
+  "references/debt-classification-taxonomy.md": "00e1313c2d253043dd49d667df07c6c65062b4c68ec0478f6cf1dda311a70713",
+  "references/debt-frameworks.md": "b2ab53c522aec1ee88b3a1a25f37cfab828bad43705e9cabc44afcd785d5d5f2",
+  "references/prioritization-framework.md": "03e47d8e96c6d70a18b1583c4d7e919154c8180be7f03edf70dc9a06dc56f2ea",
+  "references/stakeholder-communication-templates.md": "13f9b1812ef6baecce883b82fbabc1f032e0e5f14d06cadc33c13f719b9243bb",
+  "scripts/debt_dashboard.py": "3d5d7b519fc6038453aa0d9461539ff44e5e44a489b0de5e435006833541d345",
+  "scripts/debt_prioritizer.py": "ddc579908d5205654ec4f0c2b90e0ecc71a8aad92dbc289396a5e2d414290871",
+  "scripts/debt_scanner.py": "47c4612823434d29841382b9e63617c0eecf6795e8869e0419b28550b2885c16"
+}

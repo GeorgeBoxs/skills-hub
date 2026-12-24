@@ -1,0 +1,8 @@
+{
+  "SKILL.md": "2f0164ea2ecdc25b9ad7392260c1f2baeeb746463da974c03f13e97c8c35e622",
+  "references/cryptography-implementation.md": "f9389c5d8cfb4fe80b1a2c1cedc5d9daa5da89c2ccf1dfe85b74e300f6f61657",
+  "references/security-architecture-patterns.md": "58afe30843a9363f20dc7908b456b37e2027504336dc627d2ab952789c34f32b",
+  "references/threat-modeling-guide.md": "b8e8c6d7597ab13e1d4146d89f72c805309c396f3d92ddec438550318bad3789",
+  "scripts/secret_scanner.py": "5ff8ca3abf732196aa89913d9cc24c3d15f7b22f3ee1c2ad73cf30bb4e8027b9",
+  "scripts/threat_modeler.py": "46504b584797f935b1c3450caf3fc6270883693c4025b5254d699262970a1e0c"
+}

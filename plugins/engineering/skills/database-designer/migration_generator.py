@@ -1183,7 +1183,7 @@ def main():
         
         # Write output
         if args.output:
-            with open(args.output, 'w') as f:
+            with open(args.output, 'x') as f:
                 f.write(output)
         else:
             print(output)

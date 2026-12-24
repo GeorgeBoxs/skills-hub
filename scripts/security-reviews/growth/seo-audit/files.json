@@ -1,0 +1,9 @@
+{
+  "SKILL.md": "57b50152a89cdee11377ca73d0c9ea21af6117e5515126e4281cb7b018b4e495",
+  "references/cwv-thresholds.md": "fda95d390852fcdae21bd5f84ff3c002c1a27fd19c9426a74ed4bc35b6c6e817",
+  "references/eeat-framework.md": "dc422c57783e3bc21bbcfe183327db875bbe8214886b0123ff7e12c883c4abe9",
+  "references/schema-types.md": "083923f3d28b54be7f66905da888864f4e1620252bf0c693046a64b5d9ce0f1e",
+  "references/seo-audit-reference.md": "e45e26da9373f7a0c119294fe85aa8e8e78164fb58412fcbff165064892e38fc",
+  "scripts/seo_checker.py": "1afa7238fd8df1cf1795226a4eaca23d1932442a3ea16ff609b2c68b4e5bfa53",
+  "scripts/seo_health_scorer.py": "ec8f0667bd80b62b796f080c412dd34aff314550d69fa91ee9856af79f7a7933"
+}

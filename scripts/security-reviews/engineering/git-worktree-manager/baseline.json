@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "scanner_version": "2.13.8",
+  "rules": [],
+  "fingerprints": [
+    {
+      "hash": "sha256:0d86223ba88d0e10d410b095d52e3a9904a1285ed8e1a27cba9dd09a62163c8e",
+      "rule_id": "PE3",
+      "file": "scripts/worktree_manager.py",
+      "reason": "A literal entry in the three-name CLI allowlist. Transfer is off by default, requires confirmation, an ignored destination and a private new file. No network operation is involved."
+    },
+    {
+      "hash": "sha256:f80826914c4d08e324cdc4f5ad6090769c64fe67228d32d806d9e320af861b34",
+      "rule_id": "PE3",
+      "file": "scripts/worktree_manager.py",
+      "reason": "A literal entry in the three-name CLI allowlist. Transfer is off by default, requires confirmation, an ignored destination and a private new file. No network operation is involved."
+    },
+    {
+      "hash": "sha256:12e6ed26f775828ab03f2aecb1f8f85642be2437e21c9877cc3973bf3ff7022e",
+      "rule_id": "PE3",
+      "file": "scripts/worktree_manager.py",
+      "reason": "A literal entry in the three-name CLI allowlist. Transfer is off by default, requires confirmation, an ignored destination and a private new file. No network operation is involved."
+    }
+  ]
+}

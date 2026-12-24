@@ -1,0 +1,105 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -8,6 +8,11 @@
+   category: marketing
+   updated: 2026-03-06
+ ---
++
++## Approval required
++
++Wait for explicit user confirmation before fetching an exact public HTTPS page. Prefer --file. Avoid private pages, signed URLs and credentials. Redirects require separate review.
++
+
+ # SEO Audit
+
+@@ -53,7 +58,7 @@
+
+ | Tool | Invocation | Output |
+ |---|---|---|
+-| On-page checker | `python3 scripts/seo_checker.py --file page.html` (or `--url https://...`; `--json`) | Scores a single page 0-100: title/meta/headings/links/images |
++| On-page checker | `python3 scripts/seo_checker.py --file page.html` (or `--allow-network --url https://...`; `--json`) | Scores a single page 0-100: title/meta/headings/links/images |
+ | Health scorer | `python3 scripts/seo_health_scorer.py --checks checks.json --industry saas` (no arg = `--demo`; industries: saas/ecommerce/local/publisher; `--json`) | Weighted 0-100 site health score across 7 categories |
+
+ Run `seo_checker.py` on the key templates/pages during the on-page layer, and `seo_health_scorer.py` on the completed check matrix to produce the audit's headline score.
+diff --git a/scripts/seo_checker.py b/scripts/seo_checker.py
+--- a/scripts/seo_checker.py
++++ b/scripts/seo_checker.py
+@@ -11,7 +11,11 @@
+ import math
+ import re
+ import sys
+-import urllib.request
++import http.client
++import ipaddress
++import socket
++import ssl
++from urllib.parse import urlsplit
+ from html.parser import HTMLParser
+
+
+@@ -296,11 +300,49 @@
+ # Main
+ # ---------------------------------------------------------------------------
+
++MAX_BYTES = 2 * 1024 * 1024
++
++
++def fetch_public_page(url):
++    """Connect only to an approved public address. Never follow redirects."""
++    parts = urlsplit(url)
++    if (parts.scheme != "https" or not parts.hostname or parts.username is not None
++            or parts.port not in (443, None) or "%" in parts.hostname or "\\" in url
++            or not url.isascii() or any(ord(char) <= 32 for char in url)):
++        raise ValueError("Expected public HTTPS on port 443 without credentials")
++    addresses = socket.getaddrinfo(parts.hostname, 443, type=socket.SOCK_STREAM)
++    for _, _, _, _, addr in addresses:
++        ip = ipaddress.ip_address(addr[0])
++        if (not ip.is_global or ip.is_multicast or ip.is_reserved
++                or getattr(ip, "ipv4_mapped", None) or getattr(ip, "sixtofour", None)):
++            raise ValueError("Destination is outside the public web")
++    family, kind, proto, _, addr = addresses[0]
++    context = ssl.create_default_context()
++    conn = http.client.HTTPSConnection(parts.hostname, timeout=10, context=context)
++    try:
++        # Use the validated sockaddr directly and retain the hostname for TLS.
++        with socket.socket(family, kind, proto) as sock:
++            sock.settimeout(10)
++            sock.connect(addr)
++            conn.sock = context.wrap_socket(sock, server_hostname=parts.hostname)
++            conn.request("GET", (parts.path or "/") + ("?" + parts.query if parts.query else ""))
++            with conn.getresponse() as response:
++                if response.status != 200 or response.headers.get_content_type() != "text/html":
++                    raise ValueError("Only direct HTML responses are supported")
++                body = response.read(MAX_BYTES + 1)
++                if len(body) > MAX_BYTES:
++                    raise ValueError("Page exceeds 2 MiB")
++                return body.decode("utf-8", errors="replace")
++    finally:
++        conn.close()
++
++
+ def main():
+     parser = argparse.ArgumentParser(
+         description="On-page SEO checker — scores an HTML page 0-100."
+     )
+     parser.add_argument("--file", help="Path to HTML file")
++    parser.add_argument("--allow-network", action="store_true", help="Approve this public HTTPS request")
+     parser.add_argument("--url", help="URL to fetch and analyze")
+     parser.add_argument("--domain", default="", help="Base domain for internal link detection")
+     parser.add_argument("--json", action="store_true", help="Output as JSON")
+@@ -310,8 +352,12 @@
+         with open(args.file, "r", encoding="utf-8", errors="replace") as f:
+             html = f.read()
+     elif args.url:
+-        with urllib.request.urlopen(args.url, timeout=10) as resp:  # noqa: SEC-AUDITOR (fetches only the URL the user passes, by design)
+-            html = resp.read().decode("utf-8", errors="replace")
++        if not args.allow_network:
++            parser.error("Use a local file or confirm a public URL with --allow-network")
++        try:
++            html = fetch_public_page(args.url)
++        except (ValueError, OSError, http.client.HTTPException):
++            parser.error("Unable to retrieve an approved, bounded HTML response")
+     else:
+         html = DEMO_HTML
+         if not args.json:

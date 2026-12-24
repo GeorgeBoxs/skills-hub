@@ -325,8 +325,11 @@ def main():
 
     if args.output:
         out_path = Path(args.output)
+        if out_path.absolute() != out_path.resolve():
+            raise ValueError("Select an output path without symlinks or traversal")
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(output, encoding="utf-8")
+        with out_path.open("x", encoding="utf-8") as target:
+            target.write(output)
         print(f"Spec template written to {out_path}", file=sys.stderr)
     else:
         print(output)

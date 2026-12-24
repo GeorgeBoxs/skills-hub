@@ -1,0 +1,119 @@
+diff --git a/references/directional-reveals.md b/references/directional-reveals.md
+--- a/references/directional-reveals.md
++++ b/references/directional-reveals.md
+@@ -16,7 +16,7 @@
+
+ ## Pattern 1: Top-Down Clip Birth {#top-down}
+
+-The section is born from the top edge and grows **downward**. Instead of rising from below, it drops and unfolds from above. This is the opposite of the conventional bottom-up reveal and creates a striking "curtain drop" feeling.
++The section is born from the top edge and grows **downward**. Instead of rising from below, it drops and unfolds from above. This is the opposite of the conventional bottom-up reveal and creates the effect of a curtain unfolding.
+
+ ```css
+ /* Starting state — section is fully clipped (invisible) */
+@@ -168,7 +168,7 @@
+     scrollTrigger: {
+       trigger: containerEl,
+       start: 'top top',
+-      end: `+=${panels.length * 120}%`,
++      end: '+=' + (panels.length * 120) + '%',
+       pin: true,
+       scrub: 1,
+     }
+diff --git a/references/inter-section-effects.md b/references/inter-section-effects.md
+--- a/references/inter-section-effects.md
++++ b/references/inter-section-effects.md
+@@ -95,7 +95,7 @@
+     scrub: 1.5,
+     onUpdate: (self) => {
+       gsap.to(productImg, {
+-        y: `${self.progress * 8}vh`,
++        y: (self.progress * 8) + 'vh',
+         scale: 1.1 - (self.progress * 0.2),
+         duration: 0.1,
+         overwrite: true,
+@@ -272,7 +272,7 @@
+     scrub: 1,
+     onUpdate: (self) => {
+       gsap.to(productEl, {
+-        y: `${-self.progress * 50}%`,
++        y: ((-self.progress * 50) + '%'),
+         opacity: 1 - self.progress,
+         scale: 1 + self.progress * 0.2,
+         duration: 0.1,
+diff --git a/references/motion-system.md b/references/motion-system.md
+--- a/references/motion-system.md
++++ b/references/motion-system.md
+@@ -286,7 +286,7 @@
+       trigger: containerEl,
+       pin: true,
+       scrub: 1,
+-      end: () => `+=${containerEl.offsetWidth * (panels.length - 1)}`,
++      end: () => '+=' + (containerEl.offsetWidth * (panels.length - 1)),
+       snap: 1 / (panels.length - 1),  // auto-snap to each panel
+     }
+   });
+diff --git a/references/text-animations.md b/references/text-animations.md
+--- a/references/text-animations.md
++++ b/references/text-animations.md
+@@ -247,7 +247,7 @@
+   ScrollTrigger.create({
+     trigger: containerEl,
+     start: 'top top',
+-    end: `+=${totalWords * 80}px`, // ~80px per word
++    end: '+=' + (totalWords * 80) + 'px', // ~80px per word
+     pin: true,
+     scrub: 0.5,
+     onUpdate: (self) => {
+@@ -523,7 +523,7 @@
+       currentX += trackWidth;
+     }
+
+-    track.style.transform = `translateX(${currentX}px)`;
++    track.style.transform = ('translateX(' + (currentX) + 'px)');
+     requestAnimationFrame(animate);
+   }
+   animate();
+diff --git a/scripts/inspect-assets.py b/scripts/inspect-assets.py
+--- a/scripts/inspect-assets.py
++++ b/scripts/inspect-assets.py
+@@ -23,9 +23,11 @@
+
+ def analyse_image(path):
+     try:
+-        from PIL import Image
++        from PIL import Image, __version__
++        if __version__ != "13.0.0":
++            sys.exit("Use the reviewed Pillow 13.0.0 environment")
+     except ImportError:
+-        print("Error: Pillow not installed. Install with: pip install Pillow")  # noqa: SEC-AUDITOR (install hint shown to the user; the script installs nothing)
++        print("Missing reviewed Pillow 13.0.0 environment", file=sys.stderr)
+         sys.exit(2)
+     result = {
+         "path": path,
+@@ -41,7 +43,13 @@
+     }
+
+     try:
+-        img = Image.open(path)
++        if os.path.islink(path) or not os.path.isfile(path) or os.path.getsize(path) > 16 * 1024**2:
++            raise ValueError("Expected a regular local image up to 16 MiB")
++        with Image.open(path, formats=("JPEG", "PNG", "WEBP")) as source:
++            if source.width * source.height > 16_000_000 or max(source.size) > 16384:
++                raise ValueError("Image exceeds review bounds")
++            img = source.copy()
++            img.format = source.format
+         result["format"] = img.format or os.path.splitext(path)[1].upper().strip(".")
+         result["mode"] = img.mode
+         result["size"] = img.size
+diff --git a/scripts/validate-layers.js b/scripts/validate-layers.js
+--- a/scripts/validate-layers.js
++++ b/scripts/validate-layers.js
+@@ -148,7 +148,7 @@
+ console.log(`File: ${filePath}\n`);
+
+ results.forEach(r => {
+-  console.log(`${r.status}  ${r.label}`);
++  console.log(r.status + '  ' + r.label);
+   if (r.suggestion) {
+     console.log(`   → ${r.suggestion}`);
+   }

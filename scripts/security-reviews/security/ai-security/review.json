@@ -1,0 +1,6 @@
+{
+  "category": "confirm",
+  "reason": "Local detection signatures and synthetic examples only. No raw prompt excerpts.",
+  "import_sha256": "285785e846b7a64b546961253ed03f16f14ffa263c73cb46c148bffd8cb65475",
+  "baseline_sha256": "e19a0972f59827dee06d3a1372b1210bc6b1c2faa0610138c34d732deef80083"
+}

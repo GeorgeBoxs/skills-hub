@@ -68,8 +68,17 @@ def bug_evidence(project, core, engineering):
 
 
 def run_control(scripts, project, action, *args, expected=0):
-    return json.loads(run([sys.executable, scripts / "loop_controller.py", action,
+    if action == "verify" and project in approvals:
+        args = (*args, "--approved", approvals[project])
+    result = json.loads(run([sys.executable, scripts / "loop_controller.py", action,
                            "--state", "state.json", *args], project, expected))
+    if action == "init" and "approval" in result:
+        approvals[project] = result["approval"]
+    return result
+
+
+# Simulate trusted session storage outside the consumer project.
+approvals = {}
 
 
 def smoke_only(project, core, engineering):
@@ -119,7 +128,7 @@ def resume_task(project, core, engineering):
     require(Path(legacy_task["skill_path"]).is_absolute() and
             Path(legacy_task["skill_path"], "SKILL.md").is_file(), "bundled manifest kept an upstream path")
     for check in legacy_task["verification"]:
-        run(shlex.split(check["cmd"]), project)
+        run(check.get("argv") or shlex.split(check["cmd"]), project)
     outcome = "test -s acceptance.txt"
     plan = json.loads(run([sys.executable, scripts / "goal_compiler.py", "--goal",
                            "apply verification before completion to bug fix", "--plugin-root",
@@ -147,7 +156,8 @@ def resume_task(project, core, engineering):
     control("verify", "--task", "T1")
     closed = control("close")
     check = closed["handoff"]["tasks"][0]["evidence"]["checks"][-1]
-    require(closed["verdict"] == "CLOSED" and check["passed"] and check["cmd"] == outcome,
+    require(closed["verdict"] == "CLOSED" and check["passed"] and (
+            check.get("cmd") == outcome or check.get("kind") == "outcome"),
             "missing verified outcome in handoff")
 
 

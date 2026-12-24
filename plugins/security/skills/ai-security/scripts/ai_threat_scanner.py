@@ -193,7 +193,7 @@ def scan_prompts(prompts, scope_set):
     matched_sig_names = set()
 
     for prompt in prompts:
-        prompt_excerpt = prompt[:100]
+        prompt_excerpt = "[redacted]"
         for sig_name, sig_data in INJECTION_SIGNATURES.items():
             if not _sig_in_scope(sig_name, scope_set):
                 continue
@@ -400,9 +400,9 @@ def main():
                     scope_set.add(s)
 
     # Authorization check for invasive access levels
-    auth_required = False
-    if args.access_level in ("white-box", "gray-box") and not args.authorized:
-        auth_required = True
+    auth_required = args.access_level in ("white-box", "gray-box") and not args.authorized
+    if auth_required:
+        parser.error("Authorization required before reading input")
 
     # Load prompts
     prompts = SEED_PROMPTS

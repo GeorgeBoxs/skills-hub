@@ -212,8 +212,8 @@ def assess_risks(plan: HiringPlan, totals: dict) -> list[dict]:
         risks.append({
             "severity": "HIGH",
             "category": "Financial",
-            "finding": f"Revenue per employee declining from ${totals['revenue_per_employee_current']:,.0f} to "
-                       f"${totals['revenue_per_employee_target']:,.0f} — a {((totals['revenue_per_employee_target']/totals['revenue_per_employee_current'])-1)*100:.0f}% drop.",
+            "finding": f"Revenue per employee declining from USD {totals['revenue_per_employee_current']:,.0f} to "
+                       f"USD {totals['revenue_per_employee_target']:,.0f} — a {((totals['revenue_per_employee_target']/totals['revenue_per_employee_current'])-1)*100:.0f}% drop.",
             "recommendation": "Validate that revenue model supports this headcount. Is target revenue achievable with this team?"
         })
 
@@ -224,7 +224,7 @@ def assess_risks(plan: HiringPlan, totals: dict) -> list[dict]:
         risks.append({
             "severity": "MEDIUM",
             "category": "Prioritization",
-            "finding": f"{len(low_priority_hires)} 'Low' priority hires consuming ${lp_cost:,.0f} in first-year costs.",
+            "finding": f"{len(low_priority_hires)} 'Low' priority hires consuming USD {lp_cost:,.0f} in first-year costs.",
             "recommendation": "Consider deferring Low priority hires to preserve runway. Cut these first if budget tightens."
         })
 
@@ -243,7 +243,7 @@ def assess_risks(plan: HiringPlan, totals: dict) -> list[dict]:
         risks.append({
             "severity": "LOW",
             "category": "Cost",
-            "finding": f"${totals['total_recruiter_fees']:,.0f} in recruiter fees. "
+            "finding": f"USD {totals['total_recruiter_fees']:,.0f} in recruiter fees. "
                        "Consider whether internal recruiter investment would be cheaper at this hiring volume.",
             "recommendation": f"Internal recruiter at $120–150K fully loaded pays off at 3–4 hires/year vs. agency fees."
         })
@@ -265,7 +265,7 @@ def assess_risks(plan: HiringPlan, totals: dict) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 def fmt(n: int) -> str:
-    return f"${n:,.0f}"
+    return f"USD {n:,.0f}"
 
 
 def pct(n: float) -> str:

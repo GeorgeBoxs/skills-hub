@@ -286,7 +286,7 @@ function initHorizontalScroll(containerEl) {
       trigger: containerEl,
       pin: true,
       scrub: 1,
-      end: () => `+=${containerEl.offsetWidth * (panels.length - 1)}`,
+      end: () => '+=' + (containerEl.offsetWidth * (panels.length - 1)),
       snap: 1 / (panels.length - 1),  // auto-snap to each panel
     }
   });

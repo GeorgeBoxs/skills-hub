@@ -1,0 +1,2 @@
+# Imported patch context and removed lines must retain upstream whitespace.
+**/changes.patch whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

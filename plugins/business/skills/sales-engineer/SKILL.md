@@ -3,6 +3,11 @@ name: "sales-engineer"
 description: "Use for pre-sales work: RFP coverage gaps, competitive feature matrices or planning and scoring a proof of concept. Runs rfp_response_analyzer.py, competitive_matrix_builder.py and poc_planner.py."
 ---
 
+## Approval required
+
+Wait for explicit user confirmation for the exact recipients, recording permissions, invitation lifetime and CRM changes. Keep credentials private.
+
+
 # Sales Engineer Skill
 
 ## 5-Phase Workflow

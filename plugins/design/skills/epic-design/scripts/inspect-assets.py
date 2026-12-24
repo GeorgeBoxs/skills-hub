@@ -23,9 +23,11 @@ import os
 
 def analyse_image(path):
     try:
-        from PIL import Image
+        from PIL import Image, __version__
+        if __version__ != "13.0.0":
+            sys.exit("Use the reviewed Pillow 13.0.0 environment")
     except ImportError:
-        print("Error: Pillow not installed. Install with: pip install Pillow")  # noqa: SEC-AUDITOR (install hint shown to the user; the script installs nothing)
+        print("Missing reviewed Pillow 13.0.0 environment", file=sys.stderr)
         sys.exit(2)
     result = {
         "path": path,
@@ -41,7 +43,13 @@ def analyse_image(path):
     }
 
     try:
-        img = Image.open(path)
+        if os.path.islink(path) or not os.path.isfile(path) or os.path.getsize(path) > 16 * 1024**2:
+            raise ValueError("Expected a regular local image up to 16 MiB")
+        with Image.open(path, formats=("JPEG", "PNG", "WEBP")) as source:
+            if source.width * source.height > 16_000_000 or max(source.size) > 16384:
+                raise ValueError("Image exceeds review bounds")
+            img = source.copy()
+            img.format = source.format
         result["format"] = img.format or os.path.splitext(path)[1].upper().strip(".")
         result["mode"] = img.mode
         result["size"] = img.size

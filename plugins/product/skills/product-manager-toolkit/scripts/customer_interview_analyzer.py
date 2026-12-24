@@ -45,7 +45,7 @@ class InterviewAnalyzer:
             r'helps me\s+(.+)',
         ]
     
-    def analyze_interview(self, text: str) -> Dict:
+    def analyze_interview(self, text: str, *, local_quotes=False) -> Dict:
         """Analyze a single interview transcript"""
         text_lower = text.lower()
         sentences = self._split_sentences(text)
@@ -62,6 +62,13 @@ class InterviewAnalyzer:
             'competitors_mentioned': self._extract_competitors(text)
         }
         
+        if not local_quotes:
+            for group in ("pain_points", "delights", "feature_requests"):
+                for entry in analysis[group]:
+                    entry["quote"] = entry.get("indicator", entry.get("type", "request"))
+            for group in ("jobs_to_be_done", "key_themes", "quotes", "metrics_mentioned",
+                          "competitors_mentioned"):
+                analysis[group] = []
         return analysis
     
     def _split_sentences(self, text: str) -> List[str]:
@@ -425,6 +432,7 @@ def main():
         "--json", action="store_true",
         help="Output results as JSON"
     )
+    parser.add_argument("--local-quotes", action="store_true", help="Include sensitive local transcript details")
     args = parser.parse_args()
 
     if not args.file:
@@ -441,7 +449,7 @@ def main():
         interview_text = f.read()
 
     analyzer = InterviewAnalyzer()
-    analysis = analyzer.analyze_interview(interview_text)
+    analysis = analyzer.analyze_interview(interview_text, local_quotes=args.local_quotes)
 
     if args.json:
         print(json.dumps(analysis, indent=2))

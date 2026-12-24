@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Default to local access review. Require separate approval for permission changes and communications.",
+  "import_sha256": "043fea02b2e6a6fc6dff9cc314b0d5529b04b8a6f4e2ca21324d2952172ebe5b"
+}

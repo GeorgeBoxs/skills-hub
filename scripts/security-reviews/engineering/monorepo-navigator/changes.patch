@@ -1,0 +1,73 @@
+diff --git a/references/monorepo-tooling-reference.md b/references/monorepo-tooling-reference.md
+--- a/references/monorepo-tooling-reference.md
++++ b/references/monorepo-tooling-reference.md
+@@ -87,7 +87,7 @@
+
+ ```bash
+ # Install
+-npx create-nx-workspace@latest my-monorepo
++# Use the reviewed workspace generator pinned in the project lockfile.
+
+ # Visualize the project graph (opens browser)
+ nx graph
+@@ -325,14 +325,7 @@
+ # Step 2: Move repos with git history preserved
+ mkdir -p apps packages
+
+-# For each existing repo:
+-git clone https://github.com/myorg/web-app
+-cd web-app
+-git filter-repo --to-subdirectory-filter apps/web  # rewrites history into subdir
+-cd ..
+-git remote add web-app ./web-app
+-git fetch web-app --tags
+-git merge web-app/main --allow-unrelated-histories
++# Only migrate history from approved, backed-up copies in a separate reviewed change.
+
+ # Step 3: Update package names to scoped
+ # In each package.json, change "name": "web" to "name": "@myorg/web"
+diff --git a/scripts/monorepo_analyzer.py b/scripts/monorepo_analyzer.py
+--- a/scripts/monorepo_analyzer.py
++++ b/scripts/monorepo_analyzer.py
+@@ -12,6 +12,8 @@
+
+
+ def load_json(path: Path) -> Dict:
++    if path.is_symlink() or not path.is_file():
++        return {}
+     try:
+         return json.loads(path.read_text(encoding="utf-8"))
+     except Exception:
+@@ -37,7 +39,7 @@
+
+ def parse_pnpm_workspace(root: Path) -> List[str]:
+     workspace_file = root / "pnpm-workspace.yaml"
+-    if not workspace_file.exists():
++    if workspace_file.is_symlink() or not workspace_file.is_file():
+         return []
+
+     patterns: List[str] = []
+@@ -69,10 +71,19 @@
+ def expand_workspace_patterns(root: Path, patterns: List[str]) -> List[Path]:
+     paths: Set[Path] = set()
+     for pattern in patterns:
+-        for match in glob.glob(str(root / pattern)):
+-            p = Path(match)
+-            if p.is_dir() and (p / "package.json").exists():
+-                paths.add(p.resolve())
++        parts = Path(pattern)
++        if parts.is_absolute() or ".." in parts.parts or not parts.parts:
++            continue
++        candidates = [root]
++        for part in parts.parts:
++            candidates = [child for directory in candidates
++                          for child in directory.glob(part)
++                          if not child.is_symlink() and child.is_dir()
++                          and root in child.resolve().parents and child.resolve() == child.absolute()]
++        for directory in candidates:
++            package = directory / "package.json"
++            if not package.is_symlink() and package.is_file():
++                paths.add(directory)
+     return sorted(paths)
+
+

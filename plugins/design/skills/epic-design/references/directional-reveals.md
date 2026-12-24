@@ -16,7 +16,7 @@ Elements and sections don't always enter from the bottom. Premium sites use **di
 
 ## Pattern 1: Top-Down Clip Birth {#top-down}
 
-The section is born from the top edge and grows **downward**. Instead of rising from below, it drops and unfolds from above. This is the opposite of the conventional bottom-up reveal and creates a striking "curtain drop" feeling.
+The section is born from the top edge and grows **downward**. Instead of rising from below, it drops and unfolds from above. This is the opposite of the conventional bottom-up reveal and creates the effect of a curtain unfolding.
 
 ```css
 /* Starting state — section is fully clipped (invisible) */
@@ -168,7 +168,7 @@ function initCurtainRollUp(containerEl) {
     scrollTrigger: {
       trigger: containerEl,
       start: 'top top',
-      end: `+=${panels.length * 120}%`,
+      end: '+=' + (panels.length * 120) + '%',
       pin: true,
       scrub: 1,
     }

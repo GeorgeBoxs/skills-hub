@@ -225,10 +225,10 @@ Use this skill when you need to:
    ```typescript
    import tokens from './design-tokens.json';
 
-   const Button = styled.button`
-     background: ${tokens.colors.primary['500']};
-     padding: ${tokens.spacing['2']} ${tokens.spacing['4']};
-   `;
+   const Button = styled.button({
+     background: tokens.colors.primary['500'],
+     padding: [tokens.spacing['2'], tokens.spacing['4']].join(' ')
+   });
    ```
 
 3. **Sync with Figma**

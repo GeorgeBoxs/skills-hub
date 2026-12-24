@@ -272,7 +272,7 @@ def bar(value: float, width: int = 20) -> str:
     return "█" * filled + "░" * (width - filled)
 
 
-def print_report(roster: CompRoster):
+def print_report(roster: CompRoster, *, private=False):
     WIDTH = 76
     SEP = "=" * WIDTH
     sep = "-" * WIDTH
@@ -288,6 +288,9 @@ def print_report(roster: CompRoster):
 
     # Summary stats
     total_emps = len(roster.employees)
+    if total_emps < 5:
+        print("Group too small to report.")
+        return
     flagged = sum(1 for a in analyses if any(s in ["CRITICAL", "HIGH"] for s, _ in a["flags"]))
     total_payroll = sum(e.base_salary for e in roster.employees)
     avg_total_comp = sum(a["total_comp"] for a in analyses) // total_emps if total_emps else 0
@@ -300,6 +303,9 @@ def print_report(roster: CompRoster):
     print(f"  Avg total comp:          {fmt(avg_total_comp)}/year")
     if cr_dist:
         print(f"  Avg compa-ratio:         {cr_dist['avg_compa_ratio']:.3f}")
+
+    if not private:
+        return
 
     # Compa-ratio distribution
     if cr_dist:
@@ -587,11 +593,16 @@ Examples:
   python comp_benchmarker.py --export-json            # Output JSON template
         """
     )
+    parser.add_argument("--private", action="store_true", help="Authorized local individual review")
     parser.add_argument("--config", help="Path to JSON roster file")
     parser.add_argument("--export-csv", action="store_true", help="Export analysis as CSV")
     parser.add_argument("--export-json", action="store_true", help="Export sample roster as JSON template")
     args = parser.parse_args()
 
+    if args.config and args.export_json:
+        parser.error("JSON templates are available for synthetic data only")
+    if args.config and args.export_csv and not args.private:
+        parser.error("CSV requires an approved private review")
     if args.config:
         roster = load_roster_from_json(args.config)
     else:
@@ -602,11 +613,12 @@ Examples:
         print(json.dumps(data, indent=2))
         return
 
+    for index, employee in enumerate(roster.employees, 1):
+        employee.name = f"Employee-{index}"
     if args.export_csv:
         print(export_csv(roster))
         return
-
-    print_report(roster)
+    print_report(roster, private=args.private)
 
 
 if __name__ == "__main__":

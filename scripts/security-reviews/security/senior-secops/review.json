@@ -1,0 +1,5 @@
+{
+  "category": "manual",
+  "reason": "Redact source before serialization and separate diagnostic output from JSON.",
+  "import_sha256": "1574445ebc3a728b3710dc9cfeadeeb436bf9c0c558f740cecc18cbab834e9d4"
+}

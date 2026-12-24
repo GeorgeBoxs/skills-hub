@@ -1,0 +1,5 @@
+{
+  "category": "manual",
+  "reason": "Report aggregate segments and candidate counts without individual records.",
+  "import_sha256": "38d3e8fdb57437e39617c47ae033dd58c46264ea77c3bdc16ded3aceae8d0ccc"
+}

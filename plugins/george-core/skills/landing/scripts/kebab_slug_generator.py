@@ -49,12 +49,10 @@ def slugify(product: str) -> str:
 
 
 def resolve_output_dir(override: str = None) -> Path:
-    if override:
-        return Path(override).expanduser().resolve()
-    env = os.environ.get("OUTPUT_DIR")
-    if env:
-        return Path(env).expanduser().resolve()
-    return Path(DEFAULT_OUTPUT_DIR).resolve()
+    target = Path(override or DEFAULT_OUTPUT_DIR)
+    if target.absolute() != target.resolve() or Path.cwd() not in target.resolve().parents:
+        raise ValueError("Choose a directory below the project without symlinks")
+    return target.resolve()
 
 
 def generate(product: str, output_dir: Path) -> Dict[str, Any]:
@@ -62,7 +60,7 @@ def generate(product: str, output_dir: Path) -> Dict[str, Any]:
     filename = f"{slug}.html"
     output_path = output_dir / filename
 
-    duplicate = output_path.exists()
+    duplicate = output_path.is_symlink() or output_path.exists()
     suggested_alt = None
     if duplicate:
         ts = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -96,7 +94,7 @@ def render_human(result: Dict[str, Any]) -> str:
 def main(argv: List[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--product", help="Product name")
-    parser.add_argument("--output-dir", help="Output directory (default: $OUTPUT_DIR or ./landing-pages)")
+    parser.add_argument("--output-dir", help="Project subdirectory (default: ./landing-pages)")
     parser.add_argument("--sample", action="store_true", help="Run on sample product")
     parser.add_argument("--output", choices=["human", "json"], default="human")
     args = parser.parse_args(argv)

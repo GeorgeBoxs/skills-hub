@@ -74,8 +74,11 @@ def scan(scanner, root, reports, label, category="auto"):
         return label, "INVALID SKILL ROOT", False
     try:
         baseline = None
-        if category == "manual" and root == Path("plugins/game-dev/skills/game-ui-design"):
-            baseline = review_dir(root) / "baseline.json"
+        # Only policies() can grant these categories after checking the whole bundle.
+        if category in ("manual", "confirm"):
+            candidate = review_dir(root) / "baseline.json"
+            if candidate.is_file():
+                baseline = candidate
         flags = ["--baseline", baseline] if baseline else []
         # Keep the scanner's working directory outside the submitted skill.
         result = subprocess.run(
@@ -94,6 +97,9 @@ def scan(scanner, root, reports, label, category="auto"):
             risk += " / INCOMPLETE"
         if baseline:
             risk += f" / {report['suppressed_count']} reviewed findings (see JSON)"
+            if report["suppressed_count"] != len(json.loads(baseline.read_text())["fingerprints"]):
+                risk += " / stale baseline"
+                ok = False
         return label, risk, ok
     except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
         print(f"{label}: {type(exc).__name__} while reading SkillSpector results", flush=True)

@@ -63,7 +63,7 @@ export function RouteAnnouncer() {
 
   useEffect(() => {
     const title = document.title;
-    setAnnouncement(`Navigated to ${title}`);
+    setAnnouncement(('Navigated to ' + (title)));
   }, [pathname]);
 
   return (
@@ -83,7 +83,7 @@ const statusRef = useRef(null);
 const addItem = (item) => {
   setItems([...items, item]);
   // Announce to screen readers
-  statusRef.current.textContent = `${item.name} added to list`;
+  statusRef.current.textContent = ((item.name) + ' added to list');
 };
 
 return (
@@ -123,7 +123,7 @@ const announcement = ref('');
 
 async function search() {
   results.value = await fetchResults();
-  announcement.value = `${results.value.length} results found`;
+  announcement.value = ((results.value.length) + ' results found');
 }
 </script>
 ```
@@ -175,7 +175,7 @@ export class MyComponent {
 
   addItem(item: Item) {
     this.items.push(item);
-    this.liveAnnouncer.announce(`${item.name} added`);
+    this.liveAnnouncer.announce(item.name + ' added');
   }
 
   openDialog(element: HTMLElement) {
@@ -480,12 +480,12 @@ button:focus-visible {
 // router/index.ts
 router.afterEach((to) => {
   const title = to.meta.title || 'Page';
-  document.title = `${title} | My App`;
+  document.title = ((title) + ' | My App');
 
   // Announce route change to screen readers
   const announcer = document.getElementById('route-announcer');
   if (announcer) {
-    announcer.textContent = `Navigated to ${title}`;
+    announcer.textContent = ('Navigated to ' + (title));
   }
 });
 ```

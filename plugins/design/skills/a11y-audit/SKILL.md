@@ -95,10 +95,10 @@ python scripts/a11y_scanner.py /path/to/project --baseline audit-baseline.json
 // BEFORE: src/components/ProductCard.tsx
 function ProductCard({ product }) {
   return (
-    <div onClick={() => navigate(`/product/${product.id}`)}>
+    <div onClick={() => navigate('/product/' + product.id)}>
       <img src={product.image} />
       <div style={{ color: '#aaa', fontSize: '12px' }}>{product.name}</div>
-      <span style={{ color: '#999' }}>${product.price}</span>
+      <span style={{ color: '#999' }}>USD {product.price}</span>
     </div>
   );
 }
@@ -116,11 +116,10 @@ function ProductCard({ product }) {
 // AFTER: src/components/ProductCard.tsx
 function ProductCard({ product }) {
   return (
-    <a href={`/product/${product.id}`} className="product-card"
-       aria-label={`View ${product.name} - $${product.price}`}>
+    <a href={product.localPath} className="product-card" aria-label={product.name}>
       <img src={product.image} alt={product.imageAlt || product.name} />
       <div style={{ color: '#595959', fontSize: '12px' }}>{product.name}</div>
-      <span style={{ color: '#767676' }}>${product.price}</span>
+      <span style={{ color: '#767676' }}>USD {product.price}</span>
     </a>
   );
 }

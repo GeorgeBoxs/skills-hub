@@ -1,0 +1,22 @@
+{
+  "README.md": "3ef71488d1bb54b87c0c28df623c578e2381064904610e9411915eb629810219",
+  "SKILL.md": "7e7a1b93a89f6afd3f9bd0152e6b03099b0168e5259b6ff6e35664ad1dca3b82",
+  "assets/database_schema_after.json": "4084b584c3fe328c4f0d70a1c1bcfdee08d392bc3b264b3cfbb06769ca1d3362",
+  "assets/database_schema_before.json": "77c0979da2c460aedd9c5b9e094ecdfa9d4a9826503af9113e82b8b8e23ed59c",
+  "assets/sample_database_migration.json": "4061dfddb70dc6713e53c38603199d2c02c5c21204a4b9fa27dab2e060bd5892",
+  "assets/sample_service_migration.json": "09a7084eb3d15cfa00a158c26c5778a5f4798c40cd1ba6fe340455512022f9bd",
+  "expected_outputs/rollback_runbook.json": "e61cc1fb18e4ca284a42d745179112ac31659fa590d3175b2cd2d5b679fc77d0",
+  "expected_outputs/rollback_runbook.txt": "d0488ad1fe59db672edd5488548d36fc0719c05eb872d0ef8f7f91f106ec70b6",
+  "expected_outputs/sample_database_migration_plan.json": "d1b5fb0dc4e0140ca14e29fcc4416058349573b742b6016868e70382c6a4cffd",
+  "expected_outputs/sample_database_migration_plan.txt": "9cb6b5a5f34bcb6849d81b41c372295196101ec50664e7921ed20fac6df63a22",
+  "expected_outputs/sample_service_migration_plan.json": "e114f0f9f935070b6f067db42c9948e4a503f00cd67befaa33fe356365d84a4f",
+  "expected_outputs/sample_service_migration_plan.txt": "89602c26d84f6e46131e13b81d61f8b6f8304f051bb4ce93967855bc14587658",
+  "expected_outputs/schema_compatibility_report.json": "5659901ea0d085cf54dd6c8072983fc3a749a8f80cbea2d3bf2aeac3b516f708",
+  "expected_outputs/schema_compatibility_report.txt": "576e3edb5f9ef7c97d3de16ef8e1da0065f6446013987dd7f136dcbcaa267e62",
+  "references/data_reconciliation_strategies.md": "aede8a22789a7f21e881f56a996b7bdbd6588d67e73e09b5dc04c40b1b6c25d1",
+  "references/migration_patterns_catalog.md": "b7844ddde251f778e718de966047d3b769fe635b9c6e1f2fe99f77956946c338",
+  "references/zero_downtime_techniques.md": "182d357f6756d1b3053af63627f0e0717b89bfb77e2f8e0d08b657fa55bf6c56",
+  "scripts/compatibility_checker.py": "b78ed4ba2d954f38f5fb5f52ebb1cd9819ca7824f60021ef8d2dfeb89687d565",
+  "scripts/migration_planner.py": "cc8a1b1042b9e87fb0ad1ab42fb5fead90175b69d34bfa5d14ad025e539d7aaf",
+  "scripts/rollback_generator.py": "ac761f52e5c6802a22e256601fc179b9ff3459472734d7eab541a251fc39895a"
+}

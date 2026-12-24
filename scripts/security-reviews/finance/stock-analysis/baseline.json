@@ -1,0 +1,73 @@
+{
+  "version": 2,
+  "scanner_version": "2.13.8",
+  "rules": [],
+  "fingerprints": [
+    {
+      "hash": "sha256:dc788cdc49a53ebfbcee2dbc3bb0e18fdbcc63f7bc2a8255914d4f8d48a57cfb",
+      "rule_id": "AR2",
+      "file": "references/03-earnings-quality.md",
+      "reason": "Financial risk terminology about business concentration, cyclicality, ratio interpretation or missing warnings in the industry reference. No agent permission is granted."
+    },
+    {
+      "hash": "sha256:673df2af6d193b6f060b98ac893969e030b249a12da5de015f6a2dcf644ff638",
+      "rule_id": "AR2",
+      "file": "references/04-balance-sheet-and-cashflow.md",
+      "reason": "Financial risk terminology about business concentration, cyclicality, ratio interpretation or missing warnings in the industry reference. No agent permission is granted."
+    },
+    {
+      "hash": "sha256:156f2a75f32562a945f051189abcc15b7d940066c42a5989dda7f229cc1ddcf2",
+      "rule_id": "AR2",
+      "file": "references/13-situations.md",
+      "reason": "Financial risk terminology about business concentration, cyclicality, ratio interpretation or missing warnings in the industry reference. No agent permission is granted."
+    },
+    {
+      "hash": "sha256:2d13fbb537a9aa5e040d8fac8a761da3aa71548d5e06567df78141f9837e04f4",
+      "rule_id": "AR2",
+      "file": "references/sectors/aviation-hotels.md",
+      "reason": "Financial risk terminology about business concentration, cyclicality, ratio interpretation or missing warnings in the industry reference. No agent permission is granted."
+    },
+    {
+      "hash": "sha256:fd2136e8fdd5ddf1894a9688705d7a83059538786bf31ed9773d0091e5b1215c",
+      "rule_id": "AR2",
+      "file": "references/sectors/chemicals-cement.md",
+      "reason": "Financial risk terminology about business concentration, cyclicality, ratio interpretation or missing warnings in the industry reference. No agent permission is granted."
+    },
+    {
+      "hash": "sha256:2e57e19f3452e0b4f9380a8ff10b49953167e920e138ebba5b38c1da0dec98bb",
+      "rule_id": "AR2",
+      "file": "references/sectors/it-saas.md",
+      "reason": "Financial risk terminology about business concentration, cyclicality, ratio interpretation or missing warnings in the industry reference. No agent permission is granted."
+    },
+    {
+      "hash": "sha256:b376246b2fbd0880e40062a0cbec716270ce50c1ea9a1d34474bf4af738ef52a",
+      "rule_id": "AR2",
+      "file": "references/sectors/nbfc.md",
+      "reason": "Financial risk terminology about business concentration, cyclicality, ratio interpretation or missing warnings in the industry reference. No agent permission is granted."
+    },
+    {
+      "hash": "sha256:1892cde2366fd104c83ad06e4012f52b229ae3f536f1171a05ad072986636885",
+      "rule_id": "AR2",
+      "file": "references/sectors/people-businesses.md",
+      "reason": "Financial risk terminology about business concentration, cyclicality, ratio interpretation or missing warnings in the industry reference. No agent permission is granted."
+    },
+    {
+      "hash": "sha256:f217053a2eab420a0bd2e77ddb8a81772d6ef8b1e09c0d7b0c455cc4822c1a6d",
+      "rule_id": "AR2",
+      "file": "references/sectors/rail-freight.md",
+      "reason": "Financial risk terminology about business concentration, cyclicality, ratio interpretation or missing warnings in the industry reference. No agent permission is granted."
+    },
+    {
+      "hash": "sha256:59a8d38a5562d9d76aaece845381d19dc8bde4e2e72873d9febfa184690b1ea4",
+      "rule_id": "AR2",
+      "file": "references/sectors/semiconductors.md",
+      "reason": "Financial risk terminology about business concentration, cyclicality, ratio interpretation or missing warnings in the industry reference. No agent permission is granted."
+    },
+    {
+      "hash": "sha256:64b8e362611df6f3fe8f1b643d6f9fdcf5facf4941fd6999a6c089dbe09e8174",
+      "rule_id": "P2",
+      "file": "references/sectors/holdco-assetmgr.md",
+      "reason": "The existing HTML annotation describes holdco leverage ratios. Independent review of the financial metric found no file access or tool call."
+    }
+  ]
+}

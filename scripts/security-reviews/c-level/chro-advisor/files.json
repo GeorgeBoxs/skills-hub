@@ -1,0 +1,8 @@
+{
+  "SKILL.md": "9ff89c4bf0e5952388d7d75f42fe41000adc8c1418b4ebeb50d21aa7e39363a1",
+  "references/comp_frameworks.md": "109c3bebf02461b1552e68c78131443b0338dbea771b021e16ac9e6f09da9ccc",
+  "references/org_design.md": "80989214cf772fc2e7fbbf88bdd9045865bea05a8313a1aabcaeb4876a00f7ad",
+  "references/people_strategy.md": "159d16d9f3db6463bb398edf62951ed2e277711de091edc799d2d45bba5ac760",
+  "scripts/comp_benchmarker.py": "3ec98db83d307e8cfc163879672da9c73d25686b2f92b9ef7543e93f93605fec",
+  "scripts/hiring_plan_modeler.py": "fb76989c9139f776522af5b65c30c53a150724975c76109d1ef8a2d33ba2b6f3"
+}

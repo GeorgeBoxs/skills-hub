@@ -1,0 +1,9 @@
+{
+  "SKILL.md": "f548937b4ed3f9065d11b236b78bc9058c439eadfc3e47ec1d9867161f0bcec7",
+  "references/compliance_requirements.md": "3d67d71be921e9500f160a800fb37460d2d5e7084496f2bbd5d66c79fe7ca67a",
+  "references/security_standards.md": "07640384b50dad10a31b4d58a904e862842f85e21efd22dee676061530995aee",
+  "references/vulnerability_management_guide.md": "04445d1dd33acb14a38b9e322ea6a94065d49aba688cabb5b59c6c2c83d93354",
+  "scripts/compliance_checker.py": "1992ca50b0b94677b085c8e453392d3066243f458d03819b8009282a54866abb",
+  "scripts/security_scanner.py": "90196beb88fa06c975ffae3bcbe3a1137f947849a05f4ce13b3887c57d7eeb71",
+  "scripts/vulnerability_assessor.py": "93e17821b26dec7852dedafeb00c6b2448ee342c4593ed92b76b9b20078e9eda"
+}

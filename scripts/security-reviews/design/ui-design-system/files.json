@@ -1,0 +1,9 @@
+{
+  "SKILL.md": "718c1c972b066955a90a92f9aaedf89afb836218ceb365e88294155985f465d6",
+  "assets/design_system_doc_template.md": "72d63dc806219b550a451564b7e10659cf643677295e4c1cfdcc0fbe0a914b5c",
+  "references/component-architecture.md": "4cf363aa2e206dc05c3e07c0f0b4ba1b11fda1fad10ba471b6e84ab9e7a85b84",
+  "references/developer-handoff.md": "f5c6accdf37c2a360087720eff3994c9db6e2a64b7d2efc0cd66512d7a6f6137",
+  "references/responsive-calculations.md": "1fe2443e6c8f7995245106b9a168a64994d98bff4cc066bf93bcd92bdc698036",
+  "references/token-generation.md": "4a96787e57c40d7bf1a05b1f3348e3b7221cff4d4e11e0f9650f0a1681b29aa1",
+  "scripts/design_token_generator.py": "db3632fda4a1c6979262df989ab3a729e29c8f47a1423820e9579e14320b4a67"
+}

@@ -10,6 +10,7 @@ Usage:
 """
 
 import argparse
+from pathlib import Path
 import json
 import os
 import sys
@@ -195,16 +196,16 @@ def generate_env_example(config: Dict[str, Any]) -> str:
     ]
     db = config.get("database", "postgresql")
     if db == "postgresql":
-        lines.extend(["DATABASE_URL=postgresql://user:password@localhost:5432/mydb", ""])
+        lines.extend(["DATABASE_URL=", ""])
     elif db == "mongodb":
         lines.extend(["MONGODB_URI=mongodb://localhost:27017/mydb", ""])
     elif db == "mysql":
-        lines.extend(["DATABASE_URL=mysql://user:password@localhost:3306/mydb", ""])
+        lines.extend(["DATABASE_URL=", ""])
 
     if config.get("auth"):
         lines.extend([
             "# Auth",
-            "JWT_SECRET=change-me-in-production",
+            "JWT_SECRET=",
             "JWT_EXPIRY=7d",
             ""
         ])
@@ -237,10 +238,10 @@ def generate_docker_compose(config: Dict[str, Any]) -> str:
     if db == "postgresql":
         services["db"] = {
             "image": "postgres:16-alpine",
-            "ports": ["5432:5432"],
+            "ports": ["127.0.0.1:5432:5432"],
             "environment": {
                 "POSTGRES_USER": "user",
-                "POSTGRES_PASSWORD": "password",
+                "POSTGRES_PASSWORD": "${POSTGRES_PASSWORD:?required}",
                 "POSTGRES_DB": "mydb"
             },
             "volumes": ["pgdata:/var/lib/postgresql/data"]
@@ -248,14 +249,14 @@ def generate_docker_compose(config: Dict[str, Any]) -> str:
     elif db == "mongodb":
         services["db"] = {
             "image": "mongo:7",
-            "ports": ["27017:27017"],
+            "ports": ["127.0.0.1:27017:27017"],
             "volumes": ["mongodata:/data/db"]
         }
 
     if config.get("features", {}).get("redis"):
         services["redis"] = {
             "image": "redis:7-alpine",
-            "ports": ["6379:6379"]
+            "ports": ["127.0.0.1:6379:6379"]
         }
 
     compose = {
@@ -297,10 +298,10 @@ def generate_db_service(db: str) -> str:
         return """  db:
     image: postgres:16-alpine
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
       POSTGRES_DB: mydb
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -309,7 +310,7 @@ def generate_db_service(db: str) -> str:
         return """  db:
     image: mongo:7
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongodata:/data/db
 """
@@ -321,7 +322,7 @@ def generate_redis_service(config: Dict[str, Any]) -> str:
         return """  redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
 """
     return ""
 
@@ -357,11 +358,17 @@ CMD ["npm", "start"]
 """
 
 
-def scaffold_project(config: Dict[str, Any], output_dir: str, dry_run: bool = False) -> Dict[str, Any]:
+def scaffold_project(config: Dict[str, Any], output_dir: str, dry_run: bool = True) -> Dict[str, Any]:
     """Generate project scaffolding."""
     stack = config.get("stack", "nextjs")
     template = STACK_TEMPLATES.get(stack, STACK_TEMPLATES["nextjs"])
     files_created = []
+
+    output = Path(output_dir)
+    if output.absolute() != output.resolve():
+        raise ValueError("Choose a directory without links or traversal")
+    if not dry_run:
+        output.mkdir(parents=True, exist_ok=False)
 
     # Create directories
     for d in template.get("dirs", []):
@@ -396,7 +403,7 @@ def scaffold_project(config: Dict[str, Any], output_dir: str, dry_run: bool = Fa
         full_path = os.path.join(output_dir, filepath)
         if not dry_run:
             os.makedirs(os.path.dirname(full_path), exist_ok=True)
-            with open(full_path, "w") as f:
+            with open(full_path, "x") as f:
                 f.write(content)
         files_created.append({"path": filepath, "type": "file", "size": len(content)})
 
@@ -417,14 +424,16 @@ def main():
     parser.add_argument("input", help="Path to project config JSON")
     parser.add_argument("--output-dir", type=str, default="./my-project", help="Output directory")
     parser.add_argument("--format", choices=["json", "text"], default="text", help="Output format")
-    parser.add_argument("--dry-run", action="store_true", help="Preview without creating files")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true", help="Create a new project directory")
+    mode.add_argument("--dry-run", action="store_true", help="Preview without creating files")
 
     args = parser.parse_args()
 
     with open(args.input) as f:
         config = json.load(f)
 
-    result = scaffold_project(config, args.output_dir, args.dry_run)
+    result = scaffold_project(config, args.output_dir, not args.apply)
 
     if args.format == "json":
         print(json.dumps(result, indent=2))

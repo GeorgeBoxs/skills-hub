@@ -241,8 +241,8 @@ def aggregate(customer_results: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     return {
         "tier_summary": summary,
-        "kill_list": kill_list,
-        "upgrade_list": upgrade_list,
+        "review_count": len(kill_list),
+        "upgrade_count": len(upgrade_list),
         "total_arr": total_arr,
         "total_customers": len(customer_results),
     }
@@ -251,7 +251,6 @@ def aggregate(customer_results: List[Dict[str, Any]]) -> Dict[str, Any]:
 def analyze(payload: Dict[str, Any]) -> Dict[str, Any]:
     customers = [analyze_customer(c) for c in payload.get("customers", [])]
     return {
-        "customers": customers,
         "summary": aggregate(customers),
     }
 
@@ -276,35 +275,8 @@ def render_text(result: Dict[str, Any], source: str) -> str:
         lines.append("")
     lines.append("-" * 72)
 
-    if s["kill_list"]:
-        lines.append(f"")
-        lines.append(f"🔴 KILL LIST ({len(s['kill_list'])} customers): support cost > 50% of ARR AND ICP fit < 5")
-        for k in s["kill_list"]:
-            lines.append(f"   • {k['name']}: ARR ${k['arr_usd']:,.0f}, support ${k['annual_support_cost_usd']:,.0f} ({k['support_cost_pct_of_arr']}%), ICP fit {k['icp_fit_score']}/10")
-        lines.append("")
-        lines.append("   Recommendation: do not renew, OR downgrade to tech-touch, OR raise price to cost-recover.")
-        lines.append("")
-
-    if s["upgrade_list"]:
-        lines.append(f"")
-        lines.append(f"🟢 UPGRADE CANDIDATES ({len(s['upgrade_list'])} customers): high ICP fit + expansion potential")
-        for u in s["upgrade_list"]:
-            lines.append(f"   • {u['name']}: tier {u['tier']}, ICP fit {u['icp_fit_score']}/10, ARR ${u['arr_usd']:,.0f}")
-        lines.append("")
-        lines.append("   Recommendation: assign named CSM (if not already) + executive sponsor + expansion playbook.")
-        lines.append("")
-
-    lines.append("-" * 72)
-    lines.append("PER-CUSTOMER DETAIL:")
-    lines.append("")
-    for c in result["customers"]:
-        markers = ""
-        if c["kill_candidate"]:
-            markers += " 🔴"
-        if c["upgrade_candidate"]:
-            markers += " 🟢"
-        lines.append(f"  {c['name']:<25} ${c['arr_usd']:>8,.0f}   {c['tier']:<20}  ICP fit: {c['icp_fit_score']}/10{markers}")
-    lines.append("")
+    lines.append(f"Coverage review candidates: {s['review_count']}")
+    lines.append(f"Upgrade candidates: {s['upgrade_count']}")
     lines.append("-" * 72)
     lines.append("REMINDER: Segmentation is a quarterly review. Customers migrate between tiers; ICP fit drifts.")
     lines.append("Pair this output with cs_coverage_calculator.py to size the CS team for the new segmentation.")

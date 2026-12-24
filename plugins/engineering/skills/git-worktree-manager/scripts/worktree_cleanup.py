@@ -2,7 +2,7 @@
 """Inspect and clean stale git worktrees with safety checks.
 
 Supports:
-- JSON input from stdin or --input file
+- Explicit CLI parameters only
 - Stale age detection
 - Dirty working tree detection
 - Merged branch detection
@@ -35,23 +35,11 @@ class WorktreeInfo:
 
 
 def run(cmd: List[str], cwd: Optional[Path] = None, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, check=check)
-
-
-def load_json_input(input_file: Optional[str]) -> Dict[str, Any]:
-    if input_file:
-        try:
-            return json.loads(Path(input_file).read_text(encoding="utf-8"))
-        except Exception as exc:
-            raise CLIError(f"Failed reading --input file: {exc}") from exc
-    if not sys.stdin.isatty():
-        raw = sys.stdin.read().strip()
-        if raw:
-            try:
-                return json.loads(raw)
-            except json.JSONDecodeError as exc:
-                raise CLIError(f"Invalid JSON from stdin: {exc}") from exc
-    return {}
+    if (len(cmd) < 2 or cmd[0] != "git" or cmd[1] not in
+            {"worktree", "rev-parse", "merge-base", "log", "status", "show-ref", "check-ignore"}):
+        raise CLIError("Unsupported Git operation")
+    return subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
+                           *cmd[1:]], cwd=cwd, shell=False, text=True, capture_output=True, check=check)
 
 
 def parse_worktrees(repo: Path) -> List[Dict[str, str]]:
@@ -84,7 +72,7 @@ def get_last_commit_age_days(path: Path) -> int:
 
 
 def is_dirty(path: Path) -> bool:
-    proc = run(["git", "status", "--porcelain"], cwd=path)
+    proc = run(["git", "status", "--porcelain", "--ignored", "--untracked-files=all"], cwd=path)
     return bool(proc.stdout.strip())
 
 
@@ -114,25 +102,22 @@ def format_text(items: List[WorktreeInfo], removed: List[str]) -> str:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Analyze and optionally cleanup stale git worktrees.")
-    parser.add_argument("--input", help="Path to JSON input file. If omitted, reads JSON from stdin when piped.")
     parser.add_argument("--repo", default=".", help="Repository root path.")
     parser.add_argument("--base-branch", default="main", help="Base branch to evaluate merged branches.")
     parser.add_argument("--stale-days", type=int, default=14, help="Threshold for stale worktrees.")
     parser.add_argument("--remove-merged", action="store_true", help="Remove worktrees that are stale, clean, and merged.")
-    parser.add_argument("--force", action="store_true", help="Allow removal even if dirty (use carefully).")
     parser.add_argument("--format", choices=["text", "json"], default="text", help="Output format.")
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
-    payload = load_json_input(args.input)
-
-    repo = Path(str(payload.get("repo", args.repo))).resolve()
-    stale_days = int(payload.get("stale_days", args.stale_days))
-    base_branch = str(payload.get("base_branch", args.base_branch))
-    remove_merged = bool(payload.get("remove_merged", args.remove_merged))
-    force = bool(payload.get("force", args.force))
+    repo = Path(args.repo).resolve()
+    stale_days = int(args.stale_days)
+    base_branch = str(args.base_branch)
+    if base_branch.startswith("-") or stale_days < 0:
+        raise CLIError("Invalid base branch or stale threshold")
+    remove_merged = args.remove_merged
 
     try:
         run(["git", "rev-parse", "--is-inside-work-tree"], cwd=repo)
@@ -170,11 +155,9 @@ def main() -> int:
         )
         infos.append(info)
 
-        if remove_merged and not info.is_main and info.stale and info.merged_into_base and (force or not info.dirty):
+        if remove_merged and not info.is_main and info.stale and info.merged_into_base and not info.dirty and path != repo:
             try:
                 cmd = ["git", "worktree", "remove", str(path)]
-                if force:
-                    cmd.append("--force")
                 run(cmd, cwd=repo)
                 removed.append(str(path))
             except subprocess.CalledProcessError as exc:

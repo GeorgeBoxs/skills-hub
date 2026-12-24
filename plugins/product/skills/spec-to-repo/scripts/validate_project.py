@@ -7,7 +7,7 @@ Checks:
   - .gitignore exists
   - .env.example exists (if code references env vars)
   - Package manifest exists (package.json, requirements.txt, go.mod, etc.)
-  - No .env file committed (secrets leak)
+  - Index tracking and .gitignore coverage for environment files
   - At least one test file exists
   - No TODO/FIXME placeholders in generated code
 
@@ -18,6 +18,7 @@ Usage:
 """
 
 import argparse
+import subprocess
 import json
 import os
 import re
@@ -86,7 +87,11 @@ def find_files(root):
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in skip]
         for f in filenames:
-            yield os.path.join(dirpath, f)
+            path = os.path.join(dirpath, f)
+            if f.startswith(".env"):
+                continue
+            if not os.path.islink(path) and os.path.isfile(path):
+                yield path
 
 
 def check_readme(root):
@@ -133,10 +138,23 @@ def check_env_example(root, all_files):
 
 
 def check_no_env_file(root):
-    path = os.path.join(root, ".env")
-    if os.path.isfile(path):
-        return {"name": "no_env_committed", "status": "FAIL", "message": ".env file found — secrets may be committed"}
-    return {"name": "no_env_committed", "status": "PASS", "message": "No .env file committed"}
+    def env_name(path):
+        name = os.path.basename(path)
+        return name != ".env.example" and (name == ".env" or name.startswith(".env."))
+
+    def git_files(*args):
+        data = subprocess.check_output(
+            ["git", "-C", root, "ls-files", "-z", *args], stderr=subprocess.DEVNULL)
+        return {os.fsdecode(p) for p in data.split(b"\0") if p and env_name(os.fsdecode(p))}
+
+    try:
+        tracked = git_files("--cached")
+        unignored = git_files("--others", "--exclude-standard")
+        ignored = git_files("--others", "--ignored", "--exclude-standard")
+    except (OSError, subprocess.CalledProcessError):
+        return {"name": "no_env_committed", "status": "FAIL", "message": "Git index unavailable"}
+    return {"name": "no_env_committed", "status": "FAIL" if tracked or unignored else "PASS",
+            "message": f"Tracked: {len(tracked)}, unignored: {len(unignored)}, ignored: {len(ignored)}"}
 
 
 def check_manifest(root):

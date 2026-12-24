@@ -1,0 +1,24 @@
+diff --git a/scripts/secret_scanner.py b/scripts/secret_scanner.py
+--- a/scripts/secret_scanner.py
++++ b/scripts/secret_scanner.py
+@@ -266,19 +266,9 @@
+             regex = re.compile(pattern.regex, re.IGNORECASE)
+
+             for i, line in enumerate(lines, 1):
+-                # Skip comments that explain patterns (like in this file)
+-                if 'regex' in line.lower() or 'pattern' in line.lower():
+-                    continue
+-
+                 match = regex.search(line)
+                 if match:
+-                    # Mask the actual secret for safety
+-                    matched = match.group(0)
+-                    if len(matched) > 20:
+-                        masked = matched[:10] + "..." + matched[-5:]
+-                    else:
+-                        masked = matched[:5] + "..."
+-
++                    masked = "[redacted]"
+                     findings.append(SecretFinding(
+                         pattern_id=pattern.pattern_id,
+                         name=pattern.name,

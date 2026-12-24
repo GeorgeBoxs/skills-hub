@@ -1,0 +1,8 @@
+{
+  "SKILL.md": "d8dbd1f1df1295fb4ab37c03e882bedb6005c6b3b33846dafad1a4594ef78e86",
+  "references/architecture-patterns.md": "cf69d872c020eabeef9234003068e5c32657d948b833eb4049a80d6b0b93e7ec",
+  "references/auth-billing-guide.md": "990011b596928dbf7d4548b67f05a29f70587dd983fd27dad34bea60ccd4a4d6",
+  "references/saas-architecture-patterns.md": "a7a9d82101896ef1cd7ab3e5ae8aeff0d284e8e06b90a52f4a5812919ff7ac40",
+  "references/tech-stack-comparison.md": "508790bd158f09da7d5a2fcb42b97b0ee8a2e4dc1df11d3ee5b171183f43fccb",
+  "scripts/project_bootstrapper.py": "706b2fb1e7a3713d2f3750cf7d7494f71aaf1c73c7cf5e5cd586c5451658914d"
+}

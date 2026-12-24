@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Use disposable test stores and scope cleanup to fixtures created by the run.",
+  "import_sha256": "c3f30b80108502fc093562839df8763921ff0f998ea2a85b67c7ba050d9af954"
+}

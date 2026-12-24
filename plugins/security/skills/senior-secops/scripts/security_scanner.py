@@ -42,7 +42,6 @@ class SecurityFinding:
     description: str
     file_path: str
     line_number: int
-    code_snippet: str
     recommendation: str
 
 
@@ -319,7 +318,6 @@ class SecurityScanner:
                         description=description,
                         file_path=file_path,
                         line_number=line_num,
-                        code_snippet=line.strip()[:100],
                         recommendation=self._get_recommendation(category)
                     )
 
@@ -445,18 +443,20 @@ Examples:
         verbose=args.verbose
     )
 
-    result = scanner.scan()
+    from contextlib import redirect_stdout
+    with redirect_stdout(sys.stderr if args.json else sys.stdout):
+        result = scanner.scan()
 
     if args.json:
         output = json.dumps(result, indent=2)
         if args.output:
-            with open(args.output, 'w') as f:
+            with open(args.output, 'x') as f:
                 f.write(output)
             print(f"\nResults written to {args.output}")
         else:
             print(output)
     elif args.output:
-        with open(args.output, 'w') as f:
+        with open(args.output, 'x') as f:
             json.dump(result, f, indent=2)
         print(f"\nResults written to {args.output}")
 

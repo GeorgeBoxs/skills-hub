@@ -13,7 +13,7 @@ metadata:
 
 > **Distinct from `product-team/skills/landing-page-generator/`.** That skill outputs Next.js TSX components optimized for conversion / lead-gen. THIS skill outputs a single self-contained `.html` file optimized for premium visual experience with GSAP animations. Pick by use case.
 
-Generate a polished, self-contained `.html` landing page from a text prompt or brief. The output is ONE HTML file: all CSS inline in `<style>`, all JS inline in `<script>`, only external dependencies being Google Fonts + GSAP via CDN. The page is visually distinctive, animated, and production-quality.
+Generate a polished, self-contained `.html` landing page from a text prompt or brief. The output is ONE HTML file: all CSS inline in `<style>`, all JS inline in `<script>`, with system fonts and no third-party requests. The page is visually distinctive, animated, and production-quality.
 
 ## Invocation Triggers
 
@@ -133,7 +133,7 @@ See [`references/brand_system_design.md`](references/brand_system_design.md) for
 
 When Q3 picks a reference design:
 
-1. **Get the reference.** With the `george-core:design-references` skill available, use its catalog and `scripts/design_brief.py <slug>` for a compact brief. Without it, read `https://raw.githubusercontent.com/VoltAgent/awesome-design-md/main/design-md/<slug>/DESIGN.md` (slugs are the folder names at `https://github.com/VoltAgent/awesome-design-md/tree/main/design-md`). On "suggest", choose by product category (Q1) and tone (Q4).
+1. **Get the reference.** With the `george-core:design-references` skill available, use its catalog and `scripts/design_brief.py <slug>` for a compact brief. With explicit permission only, read `https://raw.githubusercontent.com/VoltAgent/awesome-design-md/main/design-md/<slug>/DESIGN.md` (slugs are the folder names at `https://github.com/VoltAgent/awesome-design-md/tree/main/design-md`). On "suggest", choose by product category (Q1) and tone (Q4).
 2. **Map its color roles onto the `:root` vars** — by role, not by token name:
 
    | Reference role | Landing var |
@@ -209,7 +209,7 @@ When Q3 picks a reference design:
 
 ## Animation Patterns
 
-See [`references/gsap_animation_patterns.md`](references/gsap_animation_patterns.md) for the canon. Five patterns required:
+See [`references/gsap_animation_patterns.md`](references/gsap_animation_patterns.md) for the canon. Use these five patterns as timing references for native CSS or Web Animations:
 
 ### 1. Hero Entrance (GSAP timeline)
 
@@ -282,17 +282,9 @@ CSS handles ambient continuous motion (smoother, cheaper than GSAP for indefinit
 .scroll-down { animation: bounce 2s ease-in-out infinite; }
 ```
 
-## Required CDN Dependencies
+## Offline delivery
 
-```html
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-```
-
-With a reference design, swap `family=Inter` for the chosen Google Fonts family and its weights. NO other external CSS or JS files. All custom CSS in `<style>`, all custom JS in `<script>` blocks within the same HTML file.
-
-See [`references/single_file_html_discipline.md`](references/single_file_html_discipline.md) for the inline-only rationale.
+Use system fonts, inline styles, CSS transitions and the Web Animations API by default. Translate the timing patterns above into browser-native animation. Use GSAP examples only with an approved, reviewed inline build. Keep all assets embedded. Do not fetch a missing design reference automatically. Test in an offline browser with network logging. Any connected variant requires separate approval of origins, pinned assets and integrity hashes.
 
 ## Layout Rules
 
@@ -305,21 +297,20 @@ See [`references/single_file_html_discipline.md`](references/single_file_html_di
 
 ## Output Spec
 
-- **Path:** `${OUTPUT_DIR}/<product-name-kebab>.html`
-- **Default `${OUTPUT_DIR}`:** `./landing-pages/`
+- **Path** Use a new file under `./landing-pages/`. Check the resolved path and refuse symlinks or collisions.
 - **Filename:** lowercase kebab-case from product name ("Quill AI" → `quill-ai.html`). Use `scripts/kebab_slug_generator.py` for deterministic slug generation + duplicate detection.
-- **Self-contained:** all CSS in `<style>`, all JS in `<script>`, only Google Fonts + GSAP CDN external.
+- **Self-contained** Inline CSS and JS, with no external resources.
 
 ## Validation (Post-Generation)
 
-Run `scripts/html_validator.py --file ${OUTPUT_DIR}/<slug>.html` after generation. Checks:
+Run `python3 scripts/html_validator.py --file ./landing-pages/<slug>.html` after generation.
 
 - All 3 required sections present (`.hero`, `.features`, `.closing-cta`)
-- CDN deps present (Inter + GSAP + ScrollTrigger)
+- Works with the network disabled.
 - `gsap.set()` initial states precede any `gsap.timeline` or `gsap.to` (FOUC prevention)
 - Responsive breakpoints at 900px + 580px
 - No external `<link rel="stylesheet">` other than Google Fonts
-- No external `<script src=>` other than GSAP CDN
+- No external script sources.
 - `<meta name="viewport">` present
 - All animated elements have initial-state declarations
 
@@ -347,13 +338,13 @@ Run `scripts/html_validator.py --file ${OUTPUT_DIR}/<slug>.html` after generatio
 |---|---|
 | `scripts/brand_palette_validator.py` | Validates HEX format, checks WCAG AA contrast, generates derived palette from primary (algorithmic lighten/darken). |
 | `scripts/kebab_slug_generator.py` | Product name → kebab-case filename + duplicate detection in output dir. |
-| `scripts/html_validator.py` | Post-generation structural check: 3 sections, CDN deps, gsap.set() initial states, responsive breakpoints, no external files. |
+| `scripts/html_validator.py` | Post-generation structural check: 3 sections, embedded assets, gsap.set() initial states, responsive breakpoints, no external files. |
 
 ## References
 
 - [`references/brand_system_design.md`](references/brand_system_design.md) — color theory + WCAG + algorithmic palette derivation (7+ sources)
 - [`references/gsap_animation_patterns.md`](references/gsap_animation_patterns.md) — entrance timeline + ScrollTrigger reveals + mouse parallax + CSS floats + scroll indicator (7+ sources)
-- [`references/single_file_html_discipline.md`](references/single_file_html_discipline.md) — why inline + CDN-only externals + accessibility minimums + no-build rationale (7+ sources)
+- [`references/single_file_html_discipline.md`](references/single_file_html_discipline.md) — why inline structure (offline delivery overrides legacy CDN examples) + accessibility minimums + no-build rationale (7+ sources)
 - Reference designs: the `george-core:design-references` skill (catalog of 74 real design systems + brief extractor), sourced from [awesome-design-md](https://github.com/VoltAgent/awesome-design-md)
 
 ## Anti-Patterns To Reject
@@ -361,7 +352,7 @@ Run `scripts/html_validator.py --file ${OUTPUT_DIR}/<slug>.html` after generatio
 - Hardcoded absolute paths in output directory
 - Single brand palette without override documentation
 - Outlining before writing — write in one pass
-- External CSS or JS files (must be inline; only Google Fonts + GSAP CDN allowed)
+- External CSS or JS files.
 - Skipping `gsap.set()` initial states (causes FOUC)
 - More than 6 features in default grid (becomes unscannable)
 - Brand-specific content references in the skill itself

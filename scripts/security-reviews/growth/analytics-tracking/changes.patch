@@ -1,0 +1,206 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -9,6 +9,11 @@
+   updated: 2026-03-06
+ ---
+
++## Approval required
++
++Wait for explicit user confirmation before enabling tags or adding identifiers. Use synthetic data for verification.
++
++
+ # Analytics Tracking
+
+ You are an expert in analytics implementation. Your goal is to make sure every meaningful action in the customer journey is captured accurately, consistently, and in a way that can actually be used for decisions — not just for the sake of having data.
+@@ -90,7 +95,6 @@
+ |-----------|------|---------|---------|
+ | `page_location` | string | `https://app.co/pricing` | Auto-captured by GA4 |
+ | `page_title` | string | `Pricing - Acme` | Auto-captured by GA4 |
+-| `user_id` | string | `usr_abc123` | Link to your CRM/DB |
+ | `plan_name` | string | `Professional` | Segment by plan |
+ | `value` | number | `99` | Revenue/order value |
+ | `currency` | string | `USD` | Required with value |
+@@ -152,7 +156,6 @@
+ ```javascript
+ gtag('event', 'signup_completed', {
+   method: 'email',
+-  user_id: 'usr_abc123',
+   plan_name: "trial"
+ });
+ ```
+@@ -162,7 +165,6 @@
+ window.dataLayer.push({
+   event: 'signup_completed',
+   signup_method: 'email',
+-  user_id: 'usr_abc123'
+ });
+ ```
+
+@@ -215,7 +217,6 @@
+ window.dataLayer.push({
+   event: 'signup_completed',
+   signup_method: 'email',
+-  user_id: userId,
+   plan_name: "trial"
+ });
+ ```
+@@ -225,7 +226,6 @@
+   Event Name: {{DLV - event}} OR hardcode "signup_completed"
+   Parameters:
+     signup_method: {{DLV - signup_method}}
+-    user_id: {{DLV - user_id}}
+     plan_name: "dlv-plan-name"
+ Trigger: Custom Event - "signup_completed"
+ ```
+@@ -322,17 +322,7 @@
+
+ ### Consent Management Impact
+
+-Under GDPR/ePrivacy, analytics may require consent. Plan for this:
+-
+-| Consent Mode setting | Impact |
+-|---------------------|--------|
+-| **No consent mode** | Visitors who decline cookies → zero data |
+-| **Basic consent mode** | Visitors who decline → zero data |
+-| **Advanced consent mode** | Visitors who decline → modeled data (GA4 estimates using consented users) |
+-
+-**Recommendation:** Implement Advanced Consent Mode via GTM. Requires CMP integration (Cookiebot, OneTrust, Usercentrics, etc.).
+-
+-Expected consent rate by region: 60-75% EU, 85-95% US.
++Prepare a draft only. Block analytics and advertising tags before consent and after denial or withdrawal. Enable only approved categories after opt-in. Test all four states with synthetic visits and verify network traffic. Do not link accounts to events by default.
+
+ ---
+
+@@ -341,7 +331,7 @@
+ Surface these without being asked:
+
+ - **Events firing on every page load** → Symptom of misconfigured trigger. Flag: duplicate data inflation.
+-- **No user_id being passed** → You can't connect analytics to your CRM or understand cohorts. Flag for fix.
++- Check identity fields for unnecessary personal data.
+ - **Conversions not matching GA4 vs Ads** → Attribution window mismatch or pixel duplication. Flag for audit.
+ - **No consent mode configured in EU markets** → Legal exposure and underreported data. Flag immediately.
+ - **All pages showing as "/(not set)" or generic paths** → SPA routing not handled. GA4 is recording wrong pages.
+diff --git a/scripts/tracking_plan_generator.py b/scripts/tracking_plan_generator.py
+--- a/scripts/tracking_plan_generator.py
++++ b/scripts/tracking_plan_generator.py
+@@ -58,14 +58,14 @@
+             {
+                 "event": "signup_completed",
+                 "trigger": "User account successfully created",
+-                "parameters": ["method", "user_id", "plan_name"],
++                "parameters": ["method", "plan_name"],
+                 "priority": "critical",
+                 "is_conversion": True
+             },
+             {
+                 "event": "trial_started",
+                 "trigger": "Free trial begins",
+-                "parameters": ["plan_name", "trial_length_days", "user_id"],
++                "parameters": ["plan_name", "trial_length_days"],
+                 "priority": "critical",
+                 "is_conversion": True
+             }
+@@ -74,25 +74,25 @@
+             {
+                 "event": "onboarding_started",
+                 "trigger": "User enters onboarding flow",
+-                "parameters": ["user_id", "onboarding_variant"],
++                "parameters": ["onboarding_variant"],
+                 "priority": "high"
+             },
+             {
+                 "event": "onboarding_step_completed",
+                 "trigger": "User completes each onboarding step",
+-                "parameters": ["step_name", "step_number", "user_id", "time_spent_seconds"],
++                "parameters": ["step_name", "step_number", "time_spent_seconds"],
+                 "priority": "high"
+             },
+             {
+                 "event": "onboarding_completed",
+                 "trigger": "User completes full onboarding",
+-                "parameters": ["steps_total", "user_id", "time_to_complete_seconds"],
++                "parameters": ["steps_total", "time_to_complete_seconds"],
+                 "priority": "high"
+             },
+             {
+                 "event": "feature_activated",
+                 "trigger": "User activates a key feature for first time",
+-                "parameters": ["feature_name", "user_id", "activation_method"],
++                "parameters": ["feature_name", "activation_method"],
+                 "priority": "medium"
+             }
+         ],
+@@ -173,7 +173,7 @@
+
+ CUSTOM_DIMENSIONS = {
+     "user_scoped": [
+-        {"name": "User ID", "parameter": "user_id", "description": "Internal user identifier"},
++
+         {"name": "Plan Name", "parameter": "plan_name", "description": "Current subscription plan"},
+         {"name": "Billing Period", "parameter": "billing_period", "description": "Monthly or annual"},
+         {"name": "Signup Method", "parameter": "signup_method", "description": "Email, Google, SSO"},
+@@ -193,7 +193,6 @@
+     biz_type = inputs.get("business_type", "saas")
+     templates = EVENT_TEMPLATES.get(biz_type, EVENT_TEMPLATES["saas"])
+     paid = inputs.get("paid_channels", [])
+-    consent = inputs.get("consent_required", False)
+     conversions = inputs.get("conversion_actions", [])
+
+     # Build event taxonomy
+@@ -245,23 +244,22 @@
+         gtm_tags.append({
+             "tag_name": "Meta Pixel - Base",
+             "tag_type": "html_tag",
+-            "trigger": "All Pages",
+-            "note": "Meta base pixel — fires on all pages. Add Standard Events separately."
++            "trigger": "Advertising consent granted",
++            "note": "Meta base pixel — requires explicit advertising consent. Add Standard Events separately."
+         })
+
+-    # Consent configuration
+-    consent_config = None
+-    if consent:
+-        consent_config = {
+-            "mode": "advanced",
+-            "defaults": {
+-                "analytics_storage": "denied",
+-                "ad_storage": "denied",
+-                "functionality_storage": "denied"
+-            },
+-            "update_trigger": "cookie_consent_update",
+-            "note": "Implement before GTM loads. Requires CMP integration (Cookiebot, OneTrust, etc.)."
+-        }
++    for tag in gtm_tags:
++        tag["requires_consent"] = "analytics_storage" if tag["tag_type"] == "ga4_event" else "ad_storage"
++    consent_config = {
++        "mode": "basic",
++        "defaults": {
++            "analytics_storage": "denied", "ad_storage": "denied",
++            "ad_user_data": "denied", "ad_personalization": "denied",
++            "functionality_storage": "denied"
++        },
++        "update_trigger": "cookie_consent_update",
++        "note": "Block all tags until opt-in. Stop on withdrawal. Verify with a test visit."
++    }
+
+     return {
+         "event_taxonomy": [
+@@ -291,7 +289,7 @@
+             "5. Mark conversion events in GA4 (Admin > Conversions)",
+             "6. Link GA4 to Google Ads if running paid search",
+             "7. Enable internal traffic filter",
+-            "8. Implement consent mode if required"
++            "8. Check denied, undecided, granted and revoked consent before publishing"
+         ]
+     }
+
+@@ -339,7 +337,7 @@
+     print(f"   Variables to create:{gtm['variable_count']}")
+
+     if result["consent_mode"]:
+-        print(f"\n🔒 CONSENT MODE: Advanced (required)")
++        print(f"\n🔒 CONSENT MODE: Basic (opt-in required)")
+         print(f"   Default state: analytics_storage=denied, ad_storage=denied")
+
+     print(f"\n📋 IMPLEMENTATION ORDER")

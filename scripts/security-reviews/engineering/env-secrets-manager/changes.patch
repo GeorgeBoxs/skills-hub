@@ -1,0 +1,308 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -2,6 +2,11 @@
+ name: "env-secrets-manager"
+ description: "Use when auditing .env files, planning credential rotation, chasing a missing env var in production or hardening a repo against leaked secrets. Scans for committed secrets and drift with env_auditor.py."
+ ---
++
++## Approval required
++
++Wait for explicit user confirmation before rotating keys or changing repository history. Inspect local files only. Do not copy secret values into reports or command arguments.
++
+
+ # Env & Secrets Manager
+
+@@ -41,7 +46,7 @@
+ python3 scripts/env_auditor.py /path/to/repo
+
+ # JSON output for CI pipelines
+-python3 scripts/env_auditor.py /path/to/repo --json
++python3 scripts/env_auditor.py /path/to/repo --json --strict
+ ```
+
+ ---
+@@ -258,3 +263,5 @@
+ | **CI/CD Pipeline Builder** | `engineering/ci-cd-pipeline-builder` | Pipeline architecture, secret injection patterns |
+ | **Infrastructure as Code** | `engineering/infrastructure-as-code` | Terraform/Pulumi secret backend configuration |
+ | **Container Orchestration** | `engineering/container-orchestration` | Kubernetes secret mounting, sealed secrets |
++
++Use `--strict` in CI to fail on findings. Share only locations and rule names.
+diff --git a/references/validation-detection-rotation.md b/references/validation-detection-rotation.md
+--- a/references/validation-detection-rotation.md
++++ b/references/validation-detection-rotation.md
+@@ -118,136 +118,13 @@
+
+ ## Secret Leak Detection
+
+-### Scan Working Tree
+-```bash
+-#!/bin/bash
+-# scripts/scan-secrets.sh
+-# Scan staged files and working tree for common secret patterns
++### Scan the working tree
+
+-FAIL=0
++Run `python3 scripts/env_auditor.py . --strict --json` from a trusted checkout. Keep output restricted to finding type and location. Review skipped files separately. For staged changes and history, use the team's pinned local scanner in redacted mode inside a private workspace. Verify that a synthetic secret blocks the commit without appearing in logs.
+
+-check() {
+-  local label="$1"
+-  local pattern="$2"
+-  local matches
++### Pre-commit configuration
+
+-  matches=$(git diff --cached -U0 2>/dev/null | grep "^+" | grep -vE "^(\+\+\+|#|\/\/)" | \
+-    grep -E "$pattern" | grep -v ".env.example" | grep -v "test\|mock\|fixture\|fake" || true)
+-
+-  if [ -n "$matches" ]; then
+-    echo "SECRET DETECTED [$label]:"
+-    echo "$matches" | head -5
+-    FAIL=1
+-  fi
+-}
+-
+-# AWS Access Keys
+-check "AWS Access Key" "AKIA[0-9A-Z]{16}"
+-check "AWS Secret Key" "aws_secret_access_key\s*=\s*['\"]?[A-Za-z0-9/+]{40}"
+-
+-# Stripe
+-check "Stripe Live Key"   "sk_live_[0-9a-zA-Z]{24,}"
+-check "Stripe Test Key"   "sk_test_[0-9a-zA-Z]{24,}"
+-check "Stripe Webhook"    "whsec_[0-9a-zA-Z]{32,}"
+-
+-# JWT / Generic secrets
+-check "Hardcoded JWT"     "eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}"
+-check "Generic Secret"    "(secret|password|passwd|api_key|apikey|token)\s*[:=]\s*['\"][^'\"]{12,}['\"]"
+-
+-# Private keys
+-check "Private Key Block" "-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----"
+-check "PEM Certificate"   "-----BEGIN CERTIFICATE-----"
+-
+-# Connection strings with credentials
+-check "DB Connection"     "(postgres|mysql|mongodb)://[^:]+:[^@]+@"
+-check "Redis Auth"        "redis://:[^@]+@\|rediss://:[^@]+@"
+-
+-# Google
+-check "Google API Key"    "AIza[0-9A-Za-z_-]{35}"
+-check "Google OAuth"      "[0-9]+-[0-9A-Za-z_]{32}\.apps\.googleusercontent\.com"
+-
+-# GitHub
+-check "GitHub Token"      "gh[ps]_[A-Za-z0-9]{36,}"
+-check "GitHub Fine-grained" "github_pat_[A-Za-z0-9_]{82}"
+-
+-# Slack
+-check "Slack Token"       "xox[baprs]-[0-9A-Za-z]{10,}"
+-check "Slack Webhook"     "https://hooks\.slack\.com/services/[A-Z0-9]{9,}/[A-Z0-9]{9,}/[A-Za-z0-9]{24,}"
+-
+-# Twilio
+-check "Twilio SID"        "AC[a-z0-9]{32}"
+-check "Twilio Token"      "SK[a-z0-9]{32}"
+-
+-if [ $FAIL -eq 1 ]; then
+-  echo ""
+-  echo "BLOCKED: Secrets detected in staged changes."
+-  echo "Remove secrets before committing. Use environment variables instead."
+-  echo "If this is a false positive, add it to .secretsignore or use:"
+-  echo "  git commit --no-verify  (only if you're 100% certain it's safe)"
+-  exit 1
+-fi
+-
+-echo "No secrets detected in staged changes."
+-```
+-
+-### Scan Git History (post-incident)
+-```bash
+-#!/bin/bash
+-# scripts/scan-history.sh — scan entire git history for leaked secrets
+-
+-PATTERNS=(
+-  "AKIA[0-9A-Z]{16}"
+-  "sk_live_[0-9a-zA-Z]{24}"
+-  "sk_test_[0-9a-zA-Z]{24}"
+-  "-----BEGIN.*PRIVATE KEY-----"
+-  "AIza[0-9A-Za-z_-]{35}"
+-  "ghp_[A-Za-z0-9]{36}"
+-  "xox[baprs]-[0-9A-Za-z]{10,}"
+-)
+-
+-for pattern in "${PATTERNS[@]}"; do
+-  echo "Scanning for: $pattern"
+-  git log --all -p --no-color 2>/dev/null | \
+-    grep -n "$pattern" | \
+-    grep "^+" | \
+-    grep -v "^+++" | \
+-    head -10
+-done
+-
+-# Alternative: use truffleHog or gitleaks for comprehensive scanning
+-# gitleaks detect --source . --log-opts="--all"
+-# trufflehog git file://. --only-verified
+-```
+-
+----
+-
+-## Pre-commit Hook Installation
+-
+-```bash
+-#!/bin/bash
+-# Install the pre-commit hook
+-HOOK_PATH=".git/hooks/pre-commit"
+-
+-cat > "$HOOK_PATH" << 'HOOK'
+-#!/bin/bash
+-# Pre-commit: scan for secrets before every commit
+-
+-SCRIPT="scripts/scan-secrets.sh"
+-
+-if [ -f "$SCRIPT" ]; then
+-  bash "$SCRIPT"
+-else
+-  # Inline fallback if script not present
+-  if git diff --cached -U0 | grep "^+" | grep -qE "AKIA[0-9A-Z]{16}|sk_live_|-----BEGIN.*PRIVATE KEY"; then
+-    echo "BLOCKED: Possible secret detected in staged changes."
+-    exit 1
+-  fi
+-fi
+-HOOK
+-
+-chmod +x "$HOOK_PATH"
+-echo "Pre-commit hook installed at $HOOK_PATH"
+-```
++Review the existing hook chain first. Propose a diff and wait for approval before installation. Pin and review any additional hooks.
+
+ Using `pre-commit` framework (recommended for teams):
+ ```yaml
+@@ -273,86 +150,18 @@
+
+ When a secret is leaked or compromised:
+
+-### Step 1 — Detect & Confirm
+-```bash
+-# Confirm which secret was exposed
+-git log --all -p --no-color | grep -A2 -B2 "AKIA\|sk_live_\|SECRET"
++### Step 1 — Detect and contain
+
+-# Check if secret is in any open PRs
+-gh pr list --state open | while read pr; do
+-  gh pr diff $(echo $pr | awk '{print $1}') | grep -E "AKIA|sk_live_" && echo "Found in PR: $pr"
+-done
+-```
++Identify the provider and affected service by rule, location and key identifier. Restrict access to evidence immediately. Never submit the leaked value to a search service or paste it into a command.
+
+-### Step 2 — Identify Exposure Window
+-```bash
+-# Find first commit that introduced the secret
+-git log --all -p --no-color -- "*.env" "*.json" "*.yaml" "*.ts" "*.py" | \
+-  grep -B 10 "THE_LEAKED_VALUE" | grep "^commit" | tail -1
++### Step 2 — Identify the exposure window
+
+-# Get commit date
+-git show --format="%ci" COMMIT_HASH | head -1
++Inspect sanitized local incident reports for the first affected commit and exposure dates. Capture identifiers only. Check approved repository alert metadata and provider access logs.
+
+-# Check if secret appears in public repos (GitHub)
+-gh api search/code -X GET -f q="THE_LEAKED_VALUE" | jq '.total_count, .items[].html_url'
+-```
++### Step 3 — Rotate and verify
+
+-### Step 3 — Rotate Credential
+-Per service — rotate immediately:
+-- **AWS**: IAM console → delete access key → create new → update everywhere
+-- **Stripe**: Dashboard → Developers → API keys → Roll key
+-- **GitHub PAT**: Settings → Developer Settings → Personal access tokens → Revoke → Create new
+-- **DB password**: `ALTER USER app_user PASSWORD 'new-strong-password-here';`
+-- **JWT secret**: Rotate key (all existing sessions invalidated — users re-login)
++Revoke the exposed value in the provider console. Use the approved secret manager to update consumers. Keep credentials out of arguments, logs, patches and shell history. Verify rotation through the service health check and provider audit log.
+
+-### Step 4 — Update All Environments
+-```bash
+-# Update secret manager (source of truth)
+-# Then redeploy to pull new values
++### Step 4 — Coordinate cleanup
+
+-# Vault KV v2
+-vault kv put secret/myapp/prod \
+-  STRIPE_SECRET_KEY="sk_live_NEW..." \
+-  APP_SECRET="new-secret-here"
+-
+-# AWS SSM
+-aws ssm put-parameter \
+-  --name "/myapp/prod/STRIPE_SECRET_KEY" \
+-  --value "sk_live_NEW..." \
+-  --type "SecureString" \
+-  --overwrite
+-
+-# 1Password
+-op item edit "MyApp Prod" \
+-  --field "STRIPE_SECRET_KEY[password]=sk_live_NEW..."
+-
+-# Doppler
+-doppler secrets set STRIPE_SECRET_KEY="sk_live_NEW..." --project myapp --config prod
+-```
+-
+-### Step 5 — Remove from Git History
+-```bash
+-# WARNING: rewrites history — coordinate with team first
+-git filter-repo --path-glob "*.env" --invert-paths
+-
+-# Or remove specific string from all commits
+-git filter-repo --replace-text <(echo "LEAKED_VALUE==>REDACTED")
+-
+-# Force push all branches (requires team coordination + force push permissions)
+-git push origin --force --all
+-
+-# Notify all developers to re-clone
+-```
+-
+-### Step 6 — Verify
+-```bash
+-# Confirm secret no longer in history
+-git log --all -p | grep "LEAKED_VALUE" | wc -l  # should be 0
+-
+-# Test new credentials work
+-curl -H "Authorization: Bearer $NEW_TOKEN" https://api.service.com/test
+-
+-# Monitor for unauthorized usage of old credential (check service audit logs)
+-```
+-
+----
++Treat history repair as a separate incident change. Get explicit approval for each affected ref, take a protected backup and coordinate a maintenance window. Use an isolated copy with redacted scanning. Check affected refs and forks before declaring containment. Never automatically rewrite or push history.
+diff --git a/scripts/env_auditor.py b/scripts/env_auditor.py
+--- a/scripts/env_auditor.py
++++ b/scripts/env_auditor.py
+@@ -54,7 +54,7 @@
+         dirnames[:] = [d for d in dirnames if d not in IGNORED_DIRS]
+         for name in filenames:
+             p = Path(dirpath) / name
+-            if p.is_file():
++            if not p.is_symlink() and p.is_file():
+                 yield p
+
+
+@@ -82,7 +82,6 @@
+                         "pattern": kind,
+                         "file": str(path.relative_to(root)),
+                         "line": lineno,
+-                        "snippet": line.strip()[:180],
+                     }
+                 )
+     return findings
+@@ -101,6 +100,7 @@
+     parser.add_argument("path", help="Path to repository root")
+     parser.add_argument("--max-file-size-kb", type=int, default=512, help="Skip files larger than this size (default: 512)")
+     parser.add_argument("--json", action="store_true", help="Output JSON")
++    parser.add_argument("--strict", action="store_true", help="Exit 1 on any finding (CI)")
+     return parser.parse_args()
+
+
+@@ -136,9 +136,8 @@
+         print("")
+         for item in findings[:200]:
+             print(f"[{item['severity'].upper()}] {item['file']}:{item['line']} ({item['pattern']})")
+-            print(f"  {item['snippet']}")
+
+-    return 0
++    return int(args.strict and bool(findings))
+
+
+ if __name__ == "__main__":

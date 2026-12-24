@@ -1,0 +1,13 @@
+{
+  "SKILL.md": "41347b539362c4c0cc65c97d0831b3a62862ef7926ede880b7c366cdb72584a8",
+  "assets/ci_eval_gate.example.yml": "cd6e6d69563a652169917659d1eae5f2dac49ce2b632e028bb10d993b690bd41",
+  "assets/eval_case_spec.example.json": "39e425f038f98b191fe221cd1f0e180c6ada05017a4eb3dffcf6b82f5ecb5ea4",
+  "assets/sample_baseline.jsonl": "f824020f7a67bf6b484045c98721a61a520b9b22498a67e26c2f65b9697bd400",
+  "assets/sample_candidate.jsonl": "9cd6dd87bac0eb6c20a5ec5c733330c9e97aa947454c567710fb5e5160de75b7",
+  "references/eval_statistics.md": "063bb8cc134e67cc387706355b53683a1f3d7c3aa5a3a56568e34b78bf515609",
+  "references/flaky_cases_and_quarantine.md": "e91b2072524e5fea3b4cf1ee40d904c7b9254f2b65581ef915457c819ad1a909",
+  "references/trajectory_grading.md": "760e13a7228e8a1a456d9629b540b3a23cc44e4a36c73347c63eb82b8b2ea125",
+  "scripts/flake_detector.py": "05b1df7d65c694e78d94a3c54d5ae72ba1bb16e449e5548b2bf09bd9dd782e12",
+  "scripts/regression_gate.py": "feed9889f86ea8ef71f1190c000f5cb86493e9de5ccf3b354aaafed8e4f51b3c",
+  "scripts/trajectory_checker.py": "98d93af5381752553c9a69d0a800ea4a828c8048b4778ec5a5f649e4903947fc"
+}

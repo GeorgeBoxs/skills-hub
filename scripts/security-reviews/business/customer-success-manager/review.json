@@ -1,0 +1,5 @@
+{
+  "category": "manual",
+  "reason": "Only the customer identifier is included in the score report.",
+  "import_sha256": "79c46f268f2c6fa646353da00ede4c7d1885a436bc532c8462276cd688e6ba52"
+}

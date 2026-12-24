@@ -3,6 +3,11 @@ name: "migration-architect"
 description: "Plan a migration with zero or minimal downtime: phased plan, compatibility check, rollback scripts, for schemas, databases and services. Load whenever the user must change a live table, move a database or cut over without downtime."
 ---
 
+## Approval required
+
+Wait for explicit user confirmation before a rollback. Treat every generated command as draft text. Verify the environment, trigger conditions, backup and target version.
+
+
 # Migration Architect
 
 **Tier:** POWERFUL  

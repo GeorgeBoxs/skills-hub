@@ -54,7 +54,7 @@ def iter_files(root: Path) -> Iterable[Path]:
         dirnames[:] = [d for d in dirnames if d not in IGNORED_DIRS]
         for name in filenames:
             p = Path(dirpath) / name
-            if p.is_file():
+            if not p.is_symlink() and p.is_file():
                 yield p
 
 
@@ -82,7 +82,6 @@ def scan_file(path: Path, max_bytes: int, root: Path) -> List[Dict[str, object]]
                         "pattern": kind,
                         "file": str(path.relative_to(root)),
                         "line": lineno,
-                        "snippet": line.strip()[:180],
                     }
                 )
     return findings
@@ -101,6 +100,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("path", help="Path to repository root")
     parser.add_argument("--max-file-size-kb", type=int, default=512, help="Skip files larger than this size (default: 512)")
     parser.add_argument("--json", action="store_true", help="Output JSON")
+    parser.add_argument("--strict", action="store_true", help="Exit 1 on any finding (CI)")
     return parser.parse_args()
 
 
@@ -136,9 +136,8 @@ def main() -> int:
         print("")
         for item in findings[:200]:
             print(f"[{item['severity'].upper()}] {item['file']}:{item['line']} ({item['pattern']})")
-            print(f"  {item['snippet']}")
 
-    return 0
+    return int(args.strict and bool(findings))
 
 
 if __name__ == "__main__":

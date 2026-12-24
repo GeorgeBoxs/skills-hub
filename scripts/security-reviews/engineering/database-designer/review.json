@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Preview migrations, require approval for changes and create new output files.",
+  "import_sha256": "523995a1d6ee4bf02c16157d93a07c9f13f392ef673874e9a0f7d2ad92dae7fa"
+}

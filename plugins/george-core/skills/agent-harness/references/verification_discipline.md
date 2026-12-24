@@ -56,30 +56,22 @@ never evidence. The controller's design decisions trace to these sources.
 
 | Rank | Check type | Harness treatment |
 |---|---|---|
-| 1 | Deterministic command, exit-code contract (`kind: smoke`/`sample`) | `verify` subcommand runs it; pass can auto-flip state |
-| 2 | Deterministic command with output assertion (JSON keys, thresholds) | Same, encode the assertion in the command (`... | python3 -c "assert ..."`) |
+| 1 | Approved file outcome | Only a passing outcome can close automatically |
+| 2 | Script help or sample | Requires separate manual evidence |
 | 3 | Human-readable evidence written by the agent (`kind: manual-evidence`) | Requires `record --phase verify --evidence "<observation>"`; controller refuses empty evidence |
 | 4 | Agent asserting "done" | **Never accepted.** Not a state transition in the machine. |
 
 ## Anti-gaming rules the controller enforces
 
-- `verify` executes checks itself (subprocess, timeout, output tail captured to the evidence
-  log) — recorded exit codes are for the *execute* phase only.
+- `verify` executes checks itself (subprocess, timeout, exit status only) — recorded exit codes are for the *execute* phase only.
 - A passing verify record without evidence text is exit 6, not a pass.
 - Failure at `max_attempts` escalates (exit 2); the loop cannot convert an exhausted task
   into a success, only a human can waive it — and `close --waive` demands a reason that is
   written permanently into the handoff.
 - `close` with any unverified, unwaived task is exit 4. There is no force flag.
 
-## Trust boundary: plan and state files
+## Trust boundary for plans and state
 
-`loop_controller.py verify` shell-executes each task's `verification[].cmd` string via
-`subprocess.run(..., shell=True)`. In the documented flow those commands are template-
-generated from repo-scanned script paths (`harness_manifest_builder.py` → `goal_compiler.py`),
-so they are not attacker-reachable. But the controller does **not** re-validate a `--state`
-or `--plan` file's contents before shelling out — a hand-crafted or tampered plan/state file
-is therefore effectively arbitrary local command execution, the same trust model as a
-Makefile or a CI config. **Treat `plan.json` and `state.json` as a trust boundary: only
-run the harness on plan/state files you (or the `goal_compiler`) produced, never on files
-sourced from untrusted input.** This matters because the harness is designed to be driven by
-an agent (`harness-runner`) that could in principle be handed a malicious plan.
+Inspect installed code and the plan before initialization. Keep the approval digest in trusted session storage outside the project and pass it to verify with --approved. It binds the checks, script digests, tasks and working directory. A digest obtained from untrusted input grants no assurance. Protect the state separately because progress and manual evidence are mutable.
+
+Verification accepts structured arguments for file checks and installed Python help or sample checks. Samples and help require manual evidence. Output is discarded. Isolated Python imports and a minimal environment reduce exposure but do not sandbox scripts. Use a disposable isolated worker without credentials for unfamiliar code. Recompile older plans before running checks.

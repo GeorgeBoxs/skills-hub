@@ -1,0 +1,7 @@
+{
+  "SKILL.md": "a62b55e6110355335ec5df6f6e9d3fb6bb9a30ae583bccaa0c2dc7d9246c99f8",
+  "references/responsible_disclosure.md": "4ed19a27acd1ce3184ccc9a27ce6038774231fa2b8ab29335de15d2de395d194",
+  "scripts/dependency_auditor.py": "41a6e25c9e18c34fe5c529fe77a68c65e16c6df6892416b3a5f32513a098a4e5",
+  "scripts/pentest_report_generator.py": "c61a5f0055ccaa2b901294c23631ab56e1eb39808b88a90c7a86864f5f29244a",
+  "scripts/vulnerability_scanner.py": "d702ff4770a680ed28bfc5d9830b4d9c421ca4f6e9e54b75dc790f80432013a7"
+}

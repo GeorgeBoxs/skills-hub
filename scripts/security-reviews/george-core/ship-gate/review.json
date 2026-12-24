@@ -1,0 +1,5 @@
+{
+  "category": "manual",
+  "reason": "Secret matches retain only rule and location. The reviewed environment references check exposure.",
+  "baseline_sha256": "affa6e49e0bc427d6188726913f7dd6661b70e4ee5482a87e597d9bfc38ba382"
+}

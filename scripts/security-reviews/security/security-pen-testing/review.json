@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Local remediation review only. Exclude active testing references and redact code and evidence.",
+  "import_sha256": "879e910cef4653928ee17df51623a1ded349223482d789547fdf072bf780b3f2"
+}

@@ -65,9 +65,7 @@ grep -rnE $EXCLUDE \
 
 ```bash
 # Check for state-changing routes without CSRF
-grep -rnE $EXCLUDE \
-  "(app\.(post|put|patch|delete)|router\.(post|put|patch|delete))" \
-  . 2>/dev/null
+grep -rnE $EXCLUDE '(app|router)\.(post|put|patch|delete)\(' . 2>/dev/null
 # Then verify csrf middleware exists
 grep -rnE $EXCLUDE \
   "(csrf|csrfToken|_csrf|CSRF_COOKIE)" \

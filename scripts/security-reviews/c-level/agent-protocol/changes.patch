@@ -1,0 +1,58 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -11,6 +11,11 @@
+   frameworks: invocation-patterns
+ ---
+
++## Approval required
++
++Wait for explicit user confirmation before storing raw discussions or sending any alert. Check project, recipients and retention.
++
++
+ # Inter-Agent Protocol
+
+ How C-suite agents talk to each other. Rules that prevent chaos, loops, and circular reasoning.
+@@ -170,23 +175,7 @@
+
+ ## Decision Memory (Canonical Layout)
+
+-All C-suite skills and `/cs-*` commands read and write decisions in **one** place — the two-layer model owned by `/c-level-agents:decide` and the decision-logger skill:
+-
+-```
+-~/.claude/decisions/
+-├── raw/YYYY-MM-DD-<slug>.md        # Layer 1 — full transcripts/deliberations (never auto-loaded)
+-├── raw/archive/YYYY/               # Raw files after 90 days
+-├── approved/YYYY-MM-DD-<slug>.md   # Layer 2 — one founder-approved decision record per file
+-└── approved/decisions.md           # Layer 2 index — append-only log of approved decisions
+-```
+-
+-**Rules:**
+-- **Layer 1 (raw)** stores everything, including rejected arguments. Reference only — never feeds future sessions automatically.
+-- **Layer 2 (approved)** stores only founder-approved decisions. This is what board meetings, `/c-level-agents:office-hours`, and `/c-level-agents:founder-mode` load. Prevents hallucinated consensus.
+-- Writers: `/c-level-agents:decide` and the Chief of Staff (post board-meeting Phase 5). Individual role agents never write decisions directly.
+-- decision-logger, chief-of-staff, and board-meeting all use this layout. Their SKILL.md files link here rather than defining their own paths.
+-
+-**Migration:** earlier versions used `memory/board-meetings/` (decision-logger, board-meeting) and `~/.claude/decision-log.md` (chief-of-staff); read those for history if present, but write all new entries to `~/.claude/decisions/`.
++Use a private project-specific decision directory outside version control. Never load decisions across projects. Save approved, redacted summaries only. Retain raw notes only when explicitly requested with a retention period and restricted access. Confirm the originating project before any migration.
+
+ ## Quick Reference
+
+@@ -212,7 +201,7 @@
+ SELF-VERIFY CHECKLIST:
+ □ Source Attribution — Where did each data point come from?
+   ✅ "ARR is $2.1M (from CRO pipeline report, Q4 actuals)"
+-  ❌ "ARR is around $2M" (no source, vague)
++  ❌ "ARR is around USD 2 million" (no source, vague)
+
+ □ Assumption Audit — What am I assuming vs what I verified?
+   Tag every assumption: [VERIFIED: checked against data] or [ASSUMED: not verified]
+@@ -262,7 +251,7 @@
+
+ **Skip peer verification when:**
+ - Single-domain question with no cross-functional impact
+-- Time-sensitive proactive alert (send alert, verify after)
++- Urgent alerts stay in draft until verified and approved for delivery.
+ - Founder explicitly asked for a quick take
+
+ ### Step 3: Critic Pre-Screen (high-stakes decisions only)

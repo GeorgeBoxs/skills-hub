@@ -1,0 +1,12 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -45,7 +45,7 @@
+
+ **Outputs**: velocity trend (improving/stable/declining), coefficient of variation, 6-sprint Monte Carlo forecast at 50 / 70 / 85 / 95% confidence intervals, anomaly flags with root-cause suggestions.
+
+-**Validation**: If fewer than 3 sprints are present in the input, stop and prompt the user: *"Velocity analysis needs at least 3 sprints. Please provide additional sprint data."* 6+ sprints are recommended for statistically significant Monte Carlo results.
++**Validation** Use anonymized input. Require at least three sprints for velocity analysis and request more data when the sample is too small. Prefer six or more sprints for forecasting.
+
+ ---
+

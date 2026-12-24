@@ -32,7 +32,8 @@ import argparse
 import datetime
 import json
 import os
-import shlex
+import hashlib
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
@@ -47,14 +48,38 @@ def now():
 
 
 def is_outcome_check(check):
-    if check.get("kind") in ("smoke", "manual-evidence"):
-        return False
-    try:
-        words = shlex.split(check["cmd"], comments=True)
-    except ValueError:
-        # Leave shell syntax and exit-code handling to verify.
-        return True
-    return bool(words) and words[-1] not in ("--help", "-h")
+    return check.get("kind") == "outcome" and check.get("argv", [])[:1] == ["test"]
+
+
+def approval(state, root):
+    # The caller retains the digest separately after reviewing the plan.
+    tasks = [{k: t[k] for k in ("id", "skill", "skill_path", "objective", "verification")}
+             for t in state["tasks"]]
+    data = [str(root), state["goal"], state["domain"], tasks]
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
+def prepare(check, task, root):
+    words = check.get("argv")
+    if (not isinstance(words, list) or len(words) != 3 or "cmd" in check
+            or not all(isinstance(part, str) and part and "\0" not in part for part in words)
+            or check.get("expect_exit") != 0):
+        raise ValueError("Recompile legacy checks")
+    program, arg, value = words
+    if is_outcome_check(check) and arg in ("-s", "-f", "-d"):
+        path = root / value
+        if Path(value).is_absolute() or ".." in path.parts or path.resolve() != path:
+            raise ValueError("Invalid output path")
+        return ["/bin/test" if Path("/bin/test").exists() else "/usr/bin/test", arg, str(path)]
+    if (check.get("kind") == "smoke" and program == "python3"
+            and value in ("--help", "--sample")):
+        path = Path(arg)
+        scripts = Path(task["skill_path"]) / "scripts"
+        if (path.is_absolute() and path.parent == scripts and path.suffix == ".py"
+                and path == path.resolve() and path.is_file()
+                and hashlib.sha256(path.read_bytes()).hexdigest() == check["sha256"]):
+            return [sys.executable, "-I", "-B", str(path), value]
+    raise ValueError("Unsupported check")
 
 
 def checks_passed(task):
@@ -121,7 +146,7 @@ def cmd_init(args):
     if not state["tasks"]:
         return emit({"error": "plan has no tasks"}, 6)
     save(state, args.state)
-    return emit({"initialized": args.state, "tasks": len(state["tasks"]),
+    return emit({"approval": approval(state, Path.cwd()), "initialized": args.state, "tasks": len(state["tasks"]),
                  "max_loop_iterations": state["max_loop_iterations"]})
 
 
@@ -178,8 +203,7 @@ def cmd_record(args):
                      % (task["id"], task["status"])}, 6)
     if args.phase == "verify" and args.exit_code == 0:
         runnable = [c for c in task["verification"] if c.get("kind") != "manual-evidence"]
-        requires_run = any(c.get("kind") == "outcome" for c in runnable) or (
-            runnable and not any(map(is_outcome_check, runnable)))
+        requires_run = bool(runnable)
         if requires_run and not checks_passed(task):
             return emit({"error": "Run verify before recording manual outcome evidence"}, 6)
 
@@ -252,18 +276,26 @@ def cmd_verify(args):
                 if c.get("kind") != "manual-evidence"]
     results = []
     worst = 0
-    for chk in runnable:
+    try:
+        root = Path(args.cwd).resolve(strict=True)
+        if args.approved != approval(state, root):
+            return emit({"error": "Verification plan or project differs from approval"}, 6)
+        commands = [prepare(check, task, root) for check in runnable]
+    except (OSError, KeyError, TypeError, ValueError, RuntimeError):
+        return emit({"error": "Invalid check or changed tool. Recompile and review."}, 6)
+    for index, command in enumerate(commands):
         try:
-            proc = subprocess.run(
-                chk["cmd"], shell=True, cwd=args.cwd,
-                capture_output=True, text=True, timeout=CHECK_TIMEOUT_S)
-            rc = proc.returncode
-            tail = (proc.stdout + proc.stderr).strip().splitlines()[-3:]
+            rc = subprocess.run(
+                command, shell=False, cwd=root, env={"PATH": os.defpath},
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL, timeout=CHECK_TIMEOUT_S).returncode
         except subprocess.TimeoutExpired:
-            rc, tail = 124, ["TIMEOUT after %ss" % CHECK_TIMEOUT_S]
-        passed = rc == chk.get("expect_exit", 0)
-        results.append({"cmd": chk["cmd"], "exit": rc, "passed": passed,
-                        "tail": tail})
+            rc = 124
+        except OSError:
+            rc = 126
+        passed = rc == 0
+        results.append({"index": index, "kind": runnable[index]["kind"],
+                        "exit": rc, "passed": passed})
         if not passed:
             worst = 1
 
@@ -355,8 +387,8 @@ def run_sample():
         "tasks": [
             {"id": "T1", "skill": "demo-skill",
              "objective": "make the change",
-             "verification": [{"cmd": "true", "expect_exit": 0,
-                               "kind": "smoke"}], "max_attempts": 3},
+             "verification": [{"argv": ["test", "-d", "."], "expect_exit": 0,
+                               "kind": "outcome"}], "max_attempts": 3},
         ],
         "loop": {"max_loop_iterations": 12},
     }
@@ -373,12 +405,11 @@ def run_sample():
         ["record", "--state", state_path, "--task", "T1",
          "--phase", "execute", "--exit-code", "0"],
         ["verify", "--state", state_path, "--task", "T1"],
-        ["record", "--state", state_path, "--task", "T1",
-         "--phase", "verify", "--exit-code", "0",
-         "--evidence", "smoke check exit 0, output matches objective"],
         ["close", "--state", state_path],
     ]
     for s in steps:
+        if s[0] == "verify":
+            s.extend(["--approved", approval(load(state_path), Path.cwd())])
         print("\n$ loop_controller.py " + " ".join(s))
         code = main(s)
         print("(exit %d)" % code)
@@ -407,6 +438,7 @@ def build_parser():
                                       "subprocess and adjudicate them.")
     p.add_argument("--state", required=True)
     p.add_argument("--task", required=True)
+    p.add_argument("--approved", required=True, help="Digest from trusted init in this project")
     p.add_argument("--cwd", default=".",
                    help="Working directory for check commands (repo root).")
     p = sub.add_parser("close", help="Close the loop (refuses if unverified).")

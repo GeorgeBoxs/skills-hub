@@ -1,0 +1,21 @@
+diff --git a/scripts/ops_efficiency_analyzer.py b/scripts/ops_efficiency_analyzer.py
+--- a/scripts/ops_efficiency_analyzer.py
++++ b/scripts/ops_efficiency_analyzer.py
+@@ -363,7 +363,7 @@
+             "type": "Over-layered",
+             "detail": f"{max_layers} management layers for {total_headcount} people. "
+                       f"Expected: {expected_layers}. Excess layers slow decisions.",
+-            "recommendation": "Flatten: remove middle management layers that don't add decision value",
++            "recommendation": "Review management layers for decision value",
+         })
+
+     # Revenue per employee by department
+@@ -815,7 +815,7 @@
+     report = run_analysis(data)
+
+     if args.output:
+-        with open(args.output, "w") as f:
++        with open(args.output, "x") as f:
+             f.write(report)
+         print(f"Report written to: {args.output}")
+     else:

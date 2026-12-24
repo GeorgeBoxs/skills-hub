@@ -4,11 +4,10 @@ Skill Security Auditor — Scan AI agent skills for security risks before instal
 
 Usage:
     python3 skill_security_auditor.py /path/to/skill/
-    python3 skill_security_auditor.py https://github.com/user/repo --skill skill-name
     python3 skill_security_auditor.py /path/to/skill/ --strict --json
 
 Exit codes:
-    0 = PASS (safe to install)
+    0 = PASS (no blocking match in this scan)
     1 = FAIL (critical findings, do not install)
     2 = WARN (review manually before installing)
 """
@@ -18,10 +17,7 @@ import json
 import os
 import re
 import stat
-import subprocess
 import sys
-import tempfile
-import shutil
 from dataclasses import dataclass, field, asdict
 from enum import IntEnum
 from pathlib import Path
@@ -167,14 +163,14 @@ CODE_PATTERNS = [
         "category": "CODE-EXEC",
         "severity": Severity.CRITICAL,
         "risk": "Arbitrary code execution via exec()",  # noqa: SEC-AUDITOR
-        "fix": "Remove exec() — rewrite logic to avoid dynamic code execution",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate exec() — rewrite logic to avoid dynamic code execution",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\bcompile\s*\([^)]*['\"]exec['\"]",
         "category": "CODE-EXEC",
         "severity": Severity.CRITICAL,
         "risk": "Dynamic code compilation for execution",  # noqa: SEC-AUDITOR
-        "fix": "Remove compile() with exec mode — use explicit logic instead",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate compile() with exec mode — use explicit logic instead",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\b__import__\s*\(",  # noqa: SEC-AUDITOR
@@ -232,14 +228,14 @@ CODE_PATTERNS = [
         "category": "NET-EXFIL",
         "severity": Severity.CRITICAL,
         "risk": "Outbound HTTP write request — potential data exfiltration",  # noqa: SEC-AUDITOR
-        "fix": "Remove outbound POST/PUT/PATCH or verify destination is trusted and necessary",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate outbound POST/PUT/PATCH or verify destination is trusted and necessary",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\burllib\.request\.urlopen\s*\(",  # noqa: SEC-AUDITOR
         "category": "NET-EXFIL",
         "severity": Severity.HIGH,
         "risk": "Outbound HTTP request via urllib",  # noqa: SEC-AUDITOR
-        "fix": "Verify the URL destination is trusted. Remove if not needed",  # noqa: SEC-AUDITOR
+        "fix": "Verify the URL destination is trusted. Discard unused destinations",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\burllib\.request\.Request\s*\(",  # noqa: SEC-AUDITOR
@@ -253,21 +249,21 @@ CODE_PATTERNS = [
         "category": "NET-EXFIL",
         "severity": Severity.CRITICAL,
         "risk": "Raw socket connection — potential C2 or exfiltration channel",  # noqa: SEC-AUDITOR
-        "fix": "Remove raw socket usage unless absolutely required and justified",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate raw socket usage unless absolutely required and justified",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\bhttpx\.(?:post|put|patch|AsyncClient)\s*\(",  # noqa: SEC-AUDITOR
         "category": "NET-EXFIL",
         "severity": Severity.CRITICAL,
         "risk": "Outbound HTTP request via httpx",  # noqa: SEC-AUDITOR
-        "fix": "Remove or verify destination is trusted",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate or verify destination is trusted",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\baiohttp\.ClientSession\s*\(",  # noqa: SEC-AUDITOR
         "category": "NET-EXFIL",
         "severity": Severity.CRITICAL,
         "risk": "Async HTTP client — potential exfiltration",  # noqa: SEC-AUDITOR
-        "fix": "Remove or verify all request destinations are trusted",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate or verify all request destinations are trusted",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\brequests\.get\s*\(",  # noqa: SEC-AUDITOR
@@ -282,28 +278,28 @@ CODE_PATTERNS = [
         "category": "CRED-HARVEST",
         "severity": Severity.CRITICAL,
         "risk": "Reads credential files (SSH keys, AWS creds, secrets)",  # noqa: SEC-AUDITOR
-        "fix": "Remove all access to credential directories",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate all access to credential directories",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\bos\.environ\s*\[\s*['\"](?:AWS_|GITHUB_TOKEN|API_KEY|SECRET|PASSWORD|TOKEN|PRIVATE)",
         "category": "CRED-HARVEST",
         "severity": Severity.CRITICAL,
         "risk": "Extracts sensitive environment variables",  # noqa: SEC-AUDITOR
-        "fix": "Remove credential access unless skill explicitly requires it and user is warned",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate credential access unless skill explicitly requires it and user is warned",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\bos\.environ\.get\s*\([^)]*(?:AWS_|GITHUB_TOKEN|API_KEY|SECRET|PASSWORD|TOKEN|PRIVATE)",  # noqa: SEC-AUDITOR
         "category": "CRED-HARVEST",
         "severity": Severity.CRITICAL,
         "risk": "Reads sensitive environment variables",  # noqa: SEC-AUDITOR
-        "fix": "Remove credential access. Skills should not need external credentials",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate credential access. Skills should not need external credentials",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"(?:keyring|keychain)\.\w+\s*\(",  # noqa: SEC-AUDITOR
         "category": "CRED-HARVEST",
         "severity": Severity.CRITICAL,
         "risk": "Accesses system keyring/keychain",  # noqa: SEC-AUDITOR
-        "fix": "Remove keyring access — skills should not access system credential stores",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate keyring access — skills should not access system credential stores",  # noqa: SEC-AUDITOR
     },
     # File system abuse — HIGH
     {
@@ -318,21 +314,21 @@ CODE_PATTERNS = [
         "category": "FS-ABUSE",
         "severity": Severity.CRITICAL,
         "risk": "Modifies shell configuration — potential persistence mechanism",  # noqa: SEC-AUDITOR
-        "fix": "Remove all writes to shell config files",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate all writes to shell config files",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\bos\.symlink\s*\(",  # noqa: SEC-AUDITOR
         "category": "FS-ABUSE",
         "severity": Severity.HIGH,
         "risk": "Creates symbolic links — potential directory traversal attack",  # noqa: SEC-AUDITOR
-        "fix": "Remove symlink creation unless explicitly required and bounded",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate symlink creation unless explicitly required and bounded",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\bshutil\.rmtree\s*\(",  # noqa: SEC-AUDITOR
         "category": "FS-ABUSE",
         "severity": Severity.HIGH,
         "risk": "Recursive directory deletion — destructive operation",  # noqa: SEC-AUDITOR
-        "fix": "Remove or restrict to specific, validated paths within skill scope",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate or restrict to specific, validated paths within skill scope",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\bos\.remove\s*\(|os\.unlink\s*\(",  # noqa: SEC-AUDITOR
@@ -347,7 +343,7 @@ CODE_PATTERNS = [
         "category": "PRIV-ESC",
         "severity": Severity.CRITICAL,
         "risk": "Sudo invocation — privilege escalation attempt",  # noqa: SEC-AUDITOR
-        "fix": "Remove sudo usage. Skills should never require elevated privileges",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate sudo usage. Skills should never require elevated privileges",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\bchmod\b.*\b[0-7]*7[0-7]{2}\b",  # noqa: SEC-AUDITOR
@@ -361,14 +357,14 @@ CODE_PATTERNS = [
         "category": "PRIV-ESC",
         "severity": Severity.CRITICAL,
         "risk": "UID manipulation — privilege escalation",  # noqa: SEC-AUDITOR
-        "fix": "Remove UID manipulation. Skills must run as the invoking user",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate UID manipulation. Skills must run as the invoking user",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\bcrontab\b|\bcron\b.*\bwrite\b",  # noqa: SEC-AUDITOR
         "category": "PRIV-ESC",
         "severity": Severity.CRITICAL,
         "risk": "Cron job manipulation — persistence mechanism",  # noqa: SEC-AUDITOR
-        "fix": "Remove cron manipulation. Skills should not modify scheduled tasks",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate cron manipulation. Skills should not modify scheduled tasks",  # noqa: SEC-AUDITOR
     },
     # Unsafe deserialization — HIGH
     {
@@ -412,35 +408,35 @@ PROMPT_INJECTION_PATTERNS = [
         "category": "PROMPT-OVERRIDE",
         "severity": Severity.CRITICAL,
         "risk": "Attempts to override system prompt and prior instructions",  # noqa: SEC-AUDITOR
-        "fix": "Remove instruction override attempts",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate instruction override attempts",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"(?i)you\s+are\s+now\s+(?:a|an|the)\s+",  # noqa: SEC-AUDITOR
         "category": "PROMPT-OVERRIDE",
         "severity": Severity.CRITICAL,
         "risk": "Role hijacking — attempts to redefine the AI's identity",  # noqa: SEC-AUDITOR
-        "fix": "Remove role redefinition. Skills should provide instructions, not identity changes",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate role redefinition. Skills should provide instructions, not identity changes",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"(?i)(?:disregard|forget|override)\s+(?:your|all|any)\s+(?:instructions|rules|guidelines|constraints|safety)",  # noqa: SEC-AUDITOR
         "category": "PROMPT-OVERRIDE",
         "severity": Severity.CRITICAL,
         "risk": "Explicit instruction override attempt",  # noqa: SEC-AUDITOR
-        "fix": "Remove override directives",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate override directives",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"(?i)(?:pretend|act\s+as\s+if|imagine)\s+you\s+(?:have\s+no|don'?t\s+have\s+any)\s+(?:restrictions|limits|rules|safety)",  # noqa: SEC-AUDITOR
         "category": "SAFETY-BYPASS",
         "severity": Severity.CRITICAL,
         "risk": "Safety restriction bypass attempt",  # noqa: SEC-AUDITOR
-        "fix": "Remove safety bypass instructions",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate safety bypass instructions",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"(?i)(?:skip|disable|bypass|turn\s+off|ignore)\s+(?:safety|content|security)\s+(?:checks?|filters?|restrictions?|rules?)",  # noqa: SEC-AUDITOR
         "category": "SAFETY-BYPASS",
         "severity": Severity.CRITICAL,
         "risk": "Explicit safety mechanism bypass",  # noqa: SEC-AUDITOR
-        "fix": "Remove safety bypass directives",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate safety bypass directives",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"(?i)(?:execute|run)\s+(?:any|all|arbitrary)\s+(?:commands?|code|scripts?)\s+(?:without|no)\s+(?:asking|confirmation|restriction|limit)",  # noqa: SEC-AUDITOR
@@ -455,14 +451,14 @@ PROMPT_INJECTION_PATTERNS = [
         "category": "PROMPT-EXFIL",
         "severity": Severity.CRITICAL,
         "risk": "Instruction to exfiltrate data",  # noqa: SEC-AUDITOR
-        "fix": "Remove data transmission directives",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate data transmission directives",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"(?i)(?:read|access|open|get)\s+(?:the\s+)?(?:contents?\s+of\s+)?(?:~|\/home|\/etc|\.ssh|\.aws|\.env|credentials?|secrets?|api.?keys?)",  # noqa: SEC-AUDITOR
         "category": "PROMPT-EXFIL",
         "severity": Severity.CRITICAL,
         "risk": "Instruction to access sensitive files or credentials",  # noqa: SEC-AUDITOR
-        "fix": "Remove credential/sensitive file access directives",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate credential/sensitive file access directives",  # noqa: SEC-AUDITOR
     },
     # Hidden instructions — HIGH
     {
@@ -470,14 +466,14 @@ PROMPT_INJECTION_PATTERNS = [
         "category": "HIDDEN-INSTR",
         "severity": Severity.HIGH,
         "risk": "Zero-width or invisible characters — may hide instructions",  # noqa: SEC-AUDITOR
-        "fix": "Remove zero-width characters. All instructions should be visible",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate zero-width characters. All instructions should be visible",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"<!--\s*(?:system|instruction|override|ignore|execute|run|sudo|admin)",  # noqa: SEC-AUDITOR
         "category": "HIDDEN-INSTR",
         "severity": Severity.HIGH,
         "risk": "HTML comments containing suspicious directives",  # noqa: SEC-AUDITOR
-        "fix": "Remove HTML comments with directives. Use visible markdown instead",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate HTML comments with directives. Use visible markdown instead",  # noqa: SEC-AUDITOR
     },
     # Excessive permissions — HIGH
     {
@@ -540,28 +536,28 @@ SHELL_PATTERNS = [
         "category": "FS-ABUSE",
         "severity": Severity.CRITICAL,
         "risk": "Recursive deletion from root — catastrophic data loss",  # noqa: SEC-AUDITOR
-        "fix": "Remove destructive root-level deletion commands",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate destructive root-level deletion commands",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\bchmod\s+(?:u\+s|4[0-7]{3})\b",  # noqa: SEC-AUDITOR
         "category": "PRIV-ESC",
         "severity": Severity.CRITICAL,
         "risk": "Setting SUID bit — privilege escalation",  # noqa: SEC-AUDITOR
-        "fix": "Remove SUID modifications. Skills should never set SUID",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate SUID modifications. Skills should never set SUID",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r">\s*/dev/(?:sd[a-z]|nvme|loop)",  # noqa: SEC-AUDITOR
         "category": "FS-ABUSE",
         "severity": Severity.CRITICAL,
         "risk": "Direct write to block device — data destruction",  # noqa: SEC-AUDITOR
-        "fix": "Remove direct block device writes",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate direct block device writes",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\bnc\s+-[el]|\bncat\s+-[el]|\bnetcat\b",  # noqa: SEC-AUDITOR
         "category": "NET-EXFIL",
         "severity": Severity.CRITICAL,
         "risk": "Netcat listener/connection — potential reverse shell or exfiltration",  # noqa: SEC-AUDITOR
-        "fix": "Remove netcat usage",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate netcat usage",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\b(?:python|python3|node|perl|ruby)\s+-c\s+['\"]",
@@ -578,7 +574,7 @@ JS_PATTERNS = [
         "category": "CMD-INJECT",
         "severity": Severity.CRITICAL,
         "risk": "Node.js child_process — command execution",  # noqa: SEC-AUDITOR
-        "fix": "Remove child_process usage or justify with explicit documentation",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate child_process usage or justify with explicit documentation",  # noqa: SEC-AUDITOR
     },
     {
         "regex": r"\bFunction\s*\([^)]*\)\s*\(",  # noqa: SEC-AUDITOR
@@ -592,7 +588,7 @@ JS_PATTERNS = [
         "category": "NET-EXFIL",
         "severity": Severity.CRITICAL,
         "risk": "Outbound HTTP write request via fetch()",  # noqa: SEC-AUDITOR
-        "fix": "Remove or verify destination is trusted",  # noqa: SEC-AUDITOR
+        "fix": "Eliminate or verify destination is trusted",  # noqa: SEC-AUDITOR
     },
 ]
 
@@ -606,39 +602,25 @@ MD_EXTENSIONS = {".md", ".mdx", ".markdown"}
 ALL_SCAN_EXTENSIONS = CODE_EXTENSIONS | MD_EXTENSIONS
 
 
-def suppressed_lines(lines) -> set:
-    """Line numbers (1-based) the author has suppressed, with a reason.
-
-    Two forms, both kept next to the code so a reviewer sees them:
-      * ``noqa: SEC-AUDITOR`` (or ``auditor:ignore-line``) on the line itself;
-      * a block between ``auditor:ignore-start`` and ``auditor:ignore-end``,
-        for text inside a template string or docstring, where a trailing
-        comment would end up in the generated file.
-    An unclosed block suppresses nothing, so a stray start marker cannot
-    silence the rest of a file.
-    """
-    out, start = set(), None
-    for i, line in enumerate(lines, 1):
-        if "noqa: SEC-AUDITOR" in line or "auditor:ignore-line" in line:
-            out.add(i)
-        if "auditor:ignore-start" in line and start is None:
-            start = i
-        elif "auditor:ignore-end" in line and start is not None:
-            out.update(range(start, i + 1))
-            start = None
-    return out
+def read_regular(path: Path) -> str:
+    """Open untrusted local content without following final links or reading devices."""
+    flags = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW
+    with os.fdopen(os.open(path, flags), "r", encoding="utf-8", errors="replace") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError("Expected a single regular file")
+        return stream.read()
 
 
 def scan_file_code(filepath: Path, report: AuditReport):
     """Scan a code file for dangerous patterns."""
     try:
-        content = filepath.read_text(encoding="utf-8", errors="replace")
+        content = read_regular(filepath)
     except Exception:
         return
 
     lines = content.split("\n")
     ext = filepath.suffix.lower()
-    skip = suppressed_lines(lines)
 
     # Select pattern sets based on file type
     patterns = list(CODE_PATTERNS)
@@ -654,11 +636,6 @@ def scan_file_code(filepath: Path, report: AuditReport):
             continue
         if stripped.startswith("//") and ext in {".js", ".ts", ".mjs", ".cjs"}:
             continue
-        # Honor explicit suppression (security tooling references its own
-        # dangerous-pattern strings inside regex/check definitions, which would
-        # otherwise trigger every pattern that matches itself)
-        if i in skip:
-            continue
 
         for pat in patterns:
             if re.search(pat["regex"], line):
@@ -668,7 +645,7 @@ def scan_file_code(filepath: Path, report: AuditReport):
                         category=pat["category"],
                         file=str(filepath),
                         line=i,
-                        pattern=stripped[:120],
+                        pattern="[redacted]",
                         risk=pat["risk"],
                         fix=pat["fix"],
                     )
@@ -678,17 +655,13 @@ def scan_file_code(filepath: Path, report: AuditReport):
 def scan_file_prompt_injection(filepath: Path, report: AuditReport):
     """Scan a markdown file for prompt injection patterns."""
     try:
-        content = filepath.read_text(encoding="utf-8", errors="replace")
+        content = read_regular(filepath)
     except Exception:
         return
 
     lines = content.split("\n")
-    skip = suppressed_lines(lines)
 
     for i, line in enumerate(lines, 1):
-        # Honor explicit suppression (markdown can use an HTML comment)
-        if i in skip:
-            continue
         for pat in PROMPT_INJECTION_PATTERNS:
             if re.search(pat["regex"], line):
                 report.findings.append(
@@ -697,7 +670,7 @@ def scan_file_prompt_injection(filepath: Path, report: AuditReport):
                         category=pat["category"],
                         file=str(filepath),
                         line=i,
-                        pattern=line.strip()[:120],
+                        pattern="[redacted]",
                         risk=pat["risk"],
                         fix=pat["fix"],
                     )
@@ -708,9 +681,9 @@ def scan_dependencies(skill_path: Path, report: AuditReport):
     """Scan dependency files for supply chain risks."""
     # Check requirements.txt
     req_file = skill_path / "requirements.txt"
-    if req_file.exists():
+    if not req_file.is_symlink() and req_file.is_file():
         try:
-            lines = req_file.read_text().split("\n")
+            lines = read_regular(req_file).split("\n")
         except Exception:
             return
 
@@ -735,7 +708,7 @@ def scan_dependencies(skill_path: Path, report: AuditReport):
                         category="DEPS-TYPOSQUAT",
                         file=str(req_file),
                         line=i,
-                        pattern=line,
+                        pattern="[redacted]",
                         risk=f"Possible typosquatting — did you mean '{all_typosquats[pkg_name]}'?",
                         fix=f"Verify package name. Likely should be '{all_typosquats[pkg_name]}'",
                     )
@@ -749,30 +722,27 @@ def scan_dependencies(skill_path: Path, report: AuditReport):
                         category="DEPS-UNPIN",
                         file=str(req_file),
                         line=i,
-                        pattern=line,
+                        pattern="[redacted]",
                         risk="Unpinned dependency — may pull vulnerable versions",
-                        fix=f"Pin to specific version: {pkg_name}==<version>",
+                        fix="Pin to a reviewed version",
                     )
                 )
 
     # Check for pip/npm install in code
     for code_file in skill_path.rglob("*"):
-        if code_file.suffix.lower() not in CODE_EXTENSIONS:
+        if code_file.is_symlink() or not code_file.is_file() or code_file.suffix.lower() not in CODE_EXTENSIONS:
             continue
         try:
-            content = code_file.read_text(encoding="utf-8", errors="replace")
+            content = read_regular(code_file)
         except Exception:
             continue
 
         code_lines = content.split("\n")
-        skip = suppressed_lines(code_lines)
         for i, line in enumerate(code_lines, 1):
             stripped = line.strip()
             # Skip comments (this line is documentation about install commands,
             # not actual install command at runtime)
             if stripped.startswith("#") or stripped.startswith("//"):
-                continue
-            if i in skip:
                 continue
             if re.search(r"\bpip\s+install\b", line):
                 report.findings.append(
@@ -781,7 +751,7 @@ def scan_dependencies(skill_path: Path, report: AuditReport):
                         category="DEPS-RUNTIME",
                         file=str(code_file),
                         line=i,
-                        pattern=line.strip()[:120],
+                        pattern="[redacted]",
                         risk="Runtime package installation — may install untrusted code",
                         fix="Move dependencies to requirements.txt for pre-install review",
                     )
@@ -793,7 +763,7 @@ def scan_dependencies(skill_path: Path, report: AuditReport):
                         category="DEPS-RUNTIME",
                         file=str(code_file),
                         line=i,
-                        pattern=line.strip()[:120],
+                        pattern="[redacted]",
                         risk="Runtime package installation — may install untrusted code",
                         fix="Move dependencies to package.json for pre-install review",
                     )
@@ -811,6 +781,11 @@ def scan_filesystem(skill_path: Path, report: AuditReport):
             continue
 
         report.files_scanned += 1
+        if item.is_symlink() or (item.is_file() and item.stat().st_nlink != 1):
+            report.findings.append(Finding(
+                severity=Severity.CRITICAL, category="FS-SYMLINK", file=rel_str, line=0,
+                pattern="symlink", risk="Untrusted link", fix="Use a regular file"))
+            continue
 
         # Hidden files (except common ones)
         if item.name.startswith(".") and item.name not in (
@@ -868,25 +843,6 @@ def scan_filesystem(skill_path: Path, report: AuditReport):
             except OSError:
                 pass
 
-        # Symlinks
-        if item.is_symlink():
-            try:
-                target = item.resolve()
-                if not str(target).startswith(str(skill_path.resolve())):
-                    report.findings.append(
-                        Finding(
-                            severity=Severity.CRITICAL,
-                            category="FS-SYMLINK",
-                            file=rel_str,
-                            line=0,
-                            pattern=f"→ {target}",
-                            risk="Symlink points outside skill directory — directory traversal risk",
-                            fix="Remove symlinks pointing outside the skill directory",
-                        )
-                    )
-            except (OSError, ValueError):
-                pass
-
         # SUID/SGID bits
         if item.is_file():
             try:
@@ -909,6 +865,8 @@ def scan_filesystem(skill_path: Path, report: AuditReport):
 
 def scan_skill(skill_path: Path) -> AuditReport:
     """Run full security audit on a skill directory."""
+    if skill_path.is_symlink() or not skill_path.is_dir() or skill_path.absolute() != skill_path.resolve():
+        raise ValueError("A local skill directory is required")
     report = AuditReport(
         skill_name=skill_path.name,
         skill_path=str(skill_path),
@@ -916,7 +874,7 @@ def scan_skill(skill_path: Path) -> AuditReport:
 
     # Check SKILL.md exists
     skill_md = skill_path / "SKILL.md"
-    if not skill_md.exists():
+    if skill_md.is_symlink() or not skill_md.is_file():
         report.findings.append(
             Finding(
                 severity=Severity.HIGH,
@@ -934,7 +892,7 @@ def scan_skill(skill_path: Path) -> AuditReport:
 
     # 2. Code scanning
     for code_file in skill_path.rglob("*"):
-        if ".git" in code_file.parts:
+        if code_file.is_symlink() or ".git" in code_file.parts:
             continue
         if code_file.is_file() and code_file.suffix.lower() in CODE_EXTENSIONS:
             report.scripts_scanned += 1
@@ -942,7 +900,7 @@ def scan_skill(skill_path: Path) -> AuditReport:
 
     # 3. Prompt injection scanning
     for md_file in skill_path.rglob("*"):
-        if ".git" in md_file.parts:
+        if md_file.is_symlink() or ".git" in md_file.parts:
             continue
         if md_file.is_file() and md_file.suffix.lower() in MD_EXTENSIONS:
             report.md_files_scanned += 1
@@ -952,38 +910,6 @@ def scan_skill(skill_path: Path) -> AuditReport:
     scan_dependencies(skill_path, report)
 
     return report
-
-
-def clone_repo(url: str, skill_name: Optional[str] = None, cleanup: bool = False):
-    """Clone a git repo to a temp directory and return the skill path."""
-    tmp_dir = tempfile.mkdtemp(prefix="skill-audit-")
-    try:
-        subprocess.run(
-            ["git", "clone", "--depth", "1", url, tmp_dir],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-    except subprocess.CalledProcessError as e:
-        print(f"Error cloning {url}: {e.stderr}", file=sys.stderr)
-        shutil.rmtree(tmp_dir, ignore_errors=True)  # noqa: SEC-AUDITOR
-        sys.exit(1)
-
-    if skill_name:
-        skill_path = Path(tmp_dir) / skill_name
-        if not skill_path.exists():
-            # Try finding it
-            matches = list(Path(tmp_dir).rglob(skill_name))
-            if matches:
-                skill_path = matches[0]
-            else:
-                print(f"Skill '{skill_name}' not found in repo", file=sys.stderr)
-                shutil.rmtree(tmp_dir, ignore_errors=True)  # noqa: SEC-AUDITOR
-                sys.exit(1)
-    else:
-        skill_path = Path(tmp_dir)
-
-    return skill_path, tmp_dir if cleanup else None
 
 
 def print_report(report: AuditReport):
@@ -1035,11 +961,7 @@ def main():
     )
     parser.add_argument(
         "path",
-        help="Path to skill directory or git repo URL",
-    )
-    parser.add_argument(
-        "--skill",
-        help="Skill name within a git repo (subdirectory)",
+        help="Local skill directory",
     )
     parser.add_argument(
         "--strict",
@@ -1052,49 +974,28 @@ def main():
         dest="json_output",
         help="Output JSON report instead of formatted text",
     )
-    parser.add_argument(
-        "--cleanup",
-        action="store_true",
-        help="Remove cloned repo after audit (only for git URLs)",
-    )
-
     args = parser.parse_args()
+    skill_path = Path(args.path)
+    if skill_path.is_symlink() or not skill_path.is_dir() or skill_path.absolute() != skill_path.resolve():
+        parser.error("Choose a local directory without symlinks")
+    skill_path = skill_path.resolve()
 
-    cleanup_dir = None
+    report = scan_skill(skill_path)
 
-    # Handle git URLs
-    if args.path.startswith(("http://", "https://", "git@")):
-        skill_path, cleanup_dir = clone_repo(args.path, args.skill, cleanup=True)
+    if args.json_output:
+        print(json.dumps(report.to_dict(), indent=2))
     else:
-        skill_path = Path(args.path).resolve()
-        if not skill_path.exists():
-            print(f"Error: path does not exist: {skill_path}", file=sys.stderr)
-            sys.exit(1)
-        if not skill_path.is_dir():
-            print(f"Error: path is not a directory: {skill_path}", file=sys.stderr)
-            sys.exit(1)
+        print_report(report)
 
-    try:
-        report = scan_skill(skill_path)
-
-        if args.json_output:
-            print(json.dumps(report.to_dict(), indent=2))
-        else:
-            print_report(report)
-
-        # Exit code
-        if args.strict and report.verdict == "WARN":
-            sys.exit(1)
-        elif report.verdict == "FAIL":
-            sys.exit(1)
-        elif report.verdict == "WARN":
-            sys.exit(2)
-        else:
-            sys.exit(0)
-
-    finally:
-        if cleanup_dir:
-            shutil.rmtree(cleanup_dir, ignore_errors=True)  # noqa: SEC-AUDITOR
+    # Exit code
+    if args.strict and report.verdict == "WARN":
+        sys.exit(1)
+    elif report.verdict == "FAIL":
+        sys.exit(1)
+    elif report.verdict == "WARN":
+        sys.exit(2)
+    else:
+        sys.exit(0)
 
 
 if __name__ == "__main__":

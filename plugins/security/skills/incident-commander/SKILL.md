@@ -3,6 +3,11 @@ name: "incident-commander"
 description: "Use when declaring or running a production incident or outage, or writing its post-incident review. Classifies severity with incident_classifier.py, rebuilds the timeline with timeline_reconstructor.py and drafts the PIR with pir_generator.py. Security incidents: incident-response."
 ---
 
+## Approval required
+
+Wait for explicit user confirmation for the exact recipients and redacted summary before publishing. Keep raw incident events inside the approved environment.
+
+
 # Incident Commander Skill
 
 **Category:** Engineering Team  

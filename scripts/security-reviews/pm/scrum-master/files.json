@@ -1,0 +1,14 @@
+{
+  "SKILL.md": "4ab06af35595bc148df43ef3e686f661ed681cda2b86a89e050cec73a4000718",
+  "assets/expected_output.json": "7fb7df9ae6f922897cae12a65b074bad53d792d32905cf1077046d25972d0e08",
+  "assets/expected_velocity_output.json": "9d193f59a2d1129ef919b7a2be46991fd8ef430a4956826382df546d5dafe2db",
+  "assets/sample_sprint_data.json": "820c27abb44b332aec5b0be26228a9a6d86498e82968f24a657a6647be483929",
+  "assets/sprint_report_template.md": "61ffc8bc8612db3ed6e149b615042f74fdfea2c22175032f2370ec079a57a508",
+  "assets/team_health_check_template.md": "b51dc992b561a7722a84936b4f6bc3dbe2585912769874514c59001059dccf52",
+  "references/retro-formats.md": "046b6d33388d61192e8f7f029b3c967dcc5a272bfd3f723421a1f7d42e6853ab",
+  "references/team-dynamics-framework.md": "52e31057ab3a10648b07e44ab5f6440e2a219e895d5f93ed60e6c386cc768a54",
+  "references/velocity-forecasting-guide.md": "b500842ec2e63c0846187a347db5ea74dceacbe399afbd0e97bcb69a54529b47",
+  "scripts/retrospective_analyzer.py": "fa2348001f4462978840e0ea0db8f245ddfaa245abaadb22fbe2fbd0e8c44c67",
+  "scripts/sprint_health_scorer.py": "ef543801c7b1cb32baac987614ebed7809fa796c2333b39d200e9b98e9e11eba",
+  "scripts/velocity_analyzer.py": "37ae98be9645d652cdc4a8c49d03532ab102e3c67cc71154f667b159a2a1a078"
+}

@@ -1,0 +1,96 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -225,10 +225,10 @@
+    ```typescript
+    import tokens from './design-tokens.json';
+
+-   const Button = styled.button`
+-     background: ${tokens.colors.primary['500']};
+-     padding: ${tokens.spacing['2']} ${tokens.spacing['4']};
+-   `;
++   const Button = styled.button({
++     background: tokens.colors.primary['500'],
++     padding: [tokens.spacing['2'], tokens.spacing['4']].join(' ')
++   });
+    ```
+
+ 3. **Sync with Figma**
+diff --git a/references/developer-handoff.md b/references/developer-handoff.md
+--- a/references/developer-handoff.md
++++ b/references/developer-handoff.md
+@@ -181,11 +181,11 @@
+ // styled-components usage
+ import styled from 'styled-components';
+
+-const Button = styled.button`
+-  background: ${({ theme }) => theme.colors.primary['500']};
+-  padding: ${({ theme }) => theme.spacing['2']} ${({ theme }) => theme.spacing['4']};
+-  font-size: ${({ theme }) => theme.typography.fontSize.base};
+-`;
++const Button = styled.button(({ theme }) => ({
++  background: theme.colors.primary['500'],
++  padding: [theme.spacing['2'], theme.spacing['4']].join(' '),
++  fontSize: theme.typography.fontSize.base
++}));
+ ```
+
+ ### Pattern 3: Tailwind Config
+@@ -281,20 +281,18 @@
+ // Button.tsx
+ import styled from 'styled-components';
+
+-export const Button = styled.button<{ variant?: 'primary' | 'secondary' }>`
+-  padding: ${({ theme }) => `${theme.spacing['2']} ${theme.spacing['4']}`};
+-  font-size: ${({ theme }) => theme.typography.fontSize.base};
+-  border-radius: ${({ theme }) => theme.radii.md};
+-
+-  ${({ variant = 'primary', theme }) => variant === 'primary' && `
+-    background: ${theme.colors.primary['500']};
+-    color: ${theme.colors.surface.background};
+-
+-    &:hover {
+-      background: ${theme.colors.primary['600']};
+-    }
+-  `}
+-`;
++export const Button = styled.button<{ variant?: 'primary' | 'secondary' }>(
++  ({ theme, variant = 'primary' }) => ({
++    padding: [theme.spacing['2'], theme.spacing['4']].join(' '),
++    fontSize: theme.typography.fontSize.base,
++    borderRadius: theme.radii.md,
++    ...(variant === 'primary' && {
++      background: theme.colors.primary['500'],
++      color: theme.colors.surface.background,
++      '&:hover': { background: theme.colors.primary['600'] }
++    })
++  })
++);
+ ```
+
+ ### Vue + CSS Variables
+diff --git a/references/responsive-calculations.md b/references/responsive-calculations.md
+--- a/references/responsive-calculations.md
++++ b/references/responsive-calculations.md
+@@ -92,17 +92,13 @@
+ function mediaQuery(breakpoint, type = 'min') {
+   const value = breakpoints[breakpoint];
+   if (type === 'min') {
+-    return `@media (min-width: ${value}px)`;
+-  }
+-  return `@media (max-width: ${value - 1}px)`;
++    return ('@media (min-width: ' + (value) + 'px)');
++  }
++  return ('@media (max-width: ' + (value - 1) + 'px)');
+ }
+
+ // Usage
+-const styles = `
+-  ${mediaQuery('md')} {
+-    display: flex;
+-  }
+-`;
++const styles = mediaQuery('md') + ' { display: flex; }';
+ ```
+
+ ---

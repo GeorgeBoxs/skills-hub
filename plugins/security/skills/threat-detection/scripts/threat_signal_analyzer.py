@@ -287,6 +287,7 @@ def anomaly_mode(args):
     soft_flag_count = 0
     hard_flag_count = 0
     time_anomaly_count = 0
+    aliases = {}
     entity_counts = {}  # entity -> anomaly count
 
     for idx, event in enumerate(events):
@@ -295,7 +296,8 @@ def anomaly_mode(args):
 
         volume = event.get("volume")
         timestamp_str = event.get("timestamp", "")
-        entity = event.get("entity", f"unknown_{idx}")
+        key = event.get("entity", f"unknown_{idx}")
+        entity = aliases.setdefault(key, f"entity-{len(aliases) + 1}")
         action = event.get("action", "")
 
         # Z-score calculation
