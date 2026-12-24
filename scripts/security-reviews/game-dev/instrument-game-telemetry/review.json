@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Local registry and trigger design only. Cloud publishing and implicit sign-in removed. Require consent before telemetry and identity changes.",
+  "import_sha256": "ca82d1c225ac75a0e53d78974593253e67474d84d2d79ca7bb05e4cefaa95081"
+}

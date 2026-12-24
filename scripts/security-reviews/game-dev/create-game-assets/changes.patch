@@ -1,0 +1,295 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -9,6 +9,10 @@
+ ---
+
+ # Create Game Assets
++
++## Approval required
++
++Use local assets by default. Before sharing any brief or artwork with a generation provider or using paid services, state the payload, destination, usage rights and cost. Wait for explicit user confirmation. Never include private project files, credentials or unreleased material in a provider request without that specific approval. Review previews in a new private folder.
+
+ Turn a game's visual intent into a consistent, engine-ready asset set. Treat image generation as
+ one production tool inside a controlled pipeline, never as proof that an asset is shippable.
+@@ -129,10 +133,7 @@
+ ```
+
+ Run script paths relative to this skill directory, or resolve the installed skill path first.
+-Both scripts need Python and Pillow (see Version notes) and declare them inline
+-(PEP 723), so `uv run scripts/asset_report.py ...` runs them in an isolated environment.
+-Without uv, install `scripts/requirements.txt` into a virtual environment, not the system
+-Python.
++Both helpers use the Python standard library. Export as non-interlaced 8-bit RGB or RGBA PNG first. The inspector rejects unsupported formats, oversized images and malformed data. Keep inputs isolated from third-party builds. The contact sheet keeps input order and refuses existing output paths.
+ `asset_report.py` exits 1 when any explicit constraint fails, so it can gate a build.
+
+ ## Quality gates
+@@ -209,9 +210,7 @@
+
+ Last verified: 2026-11-30.
+
+-- Scripts: Python 3.10+ with Pillow 10 to 13 (`scripts/requirements.txt` pins `Pillow>=10,<14`).
+-  Pillow 13.0.0 is the latest release and requires Python 3.11+
+-  (https://pypi.org/project/pillow/).
++- Scripts require Python 3.10+ and use no external image decoder.
+ - Steam Content Survey: the generative AI section separates pre-generated content (made during
+   development and shipped) from live-generated content (made while the game runs, which also
+   needs a description of guardrails); AI tools used only for efficiency are not its focus
+diff --git a/scripts/asset_report.py b/scripts/asset_report.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/asset_report.py
+@@ -0,0 +1,105 @@
++"""Check game sprites using bounded RGB/RGBA PNG input."""
++from __future__ import annotations
++
++import argparse
++import json
++from pathlib import Path
++from typing import Any
++
++from sprite_png import load_png
++
++
++def parse_size(value: str) -> tuple[int, int]:
++    try:
++        width_text, height_text = value.lower().split("x", 1)
++        width, height = int(width_text), int(height_text)
++    except (ValueError, AttributeError) as exc:
++        raise argparse.ArgumentTypeError("size must look like WIDTHxHEIGHT") from exc
++    if width <= 0 or height <= 0:
++        raise argparse.ArgumentTypeError("size dimensions must be positive")
++    return width, height
++
++
++def inspect(path: Path, max_colors: int | None) -> dict[str, Any]:
++    width, height, rgba, has_alpha = load_png(path)
++    alpha = rgba[3::4]
++    limit = min(65535, max_colors or 65535)
++    colors = set()
++    for i in range(0, len(rgba), 4):
++        colors.add(rgba[i:i + 4])
++        if len(colors) > limit:
++            break
++    return dict(path=str(path), format="PNG", mode="RGBA" if has_alpha else "RGB",
++                width=width, height=height, bytes=path.stat().st_size,
++                has_alpha=has_alpha, alpha_min=min(alpha), alpha_max=max(alpha),
++                transparent_pixels=alpha.count(0),
++                color_count=len(colors) if len(colors) <= limit else f">{limit}")
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("paths", nargs="+", type=Path, help="Raster image files to inspect")
++    parser.add_argument("--expect-size", type=parse_size, metavar="WIDTHxHEIGHT")
++    parser.add_argument(
++        "--require-alpha",
++        action="store_true",
++        help="fail unless the image has an alpha channel with at least one transparent pixel",
++    )
++    parser.add_argument("--max-colors", type=int)
++    parser.add_argument("--json", action="store_true", dest="as_json")
++    args = parser.parse_args()
++
++    if args.max_colors is not None and not 1 <= args.max_colors <= 65535:
++        parser.error("--max-colors must be between 1 and 65535")
++
++    reports: list[dict[str, Any]] = []
++    failed = False
++    for path in args.paths:
++        problems: list[str] = []
++        if not path.is_file():
++            reports.append({"path": path.as_posix(), "problems": ["file does not exist"]})
++            failed = True
++            continue
++        try:
++            report = inspect(path, args.max_colors)
++        except (OSError, ValueError) as exc:
++            reports.append({"path": path.as_posix(), "problems": [f"cannot read image: {exc}"]})
++            failed = True
++            continue
++
++        if args.expect_size and (report["width"], report["height"]) != args.expect_size:
++            problems.append(
++                f"size is {report['width']}x{report['height']}; expected "
++                f"{args.expect_size[0]}x{args.expect_size[1]}"
++            )
++        if args.require_alpha and not report["has_alpha"]:
++            problems.append("image has no alpha channel")
++        elif args.require_alpha and report["alpha_min"] == 255:
++            # An RGBA file with every pixel opaque usually means a baked background
++            # (often a fake checkerboard) rather than real transparency.
++            problems.append("alpha channel is fully opaque; no pixel is transparent")
++        if args.max_colors is not None and isinstance(report["color_count"], str):
++            problems.append(f"image has more than {args.max_colors} colors")
++        report["problems"] = problems
++        reports.append(report)
++        failed = failed or bool(problems)
++
++    if args.as_json:
++        print(json.dumps({"ok": not failed, "assets": reports}, indent=2))
++    else:
++        for report in reports:
++            if "width" not in report:
++                print(f"FAIL {report['path']}: {', '.join(report['problems'])}")
++                continue
++            state = "PASS" if not report["problems"] else "FAIL"
++            print(
++                f"{state} {report['path']} {report['width']}x{report['height']} "
++                f"{report['mode']} colors={report['color_count']} alpha={report['has_alpha']}"
++            )
++            for problem in report["problems"]:
++                print(f"  - {problem}")
++    return 1 if failed else 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/scripts/build_preview_sheet.py b/scripts/build_preview_sheet.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/build_preview_sheet.py
+@@ -0,0 +1,53 @@
++"""Nearest-neighbor contact sheet. Composite onto a checkerboard in argument order."""
++import argparse
++from pathlib import Path
++import struct
++import zlib
++
++from sprite_png import MAGIC, chunk, load_png
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("inputs", nargs="+", type=Path)
++    parser.add_argument("--out", required=True, type=Path)
++    parser.add_argument("--columns", type=int, default=4)
++    parser.add_argument("--cell-size", type=int, default=192)
++    parser.add_argument("--padding", type=int, default=12)
++    args = parser.parse_args()
++    size = args.cell_size
++    if not (1 <= size <= 1024 and 0 <= args.padding <= 128 and
++            1 <= args.columns <= 32 and len(args.inputs) <= 128):
++        parser.error("Use up to 128 inputs, 32 columns, 1024 px cells and 128 px padding")
++    span = size + 2 * args.padding
++    width = min(args.columns, len(args.inputs)) * span
++    height = ((len(args.inputs) + args.columns - 1) // args.columns) * span
++    if width * height > 4194304 or max(width, height) > 8192:
++        parser.error("Sheet exceeds 4 megapixels or 8192 px on one side")
++    stride = 3 * width + 1
++    image = bytearray((b"\x00" + b"\x24" * (stride - 1)) * height)
++    for index, src in enumerate(args.inputs):
++        w, h, data, _ = load_png(src)
++        scale = max(w, h)
++        dw, dh = max(1, w * size // scale), max(1, h * size // scale)
++        left = (index % args.columns) * span + (span - dw) // 2
++        top = (index // args.columns) * span + (span - dh) // 2
++        for y in range(dh):
++            for x in range(dw):
++                pos = (top + y) * stride + 1 + 3 * (left + x)
++                i = 4 * (y * h // dh * w + x * w // dw)
++                alpha = data[i + 3]
++                bg = 160 if (x // 8 + y // 8) % 2 else 215
++                for c in range(3):
++                    image[pos + c] = (data[i + c] * alpha + bg * (255 - alpha)) // 255
++    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
++    png = MAGIC + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(image)) + chunk(b"IEND", b"")
++    with args.out.open("xb") as stream:
++        stream.write(png)
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except (OSError, ValueError) as exc:
++        raise SystemExit(str(exc))
+diff --git a/scripts/sprite_png.py b/scripts/sprite_png.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/sprite_png.py
+@@ -0,0 +1,85 @@
++"""Small bounded PNG subset for exported game sprites. Ignore ancillary metadata."""
++from pathlib import Path
++import struct
++import zlib
++
++MAGIC = b"\x89PNG\r\n\x1a\n"
++LIMIT = 16 * 1024 * 1024
++
++
++def paeth(a, b, c):
++    p = a + b - c
++    return min((a, b, c), key=lambda v: abs(p - v))
++
++
++def load_png(path: Path):
++    if path.is_symlink() or not path.is_file() or path.stat().st_size > LIMIT:
++        raise ValueError("Expected a regular PNG file up to 16 MiB")
++    with path.open("rb") as stream:
++        data = stream.read(LIMIT + 1)
++    if len(data) > LIMIT or not data.startswith(MAGIC):
++        raise ValueError("Invalid or oversized PNG")
++    pos = 8
++    compressed = bytearray()
++    for index in range(4096):
++        if pos + 12 > len(data):
++            raise ValueError("Missing PNG chunk")
++        size, tag = struct.unpack_from(">I4s", data, pos)
++        end = pos + 8 + size
++        if end + 4 > len(data) or zlib.crc32(data[pos + 4:end]) != struct.unpack_from(">I", data, end)[0]:
++            raise ValueError("Invalid PNG checksum")
++        block = data[pos + 8:end]
++        pos = end + 4
++        if index == 0:
++            if tag != b"IHDR" or size != 13:
++                raise ValueError("Expected PNG header")
++            w, h, depth, mode, comp, filt, interlace = struct.unpack(">IIBBBBB", block)
++            if (not 1 <= w <= 8192 or not 1 <= h <= 8192 or w * h > 4194304
++                    or depth != 8 or mode not in (2, 6) or comp or filt or interlace):
++                raise ValueError("Use 8-bit RGB/RGBA, non-interlaced, at most 4 megapixels")
++            channels = 4 if mode == 6 else 3
++        elif tag == b"IDAT":
++            compressed.extend(block)
++        elif tag == b"IEND" and not size and pos == len(data):
++            break
++        elif tag in (b"tRNS", b"acTL") or not tag[:1].islower():
++            raise ValueError("Export a flat RGB or RGBA sprite")
++    else:
++        raise ValueError("Too many chunks")
++    stride = w * channels
++    expected = (stride + 1) * h
++    decoder = zlib.decompressobj()
++    try:
++        raw = decoder.decompress(compressed, expected + 1)
++    except zlib.error as exc:
++        raise ValueError("Invalid PNG data") from exc
++    if len(raw) != expected or not decoder.eof or decoder.unused_data:
++        raise ValueError("Unexpected decompressed size")
++    pixels = bytearray()
++    previous = bytearray(stride)
++    for offset in range(0, expected, stride + 1):
++        method = raw[offset]
++        if method > 4:
++            raise ValueError("Invalid PNG row filter")
++        row = bytearray(raw[offset + 1:offset + 1 + stride])
++        if method:
++            for i, value in enumerate(row):
++                a = row[i - channels] if i >= channels else 0
++                b = previous[i]
++                c = previous[i - channels] if i >= channels else 0
++                predictor = (a if method == 1 else b if method == 2 else
++                             (a + b) // 2 if method == 3 else paeth(a, b, c))
++                row[i] = (value + predictor) & 255
++        previous = row
++        if channels == 4:
++            pixels.extend(row)
++        else:
++            rgba = bytearray(b"\xff") * (4 * w)
++            for i in range(3):
++                rgba[i::4] = row[i::3]
++            pixels.extend(rgba)
++    return w, h, bytes(pixels), channels == 4
++
++
++def chunk(tag, data):
++    return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))

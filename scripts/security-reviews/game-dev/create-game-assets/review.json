@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "No Pillow or auto-installs. Bounded PNG input and exclusive output creation. Confirm external processing or costs.",
+  "import_sha256": "d853d5d05b0f0727244d3fa27653e1c98ded5a87367c5a16da38ef82d46802bc"
+}

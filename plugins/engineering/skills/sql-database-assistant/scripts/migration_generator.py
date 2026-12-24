@@ -20,6 +20,8 @@ Usage:
 """
 
 import argparse
+from contextlib import ExitStack
+from pathlib import Path
 import json
 import os
 import re
@@ -418,14 +420,27 @@ Examples:
         print(json.dumps(migration.to_dict(), indent=2))
     else:
         if args.output:
-            with open(args.output, "w") as f:
-                f.write(migration.up)
-            print(f"Migration written to {args.output}")
+            target = Path(args.output)
+            outputs = [(target, migration.up)]
             if migration.down:
-                down_path = args.output.replace(".sql", "_down.sql")
-                with open(down_path, "w") as f:
-                    f.write(migration.down)
-                print(f"Rollback written to {down_path}")
+                suffix = target.suffix
+                rollback = target.with_name(target.stem + "_down" + suffix)
+                outputs.append((rollback, migration.down))
+            # Reserve both new files before writing either migration.
+            created = []
+            try:
+                with ExitStack() as stack:
+                    for path, content in outputs:
+                        stream = stack.enter_context(path.open("x", encoding="utf-8"))
+                        created.append((path, stream, content))
+                    for _, stream, content in created:
+                        stream.write(content)
+            except OSError as exc:
+                for path, _, _ in created:
+                    path.unlink(missing_ok=True)
+                parser.error(f"Cannot create migration files: {exc}")
+            for path, _ in outputs:
+                print(f"Written to {path}")
         else:
             print(migration.up)
             if migration.down:

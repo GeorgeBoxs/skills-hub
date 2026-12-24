@@ -1,0 +1,209 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -36,11 +36,7 @@
+
+ ## Local runner
+
+-From a trusted directory with `playwright` or `@playwright/test` installed, use the absolute
+-path of this skill's `scripts/playtest.mjs`. Use `--file` for a standalone HTML file. For
+-a URL start the server first.
+-If the package is absent, use an available browser tool or an isolated test environment.
+-Keep test dependencies out of the game's production bundle.
++Use a trusted local build with synthetic input and a dedicated static server. The helper loads Playwright from the explicit absolute HUB_PLAYWRIGHT_ROOT tools directory. Keep that locked environment separate from the game. Use the absolute path of this skill's scripts/playtest.mjs. Use --file for one HTML file, or a loopback URL for a multi-file build. For an unknown build use a disposable OS sandbox with outbound traffic denied. Never expose a development account, cookies, tokens, private URLs or real saves. Keep the private output directory outside version control.
+
+ ```bash
+ node scripts/playtest.mjs --file "My Game.html" --plan pickup.json --out offline-01
+@@ -78,7 +74,7 @@
+ failure, 2 means setup or plan error. Read `report.json` and open the PNGs even on success.
+ Replay a route with the saved `plan.json` in a new directory. The report records the browser
+ version and target, excluding the URL query and fragment. Offline mode also records the HTML
+-file’s SHA-256 and flags requests for other local files. Use a loopback server for a
++file’s SHA-256 and serves only those bytes on a synthetic origin. Use a loopback server for a
+ multi-file build. Keep game data, plans, logs and recordings private. Inspect the pixels
+ yourself. On failure check `failedStep` and `_failure.png` if available.
+ Provide the evidence path, limitations and the first failed
+@@ -95,13 +91,13 @@
+ - **Every test saves a black frame** → confirm the renderer and context, inspect page
+   errors and compare a headed run if available. A successful JS assertion cannot prove rendering.
+ - **A local page loads remote content** → test a standalone file in offline mode to detect
+-  network dependencies. In server mode only the initial URL is restricted to loopback.
++  network dependencies. The helper restricts HTTP reads to the initial origin and rejects redirects, sockets and service workers.
+   Neither mode is a sandbox. Use a trusted build.
+
+ ## Version notes
+
+ Last verified 2026-12-14 with Node.js 24 and Playwright 1.66. The runner needs Node 22+,
+-one of those packages and its Chromium browser or installed Chrome or Edge.
++a provisioned Playwright installation and its Chromium browser or installed Chrome or Edge.
+ [Playwright input](https://playwright.dev/docs/input) ·
+ [Video](https://playwright.dev/docs/videos) ·
+ [Locators](https://playwright.dev/docs/locators) ·
+diff --git a/references/browser-plans.md b/references/browser-plans.md
+--- a/references/browser-plans.md
++++ b/references/browser-plans.md
+@@ -102,7 +102,7 @@
+ ## Review motion
+
+ With `--video`, the runner also saves `replay.webm`, including on a failed assertion.
+-Playwright needs its FFmpeg binary (`npx playwright install ffmpeg` if missing).
++Playwright needs its FFmpeg binary from the approved tooling environment.
+ Inspect the first sign of trouble, the action and the response. A correct final score
+ can hide a one-frame jump or a cue that arrives after a hit. Playwright scales the
+ video and records no sound. Use the PNGs for fine detail, a separate audio capture
+@@ -115,6 +115,6 @@
+ separate test using a disposable copy at the same path.
+
+ For CI, pin the project browser dependency and install the matching browser before running
+-the plan. Archive failures as well as successes. Use a fresh output directory per pass.
++the plan. Keep artifacts local and private. Use a fresh output directory per pass.
+ A failed network request could be an aborted navigation. Inspect its cause before changing
+ game code. Browser logs and images may contain private game data. Keep them local.
+diff --git a/scripts/playtest.mjs b/scripts/playtest.mjs
+--- a/scripts/playtest.mjs
++++ b/scripts/playtest.mjs
+@@ -1,16 +1,16 @@
+ #!/usr/bin/env node
+-// Run from a directory that already has Playwright. Plans are data, never evaluated as code.
++// Use an isolated Playwright tools directory. Plans are data, never evaluated as code.
+ import { lstat, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+ import { createHash, randomUUID } from 'node:crypto';
+ import { createRequire } from 'node:module';
+-import { basename, join, resolve } from 'node:path';
++import { basename, isAbsolute, join, resolve } from 'node:path';
+ import { pathToFileURL } from 'node:url';
+ import { parseArgs } from 'node:util';
+
+ const help = `Usage: node playtest.mjs URL_OR_PATH [--file] --plan PLAN.json --out NEW_DIRECTORY
+        [--channel chrome|msedge] [--timeout-ms 10000] [--video]
+
+-Run from a directory with playwright or @playwright/test. Use a trusted loopback HTTP(S) URL or
++Set HUB_PLAYWRIGHT_ROOT to a separate trusted Playwright installation. Use a trusted loopback HTTP(S) URL or
+ pass --file with a path to a standalone HTML game for an offline run.
+ Holds and drags accept 1–10000 ms. Outputs viewport PNGs, plan.json and report.json.
+ --timeout-ms limits waits in the game. Browser startup has its own Playwright timeout.
+@@ -34,7 +34,7 @@
+ const duration = ms => Number.isInteger(ms) && ms >= 1 && ms <= 10000;
+
+ function checkPlan(plan) {
+-  if (!object(plan) || !Array.isArray(plan.steps) ||
++  if (!object(plan) || !Array.isArray(plan.steps) || plan.steps.length > 500 ||
+       Object.keys(plan).some(k => !['steps', 'viewport', 'touch'].includes(k))) {
+     throw new Error('Expected an object with steps, optional viewport and touch');
+   }
+@@ -219,19 +219,38 @@
+     browser = await chromium.launch({ channel });
+     report.browserVersion = browser.version();
+     page = await browser.newPage({
+-      viewport, hasTouch, isMobile: hasTouch, acceptDownloads: false, offline: !!artifact,
++      viewport, hasTouch, isMobile: hasTouch, acceptDownloads: false, offline: true, serviceWorkers: 'block',
+       recordVideo: video ? { dir: out } : undefined,
+     });
+     page.setDefaultTimeout(timeout);
+-    if (artifact) {
+-      // Offline mode blocks HTTP, but the browser can still load files next to the HTML.
+-      page.context().on('request', request => {
+-        const resource = new URL(request.url());
+-        if (resource.protocol === 'file:' && resource.pathname !== url.pathname) {
+-          report.errors.push('Standalone game requested another file: ' + basename(resource.pathname));
+-        }
+-      });
+-    }
++    const context = page.context();
++    const start = artifact ? new URL('https://game.invalid/index.html') : url;
++    await context.routeWebSocket('**/*', socket => {
++      report.errors.push('Blocked WebSocket');
++      return socket.close();
++    });
++    // Chromium stays offline. Only the test runner can fetch same-origin static resources.
++    await context.route('**/*', async route => {
++      const request = route.request();
++      const resource = new URL(request.url());
++      const block = () => {
++        report.errors.push('Blocked request outside the static build');
++        return route.abort();
++      };
++      if (resource.origin !== start.origin || resource.username || resource.password ||
++          !['GET', 'HEAD'].includes(request.method())) return block();
++      if (artifact) {
++        if (resource.href !== start.href) return block();
++        return route.fulfill({ contentType: 'text/html', body: artifact.body });
++      }
++      try {
++        const response = await route.fetch({ maxRedirects: 0, timeout });
++        if (response.status() >= 300 && response.status() < 400) return block();
++        return route.fulfill({ response });
++      } catch {
++        return block();
++      }
++    });
+     page.on('pageerror', err => report.errors.push('Page error: ' + err.message));
+     page.on('console', msg => {
+       if (msg.type() === 'error') report.errors.push('Console: ' + msg.text());
+@@ -241,7 +260,7 @@
+     });
+     page.on('requestfailed', req => report.errors.push(
+       new URL(req.url()).pathname + ' ' + req.failure()?.errorText));
+-    await page.goto(url.href, { waitUntil: 'domcontentloaded' });
++    await page.goto(start.href, { waitUntil: 'domcontentloaded' });
+     for (const step of steps) {
+       await perform(page, step, out, hasTouch);
+       report.completed++;
+@@ -283,20 +302,10 @@
+ }
+
+ function localChromium() {
+-  const fromProject = createRequire(resolve('playtest.cjs'));
+-  for (const dependency of ['playwright', '@playwright/test']) {
+-    try {
+-      fromProject.resolve(dependency);
+-    } catch (error) {
+-      if (error.code === 'MODULE_NOT_FOUND') continue;
+-      throw error;
+-    }
+-    // Keep load errors from a broken installation visible.
+-    return fromProject(dependency).chromium;
+-  }
+-  throw new Error('Playwright was not found from ' + process.cwd() + '. Run this script from a trusted ' +
+-    'folder with playwright or @playwright/test installed. Pass absolute paths to the game, plan and output. ' +
+-    'You can also use a browser tool to run the same checks.');
++  const root = process.env.HUB_PLAYWRIGHT_ROOT;
++  if (!root || !isAbsolute(root)) throw new Error('Provide an absolute trusted HUB_PLAYWRIGHT_ROOT');
++  const fromTools = createRequire(join(root, 'playtest.cjs'));
++  return fromTools(join(root, 'node_modules', 'playwright')).chromium;
+ }
+
+ async function setup() {
+@@ -306,9 +315,12 @@
+   } });
+   if (values.help) { console.log(help); return; }
+   const timeout = Number(values['timeout-ms']);
++  const boundedTimeout = Math.min(300000, Math.max(1, timeout));
+   if (positionals.length !== 1 || !values.plan || !values.out ||
+       ![undefined, 'chrome', 'msedge'].includes(values.channel) ||
+-      !Number.isSafeInteger(timeout) || timeout <= 0 || timeout > 300000) throw new Error(help);
++      !Number.isSafeInteger(timeout) || boundedTimeout !== timeout) {
++    throw new Error(help);
++  }
+   let url, artifact;
+   if (values.file) {
+     const path = resolve(positionals[0]);
+@@ -316,7 +328,8 @@
+       throw new Error('Use --file with a local HTML file');
+     }
+     url = pathToFileURL(path);
+-    artifact = { name: basename(path), sha256: await fingerprint(url) };
++    const body = await readFile(url);
++    artifact = { name: basename(path), body, sha256: createHash('sha256').update(body).digest('hex') };
+   } else {
+     url = new URL(positionals[0]);
+     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
+@@ -328,7 +341,7 @@
+   const source = (await readFile(values.plan, 'utf8')).replace(/^\uFEFF/, '');
+   const plan = checkPlan(JSON.parse(source));
+   const chromium = localChromium();
+-  await mkdir(values.out); // refuse existing paths, including symlinks
++  await mkdir(values.out, { mode: 0o700 }); // refuse existing paths, including symlinks
+   await writeFile(join(values.out, 'plan.json'), source, { flag: 'wx' });
+   return { chromium, url, artifact, plan, out: values.out, channel: values.channel, timeout, video: values.video };
+ }

@@ -1,0 +1,5 @@
+{
+  "category": "manual",
+  "reason": "Frame measurements load a bounded local test scene. Upstream parser warning concerned a GDScript pool example.",
+  "import_sha256": "77d885b2f8feca67cf3a165a73f97636c4fe630140f468b0697d47afc9305591"
+}

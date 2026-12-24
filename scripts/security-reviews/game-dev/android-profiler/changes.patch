@@ -1,0 +1,153 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -1,60 +1,18 @@
+ ---
+ name: android-profiler
+-description: 'Records and analyzes Android performance data and diagnoses bottlenecks
+-  across user apps, system apps, and system services, even when profiling or traces
+-  aren''t mentioned. Use when: recording system traces, CPU call stacks, Java/native
+-  heap profiles, or memory leaks with LeakCanary; analyzing Perfetto traces for UI
+-  jank, frame drops, ANRs, or app startup latency; investigating CPU or GPU bottlenecks,
+-  IPC/Binder storms, or thread scheduling stalls; querying battery, power rail, and
+-  wake lock data in traces; debugging memory pressure, Low Memory Kills (LMK), OOMs,
+-  leaks, and allocation churn; comparing two traces; executing ad hoc PerfettoSQL
+-  queries on Android traces. Don''t use for: non-Android systems, backend server or
+-  RPC profiling, aggregate production telemetry, or non-Perfetto SQL.'
+-license: Complete terms in LICENSE.txt
+-metadata:
+-  author: Google LLC
+-  last-updated: '2026-12-18'
+-  keywords:
+-  - android performance
+-  - debugging
+-  - profiling
+-  - recording
+-  - trace analysis
+-  - memory leaks
+-  - LeakCanary
+-  - bottleneck
+-  - jank
+-  - SQL
++description: Diagnose mobile game jank, GPU and CPU stalls, startup and memory bottlenecks from local Android Perfetto traces or design a test capture.
+ ---
+
+-Find the workflow that fits the user's request, then follow it step by step.
++# Android Profiler
+
+-## Prerequisites and Setup
++## Approval required
+
+-Before executing any workflows, read [`references/env_setup.md`](references/env_setup.md). It defines
+-what to set `$SKILL_ROOT` to - the anchor every other path in this skill is
+-written against.
++Default to offline query design. Before inspecting a trace or starting a device recording, state the test device, app, duration, fields, local storage and cleanup plan. Wait for explicit user confirmation. Only use synthetic accounts and a test device. Keep traces in a private temporary directory outside repositories. Report aggregated timings only. Do not fetch or share recordings.
+
+-## Workflows
++## Local analysis
+
+-Each workflow is `$SKILL_ROOT/workflows/<name>/<name>.md`. Pick the matching
+-workflow and follow its procedure.
++Use a previously provisioned trace processor whose absolute path and digest match the trusted tool manifest for this environment. Verify the executable again before each session. If the tool is missing, unverified or a downloader wrapper, stop at the query plan. Never install a binary, alter PATH or trust a cached download. Only accept local files from the agreed test run.
+
+-- `recording`
+-  - Use when: capturing a new system trace, Java heap dump, native heap profile, CPU callstack sample or custom trace config from a device or emulator, for example to investigate jank, slow rendering, slow startup, recompositions or a memory leak.
+-  - Needs: a device with USB debugging enabled; the package name for app profiles.
+-- `system-trace-analysis`
+-  - Use when: finding the root cause of jank, frame drops, low game frame rate, GPU-bound rendering, slow app startup, latency stalls, thread or CPU bottlenecks, or memory problems in a Perfetto trace, even when the user only describes a symptom; pulling specific data (slices, threads, counters, memory) from a trace; or writing, debugging or running a PerfettoSQL query with `trace_processor`, including SQL errors, `SPAN_JOIN` and re-runnable scripts, even when a trace file is not provided.
+-  - Needs: a trace file, URL or Perfetto UI link to query a trace or diagnose a symptom; nothing to write or debug a query.
++For a new capture, isolate one reproducible interaction. Use the existing Android Studio system trace recorder on the approved test target. Select scheduling, graphics and frame timeline data, record a bounded interval with a warm-up, then stop. Avoid heap contents and screenshots. Remove only this run's temporary data according to the agreed plan.
+
+-How to choose:
+-
+-- Follow the workflow that matches the request. If the user has a trace and only describes a symptom (for example, jank or slow startup), follow `system-trace-analysis`.
+-- If the request has several jobs (for example, record a trace and then analyze it), state the plan (which workflows, in what order), then run them in that order.
+-
+-Ask the user only when no workflow matches or a required input is missing (for
+-example, no trace to analyze, or no package name to record). When the request
+-is vague (for example, "my app is slow"), ask what the symptom is and whether
+-to record a new trace or analyze an existing one. When you ask, list the
+-workflows that apply to the user's request, with a one-line description of
+-what each does.
++Use [PerfettoSQL guidance](references/perfetto/sql.md) to inspect frame deadlines, process and thread lifetimes, scheduler state and blocking intervals. Compare a matched baseline with the same device, level and power mode. Use the [diagnostic checklist](workflows/system-trace-analysis/system-trace-analysis.md) for root cause analysis. Return the slow interval, evidence, uncertainty and one retest.
+diff --git a/references/perfetto/sql.md b/references/perfetto/sql.md
+--- a/references/perfetto/sql.md
++++ b/references/perfetto/sql.md
+@@ -1,29 +1,6 @@
+-How to get data out of a trace (`.pftrace`, `.perfetto-trace`, `.pb`,
+-systrace, ftrace text, Chrome JSON) with `trace_processor` and PerfettoSQL.
+-`trace_processor` must be on the `PATH` (see
+-`$SKILL_ROOT/references/perfetto/setup.md`).
++# Local PerfettoSQL
+
+-## 1. Load once, query many
+-
+-Parsing is the slow part (seconds to minutes for large traces), so load
+-the trace into a named background session and run every query against it
+-with `--remote`:
+-
+-```bash
+-trace_processor server unix --name mysession --daemonize TRACE_FILE
+-trace_processor query --remote mysession "SELECT s.ts, s.dur, s.name FROM slice AS s WHERE s.dur > 5e8 LIMIT 5"
+-trace_processor query --remote mysession -f queries.sql   # long SQL from a file
+-trace_processor server kill mysession                     # when completely done
+-```
+-
+-- Session state persists between calls: a `CREATE PERFETTO TABLE` or `INCLUDE PERFETTO MODULE` done once is available in the next call.
+-- Several `;`-separated statements per call are fine. Each result set is printed, separated by a blank line: CSV by default, or markdown tables when `trace_processor` detects a coding agent (`--format csv` forces CSV).
+-- Trace-loading flags (`--full-sort`, `--add-sql-package`, ...) go on the `server unix` invocation, not on `query --remote`.
+-- `TRACE_FILE` may be a local path, an `http(s)://` URL or a Perfetto UI share link; gzipped traces load directly.
+-- Idle sessions are reaped after 30 minutes; kill yours when done.
+-- `trace_processor query TRACE_FILE "..."` without a session re-parses on every call. Use it only for a single quick question.
+-- A session is shared by every client that names it: tables created in it and `server kill` affect them all. Pick a unique name (for example, derived from the trace file), and never reuse or kill another agent's session.
+-- `--daemonize` is POSIX-only. On Windows, omit it and run the `server unix` command as a background process; `query --remote` and `server kill` work unchanged.
++Use the approved executable and local input from the main workflow. Query a local trace directly without starting a service.
+
+ ## 2. Discover, don't guess
+
+@@ -106,4 +83,4 @@
+ ## More
+
+ - Language tour: <https://perfetto.dev/docs/analysis/perfetto-sql-getting-started>
+-- Trace processor reference: <https://perfetto.dev/docs/analysis/trace-processor>
+\ No newline at end of file
++- Trace processor reference: <https://perfetto.dev/docs/analysis/trace-processor>
+diff --git a/workflows/system-trace-analysis/system-trace-analysis.md b/workflows/system-trace-analysis/system-trace-analysis.md
+--- a/workflows/system-trace-analysis/system-trace-analysis.md
++++ b/workflows/system-trace-analysis/system-trace-analysis.md
+@@ -1,12 +1,3 @@
+-Query Android Perfetto traces with `trace_processor` and PerfettoSQL, and find
+-the root cause of performance problems.
+-
+-Follow the case that applies:
+-
+-- **Writing or debugging a query without a trace:** Use the syntax, schema guidelines, and standard library practices in `$SKILL_ROOT/references/perfetto/sql.md`. A trace isn't needed; don't ask for one.
+-- **Querying a trace:** Set up `trace_processor` per `$SKILL_ROOT/references/perfetto/setup.md` and query the trace per `$SKILL_ROOT/references/perfetto/sql.md`. When the user asks only for specific data, return it; the diagnosis checks cost extra queries and don't change the answer to a data question.
+-- **Otherwise (for example, a symptom to diagnose):** If the user didn't provide a trace path, URL, or Perfetto UI link, ask for it before running any commands. Query the trace the same way and apply the diagnosis checks.
+-
+ ## Diagnosis checks
+
+ 1. **Trace health first:** Before analyzing, check for data loss and memory
+@@ -73,13 +64,13 @@
+ 6. **Compose:** When the app's main-thread time in the symptom window, in any
+    state, is inside `Recomposer:*`, `Compose:*`, `AndroidOwner:*` or `compose:*`
+    slices, also follow
+-   `$SKILL_ROOT/workflows/system-trace-analysis/references/compose.md`.
++   `references/compose.md`.
+
+ 7. **GPU:** When earlier checks show an app rendering from its own Vulkan or
+    OpenGL ES thread, long `waiting for GPU completion` waits,
+    `SurfaceFlinger GPU Deadline Missed` frames, or render-thread buffer waits
+    while frames drop, or the user asks about GPU load, clocks, or power, also
+-   follow `$SKILL_ROOT/workflows/system-trace-analysis/references/gpu.md`.
++   follow `references/gpu.md`.
+
+ ## Report
+
+@@ -87,4 +78,4 @@
+ used). Separate what the trace shows from inferences, and name any data gaps.
+ For a diagnosis, also give the causal chain, each finding's share of the
+ symptom, and fixes or follow-up workflows. For example, suggest `recording` when
+-the trace lacks the data.
+\ No newline at end of file
++the trace lacks the data.

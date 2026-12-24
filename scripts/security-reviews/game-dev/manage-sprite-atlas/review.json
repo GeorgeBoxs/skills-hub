@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Excluded editor scripts that delete or bulk-update atlases. Require an approved path list and backup before writes.",
+  "import_sha256": "72bbf654c81128fbb09e1a0e45585c33d3c9da91e792c26ce1b6095b6436372c"
+}

@@ -1,0 +1,13 @@
+{
+  "SKILL.md": "84f462d5a00acd60445cbbb50eef8aba95df7a289cc5bf82ee98af13d9d8a340",
+  "agents/openai.yaml": "b5ff9e75ab8a845324d28745aa97af0a3cd4fccc56067a6494947e12e40f1990",
+  "assets/art-direction-brief.md": "6d5dc4f9f5fcb24300bab9ce7dbd56d5c948ba41da3cca2d3b3d235fee5fb72c",
+  "assets/asset-manifest.json": "6cce05638c11b80eb5c8f776cf187f479a2579f1a1729b0970b1cc8e5fab4c8e",
+  "references/art-direction.md": "19b2ccb827eae0c6c4cd3648ab7febb82e44706bef8515f2e8912de23dec0a5c",
+  "references/provenance.md": "098d3cf915cd66e8ff0ad3a639964167edf2280f9e23efbae3ea6242d5bea3db",
+  "references/raster-pipeline.md": "202f7bdd639eb4c8de8cd32a4cde1e65446afda4cc78e6dae48087aec8a8d5e3",
+  "references/three-d-pipeline.md": "ee6ed7c373e15ffeb8e6b275618482f028279a8146f01b6cfe6a8411cb8a3db4",
+  "scripts/asset_report.py": "0eb2c77b913fcd9bed0eb1b0c0fbe9121947bf3b409b388492c9697c5f7eeda3",
+  "scripts/build_preview_sheet.py": "d241fb9bc89b8f2e263cf614956047cbd7eab0dc701fd193c353f6aa516fdcab",
+  "scripts/sprite_png.py": "c6990a83127ac36922b5ea91a716b7df4909f0d9bb3ab5f37d5bf425a182488f"
+}

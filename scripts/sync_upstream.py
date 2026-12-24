@@ -23,6 +23,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
+from skill_policy import checked_path, refresh_reviewed
+
 ROOT = Path(__file__).resolve().parent.parent
 LOCK_PATH = ROOT / "sources.lock"
 
@@ -166,7 +168,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--discover", choices=sorted(domains), metavar="DOMAIN",
                         help="list existing unmapped skills matching a watched domain, without updating the hub")
-    discover = parser.parse_args().discover
+    parser.add_argument("--verify-reviewed", action="store_true",
+                        help="rebuild reviewed imports at locked revisions and verify delivered files without writes")
+    args = parser.parse_args()
+    discover = args.discover
+    if discover and args.verify_reviewed:
+        parser.error("Choose either discovery or verification")
     notes: list[str] = []
     warnings: list[str] = []
     candidates: dict[str, list[str]] = {}
@@ -175,9 +182,25 @@ def main() -> int:
         repo = source["repo"]
         branch = source.get("branch", "main")
         root = source.get("discovery_root", ".")
+        reviewed = source.get("reviewed_imports", [])
+        if args.verify_reviewed and not reviewed:
+            continue
+        mappings = source.get("mappings", []) + reviewed
         if discover and source.get("kind") == "design-catalog":
             continue
         with temporary_clone() as tmp:
+            if args.verify_reviewed:
+                if not re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+\.git", repo):
+                    raise ValueError(f"Unexpected reviewed source: {repo}")
+                run("git", "init", "-q", tmp)
+                run("git", "-C", tmp, "remote", "add", "origin", repo)
+                run("git", "-C", tmp, "sparse-checkout", "set", "--", *[m["from"] for m in reviewed])
+                run("git", "-C", tmp, "fetch", "--depth=1", "--filter=blob:none", "origin", source["sha"])
+                run("git", "-C", tmp, "checkout", "--detach", "FETCH_HEAD")
+                for mapping in reviewed:
+                    refresh_reviewed(Path(tmp), mapping, warnings, verify=True)
+                    print(f"Verified {mapping['to']} at {source['sha'][:8]}")
+                continue
             # A disposable clone does not need maintenance that can outlive fetch.
             run("git", "clone", "-c", "maintenance.auto=false",
                 "--depth", "1", "--branch", branch, repo, tmp)
@@ -187,7 +210,7 @@ def main() -> int:
             if discover:
                 files = run("git", "-C", tmp, "ls-files", "-z", "--", "*/SKILL.md")
                 directories = skill_dirs(files, root)
-                entries = candidate_lines(tmp, directories, source["mappings"], domains, discover)
+                entries = candidate_lines(tmp, directories, mappings, domains, discover)
                 print(f"\n{repo} @ {new_sha[:7]} ({len(entries)} candidates)")
                 for entry in entries:
                     print(f"- {entry}")
@@ -199,15 +222,20 @@ def main() -> int:
                 notes.append(f"{repo}: `{old_sha[:7] or 'none'}` → `{new_sha[:7]}` ({count} design references)")
                 continue
 
+            for mapping in reviewed:
+                refresh_reviewed(Path(tmp), mapping, warnings)
+
             for mapping in source["mappings"]:
-                src = Path(tmp) / mapping["from"]
-                dest = ROOT / mapping["to"]
+                src = checked_path(Path(tmp), mapping["from"])
+                dest = checked_path(ROOT, mapping["to"])
                 if not (src / "SKILL.md").is_file():
                     warnings.append(
                         f"`{mapping['from']}` is gone from {repo} @ {new_sha[:7]} — "
                         f"local copy `{mapping['to']}` kept as-is; fix the mapping or drop it"
                     )
                     continue
+                if any(p.is_symlink() for p in src.rglob("*")):
+                    raise ValueError(f"Symlink in upstream skill: {src}")
                 if dest.exists():
                     shutil.rmtree(dest)
                 dest.parent.mkdir(parents=True, exist_ok=True)
@@ -223,17 +251,17 @@ def main() -> int:
                         f"new-skill check skipped"
                     )
                     added = []
-                fresh = candidate_lines(tmp, added, source["mappings"], domains)
+                fresh = candidate_lines(tmp, added, mappings, domains)
                 if fresh:
                     candidates[repo] = fresh
 
             source["sha"] = new_sha
             notes.append(
                 f"{repo}: `{old_sha[:7] or 'none'}` → `{new_sha[:7]}` "
-                f"({len(source['mappings'])} mappings)"
+                f"({len(mappings)} mappings, {len(reviewed)} reviewed)"
             )
 
-    if discover:
+    if discover or args.verify_reviewed:
         return 0
     LOCK_PATH.write_text(json.dumps(lock, indent=2) + "\n")
 

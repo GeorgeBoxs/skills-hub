@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Aggregate counters on a test emulator only. No raw image or heap capture. Confirm device actions and cleanup.",
+  "import_sha256": "796817ab210a1c5a5f7e578382406af88a01d598591cfdf6f185deed37547e0e"
+}

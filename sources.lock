@@ -5,7 +5,7 @@
       "name": "alirezarezvani-claude-skills",
       "repo": "https://github.com/alirezarezvani/claude-skills.git",
       "branch": "main",
-      "sha": "b0f2dfc1c27038155a910f7bc045d68b6e583a93",
+      "sha": "40b19f35dbeb989f87fae219f700cbc7af635a61",
       "mappings": [
         {
           "from": "engineering-team/a11y-audit/skills/a11y-audit",
@@ -360,10 +360,6 @@
           "to": "plugins/product/skills/spec-to-repo"
         },
         {
-          "from": "engineering/skills/sql-database-assistant",
-          "to": "plugins/engineering/skills/sql-database-assistant"
-        },
-        {
           "from": "finance/skills/stock-analysis",
           "to": "plugins/finance/skills/stock-analysis"
         },
@@ -459,6 +455,18 @@
           "from": "marketing-skill/skills/marketing-demand-acquisition",
           "to": "plugins/growth/skills/marketing-demand-acquisition"
         }
+      ],
+      "reviewed_imports": [
+        {
+          "from": "engineering/skills/sql-database-assistant",
+          "to": "plugins/engineering/skills/sql-database-assistant",
+          "tree": "480f58aeca45ff001a914fc6d26da3d6ae1a18da",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        }
       ]
     },
     {
@@ -466,14 +474,14 @@
       "repo": "https://github.com/VoltAgent/awesome-design-md.git",
       "branch": "main",
       "kind": "design-catalog",
-      "sha": "fcc70284932276d085f01ef9f83edde90b1258cb",
+      "sha": "990a5dcc995de6690a4af28ad65c2cad0b2eb475",
       "mappings": []
     },
     {
       "name": "obra-superpowers",
       "repo": "https://github.com/obra/superpowers.git",
       "branch": "main",
-      "sha": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "mappings": [
         {
           "from": "skills/verification-before-completion",
@@ -485,7 +493,7 @@
       "name": "addyosmani-agent-skills",
       "repo": "https://github.com/addyosmani/agent-skills.git",
       "branch": "main",
-      "sha": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "mappings": [
         {
           "from": "skills/source-driven-development",
@@ -575,6 +583,107 @@
         {
           "from": ".agents/skills/game-development/mobile-games",
           "to": "plugins/game-dev/skills/mobile-games"
+        }
+      ]
+    },
+    {
+      "name": "gamedev-skills-awesome-gamedev-agent-skills",
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills.git",
+      "branch": "main",
+      "sha": "2edd54a2af7234030770e862b155057df79988be",
+      "mappings": [],
+      "discovery_root": "skills",
+      "reviewed_imports": [
+        {
+          "from": "skills/disciplines/create-game-assets",
+          "to": "plugins/game-dev/skills/create-game-assets",
+          "tree": "95f97da4f8d003b02a2b88de2c77b88fa65be5d9",
+          "include": [
+            "SKILL.md",
+            "references",
+            "assets",
+            "agents"
+          ]
+        },
+        {
+          "from": "skills/disciplines/performance-optimization",
+          "to": "plugins/game-dev/skills/performance-optimization",
+          "tree": "c0010ad52047b7a359ca905509278437f624a039",
+          "include": [
+            "SKILL.md",
+            "references",
+            "assets"
+          ]
+        },
+        {
+          "from": "skills/web-engines/web-game-playtest",
+          "to": "plugins/game-dev/skills/web-game-playtest",
+          "tree": "5f43911ee866ef3728949300db5ea8ed3f8cdd04",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts",
+            "agents"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unity-Technologies-skills",
+      "repo": "https://github.com/Unity-Technologies/skills.git",
+      "branch": "main",
+      "sha": "e1193de643289528359b5a59369f51e9ec9e2db5",
+      "mappings": [],
+      "discovery_root": "skills",
+      "reviewed_imports": [
+        {
+          "from": "skills/instrument-game-telemetry",
+          "to": "plugins/game-dev/skills/instrument-game-telemetry",
+          "tree": "fc1bac532c1b7baef2bcb516f056027189566b71",
+          "include": [
+            "SKILL.md",
+            "references/registry.md",
+            "references/placement-rules.md"
+          ]
+        },
+        {
+          "from": "skills/manage-sprite-atlas",
+          "to": "plugins/game-dev/skills/manage-sprite-atlas",
+          "tree": "54749211482c964f6684095fc87e85bfc3bfd759",
+          "include": [
+            "SKILL.md",
+            "references/categorization-patterns.md"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "android-skills",
+      "repo": "https://github.com/android/skills.git",
+      "branch": "main",
+      "sha": "c3391a1fd07434c7d4e4b34838cbca26e5f569d0",
+      "mappings": [],
+      "reviewed_imports": [
+        {
+          "from": "performance/bitmap-memory-analyzer",
+          "to": "plugins/game-dev/skills/bitmap-memory-analyzer",
+          "tree": "a917d2e46a307a65a40d8aec407ef1329722f709",
+          "include": [
+            "SKILL.md",
+            "references/image-loaders.md",
+            "references/common-memory-defects.md",
+            "references/findings.md"
+          ]
+        },
+        {
+          "from": "profilers/android-profiler",
+          "to": "plugins/game-dev/skills/android-profiler",
+          "tree": "390bbc77bba18f4b5e6e19be1a047941a6d24f54",
+          "include": [
+            "SKILL.md",
+            "references/perfetto/sql.md",
+            "workflows/system-trace-analysis"
+          ]
         }
       ]
     }

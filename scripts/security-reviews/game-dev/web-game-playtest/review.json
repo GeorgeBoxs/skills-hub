@@ -1,0 +1,5 @@
+{
+  "category": "manual",
+  "reason": "Trusted tools directory, validated JSON, offline Chromium with same-origin static fetches only. No personal sessions.",
+  "import_sha256": "249657a088689719f6ca349e7782d842a291310cd723eb8b7f68cfe216839070"
+}

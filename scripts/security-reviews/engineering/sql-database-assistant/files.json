@@ -1,0 +1,9 @@
+{
+  "SKILL.md": "2fd22ae758f1b1306a4ef87cf7cea30598b458a43c8eeb169d621a5df34a748e",
+  "references/optimization_guide.md": "2a945ee88b666c146a0a1a9cb15ed3202239e8200f7d07127a83facdc0c79b55",
+  "references/orm_patterns.md": "6e8fac3af7decb8153c6dd3bfda2b2ad4a652854649a6c33b354fce5dc957490",
+  "references/query_patterns.md": "ad0ac06f52f3f326b6a508d7c29c467627a69e733636d64b42b9425e5d9f43bf",
+  "scripts/migration_generator.py": "5e4776aac59f8bd0f5c1f00f3ceab49bfa281d0c006b1f52d1693dd04134c78a",
+  "scripts/query_optimizer.py": "94f726dc8b1db6cb33365cec0e24dd1711eb85dc1a03b68a86fa7b717b8aa461",
+  "scripts/schema_explorer.py": "f57626eb38a0aa56ac6c95540c1686d224d172f68210acedb04004b26275bcaf"
+}
