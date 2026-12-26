@@ -1,0 +1,147 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -141,7 +141,7 @@
+
+ ### FAQ with Schema Markup
+
+-Inject `FAQPage` JSON-LD via `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />` inside the section. Map FAQs with `{ q, a }` into shadcn `<Accordion>` with `type="single" collapsible`. Container: `max-w-3xl`.
++Inject `FAQPage` JSON-LD via `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />` inside the section. Map FAQs with `{ q, a }` into shadcn `<Accordion>` with `type="single" collapsible`. Container: `max-w-3xl`.
+
+ ### Testimonials, CTA, Footer
+
+diff --git a/scripts/landing_page_scaffolder.py b/scripts/landing_page_scaffolder.py
+--- a/scripts/landing_page_scaffolder.py
++++ b/scripts/landing_page_scaffolder.py
+@@ -16,6 +16,29 @@
+ from typing import Dict, List, Any, Optional
+ from datetime import datetime
+ import html as html_module
++
++
++def checked_link(value):
++    from urllib.parse import urlsplit
++    if (not isinstance(value, str) or not value or "\\" in value or value.startswith("//")
++            or any(ord(c) <= 32 for c in value)):
++        raise ValueError("Invalid link")
++    parts = urlsplit(value)
++    if parts.scheme and (parts.scheme != "https" or not parts.hostname or parts.username is not None):
++        raise ValueError("Use a local path, a fragment or HTTPS")
++    return value
++
++
++def jsx_values(item, key=None):
++    if isinstance(item, dict):
++        return {k: jsx_values(v, k) for k, v in item.items()}
++    if isinstance(item, list):
++        return [jsx_values(v) for v in item]
++    if key in ("url", "cta_url"):
++        checked_link(item)
++    if isinstance(item, str):
++        return escape(item).replace("{", "&#123;").replace("}", "&#125;")
++    return item
+
+
+ def escape(text: str) -> str:
+@@ -253,7 +276,10 @@
+
+ def generate_tsx(config: Dict[str, Any]) -> str:
+     """Generate complete Next.js/React TSX landing page with Tailwind CSS."""
++    config = jsx_values(config)
+     style_name = config.get("design_style", "clean-minimal")
++    if style_name not in DESIGN_STYLES:
++        style_name = "clean-minimal"
+     style = DESIGN_STYLES.get(style_name, DESIGN_STYLES["clean-minimal"])
+
+     components = []
+@@ -298,11 +324,11 @@
+ import type {{ Metadata }} from "next";
+
+ export const metadata: Metadata = {{
+-  title: "{title}",
+-  description: "{meta_desc}",
++  title: {json.dumps(title)},
++  description: {json.dumps(meta_desc)},
+   openGraph: {{
+-    title: "{title}",
+-    description: "{meta_desc}",
++    title: {json.dumps(title)},
++    description: {json.dumps(meta_desc)},
+     type: "website",
+   }},
+ }};
+@@ -325,12 +351,18 @@
+
+ def generate_css(config: Dict[str, Any]) -> str:
+     """Generate responsive CSS from config theme."""
++    import re
+     theme = config.get("theme", {})
+     primary = theme.get("primary_color", "#2563eb")
+     secondary = theme.get("secondary_color", "#1e40af")
+     bg = theme.get("background", "#ffffff")
+     text_color = theme.get("text_color", "#1f2937")
+     font = theme.get("font", "Inter, system-ui, -apple-system, sans-serif")
++
++    if (not all(re.fullmatch(r"#[a-fA-F0-9]{3}(?:[a-fA-F0-9]{3})?", c)
++                for c in (primary, secondary, bg, text_color))
++            or not re.fullmatch(r"[a-zA-Z0-9 ,_-]+", font)):
++        raise ValueError("Use hex colors and a plain font family list")
+
+     return f"""
+     * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+@@ -394,14 +426,14 @@
+     nav_links = config.get("nav_links", [])
+     cta = config.get("nav_cta", {"text": "Get Started", "url": "#"})
+     links = "\n".join(
+-        f'<li><a href="{escape(l.get("url", "#"))}">{escape(l.get("text", ""))}</a></li>'
++        f'<li><a href="{escape(checked_link(l.get("url", "#")))}">{escape(l.get("text", ""))}</a></li>'
+         for l in nav_links
+     )
+     return f"""
+     <nav><div class="container">
+         <a href="#" class="nav-logo">{brand}</a>
+         <ul class="nav-links">{links}</ul>
+-        <a href="{escape(cta.get('url', '#'))}" class="nav-cta">{escape(cta.get('text', 'Get Started'))}</a>
++        <a href="{escape(checked_link(cta.get('url', '#')))}" class="nav-cta">{escape(cta.get('text', 'Get Started'))}</a>
+     </div></nav>"""
+
+
+@@ -410,9 +442,9 @@
+     sub = escape(hero.get("subheadline", ""))
+     primary_cta = hero.get("primary_cta", {"text": "Get Started", "url": "#"})
+     secondary_cta = hero.get("secondary_cta", None)
+-    cta_html = f'<a href="{escape(primary_cta.get("url", "#"))}" class="btn-primary">{escape(primary_cta.get("text", "Get Started"))}</a>'
++    cta_html = f'<a href="{escape(checked_link(primary_cta.get("url", "#")))}" class="btn-primary">{escape(primary_cta.get("text", "Get Started"))}</a>'
+     if secondary_cta:
+-        cta_html += f'\n<a href="{escape(secondary_cta.get("url", "#"))}" class="btn-secondary">{escape(secondary_cta.get("text", "Learn More"))}</a>'
++        cta_html += f'\n<a href="{escape(checked_link(secondary_cta.get("url", "#")))}" class="btn-secondary">{escape(secondary_cta.get("text", "Learn More"))}</a>'
+     return f"""
+     <section class="hero"><div class="container">
+         <h1>{h1}</h1>
+@@ -474,7 +506,7 @@
+             <ul class="pricing-features">
+                 {"".join(f'<li>{escape(f)}</li>' for f in p.get('features', []))}
+             </ul>
+-            <a href="{escape(p.get('cta_url', '#'))}" class="btn-primary">{escape(p.get('cta_text', 'Choose Plan'))}</a>
++            <a href="{escape(checked_link(p.get('cta_url', '#')))}" class="btn-primary">{escape(p.get('cta_text', 'Choose Plan'))}</a>
+         </div>""" for p in plans)
+     return f"""
+     <section class="pricing"><div class="container">
+@@ -488,7 +520,7 @@
+     <section class="cta-section"><div class="container">
+         <h2>{escape(cta.get('headline', 'Ready to get started?'))}</h2>
+         <p>{escape(cta.get('subheadline', ''))}</p>
+-        <a href="{escape(cta.get('url', '#'))}" class="btn-white">{escape(cta.get('text', 'Start Free Trial'))}</a>
++        <a href="{escape(checked_link(cta.get('url', '#')))}" class="btn-white">{escape(cta.get('text', 'Start Free Trial'))}</a>
+     </div></section>"""
+
+
+@@ -557,7 +589,7 @@
+         output = generate_html(config)
+
+     if args.output:
+-        with open(args.output, "w") as f:
++        with open(args.output, "x") as f:
+             f.write(output)
+         print(f"Landing page written to {args.output}")
+     else:

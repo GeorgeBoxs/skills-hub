@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Draft-only analytics with denied defaults and no automatic user ID.",
+  "import_sha256": "044951cf730621866b30edc66846d498c8b9ce2c3f31759599d0c86efbd75968"
+}

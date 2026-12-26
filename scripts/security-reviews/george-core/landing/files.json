@@ -1,0 +1,9 @@
+{
+  "SKILL.md": "65456174a6e004d6769b0b5a1022f99f521e33e54b5bfd14837224e55104076a",
+  "references/brand_system_design.md": "93550b56ea08747c6d8c93a56f713605a52488ee456f1836f0a3e32e42fbfa61",
+  "references/gsap_animation_patterns.md": "962e75987d67ee1696d75f6a3d5aa2e0062b2e58fdd5c0d28a70485b158ff8b1",
+  "references/single_file_html_discipline.md": "c94754ab8fe580a935af71550eb4b22815ec8cfb63916607f680179b148e91dd",
+  "scripts/brand_palette_validator.py": "b3ae7e208ef68739786478521289b2263d1365cc993d33dd508a1e76b5eb3756",
+  "scripts/html_validator.py": "80fb95466e8831c7d3bda2325cccd913d5e6b934dc90c9dd8a8c736ab1a72496",
+  "scripts/kebab_slug_generator.py": "d015dbedef3f243efafe9d80967606e941240b17eb7df7ab291ea84e43a98db7"
+}

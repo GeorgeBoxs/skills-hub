@@ -83,9 +83,7 @@ def _attrs(attr_str: str) -> dict:
 
 
 def _snippet(line_text: str) -> str:
-    """Trim a line for display as a code snippet."""
-    s = line_text.rstrip("\n\r")
-    return s[:120] + "..." if len(s) > 120 else s
+    return ""
 
 
 def _find(rule_id, cat, sev, msg, fp, ln, snip, wcag, fix):
@@ -578,8 +576,6 @@ def format_human(findings: List[Finding], files_scanned: int) -> str:
         lines.append(f"  File: {f.file}:{f.line}")
         lines.append(f"  WCAG: {f.wcag_criterion}")
         lines.append(f"  Issue: {f.message}")
-        if f.snippet:
-            lines.append(f"  Code:  {f.snippet}")
         lines.append(f"  Fix:   {f.fix}")
         lines.append("")
 

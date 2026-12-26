@@ -220,6 +220,7 @@ class TimelineReconstructor:
         """Parse raw event data into normalized Event objects."""
         events = []
         
+        sources, actors = {}, {}
         for event_dict in events_data:
             try:
                 # Parse timestamp
@@ -238,10 +239,10 @@ class TimelineReconstructor:
                 severity = self._parse_severity(event_dict.get("severity", event_dict.get("level", "unknown")))
                 actor = event_dict.get("actor", event_dict.get("user", "system"))
                 
-                # Extract metadata
-                metadata = {k: v for k, v in event_dict.items() 
-                           if k not in ["timestamp", "time", "source", "type", "message", "severity", "actor"]}
-                
+                source = sources.setdefault(source, f"source-{len(sources) + 1}")
+                actor = actors.setdefault(actor, f"actor-{len(actors) + 1}")
+                metadata = {}
+
                 event = Event(
                     timestamp=timestamp,
                     source=source,
@@ -645,7 +646,7 @@ Key milestones:"""
         if not key_events:
             return f"The {phase.name} phase lasted {phase.duration:.0f} minutes with {len(phase.events)} events."
         
-        first_event = key_events[0].message
+        first_event = key_events[0].type
         
         # Customize based on phase
         if phase.name == "detection":
@@ -654,7 +655,7 @@ Key milestones:"""
                 additional_details=f"This phase lasted {phase.duration:.0f} minutes with {len(phase.events)} total events."
             )
         elif phase.name == "triage":
-            actions = [e.message for e in key_events if "investigating" in e.message.lower() or "checking" in e.message.lower()]
+            actions = [e.type for e in key_events if "investigating" in e.message.lower() or "checking" in e.message.lower()]
             investigation_text = "performed various diagnostic activities" if not actions else f"focused on {actions[0]}"
             return template.format(
                 first_event=first_event,
@@ -743,7 +744,7 @@ Key milestones:"""
             "timestamp": event.timestamp.isoformat(),
             "source": event.source,
             "type": event.type,
-            "message": event.message,
+            "message": event.type,
             "severity": event.severity,
             "actor": event.actor,
             "metadata": event.metadata

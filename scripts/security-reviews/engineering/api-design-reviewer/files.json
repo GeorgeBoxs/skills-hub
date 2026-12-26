@@ -1,0 +1,8 @@
+{
+  "SKILL.md": "3c48fe61c03411244a9a12dfe39b438faea7df89b690219cbf244d739c452b2f",
+  "references/api_antipatterns.md": "60901c132668746265cc74779ad36b9faf8fa3fe11787a68fa6e128a159d38a9",
+  "references/rest_design_rules.md": "a69236c8fa395100146c74255f3e43101021b7730acfeb03aa17872d02b05bb2",
+  "scripts/api_linter.py": "9acfecc26859e54be84a564fc4edefc552556c83e52f9228cc4b8282f9f617f8",
+  "scripts/api_scorecard.py": "a0df19fcdb7d4c137d75800d05475f47cf4fede77f33ae21bddda97c8efed302",
+  "scripts/breaking_change_detector.py": "f59485e0f704032dcb4dcd9da39ad138d3c863137b341f7a3ef3f571b5baefd7"
+}

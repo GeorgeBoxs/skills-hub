@@ -1,0 +1,151 @@
+{
+  "version": 2,
+  "scanner_version": "2.13.8",
+  "rules": [],
+  "fingerprints": [
+    {
+      "hash": "sha256:c069af036d9f8a0725f69822a234da1cb53a8bb62a8bd76a4773a84b1c61a864",
+      "rule_id": "PE3",
+      "file": "references/checks.md",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:4a594063e9c7dcea77e5a590a1dfc2ba679767ef7aaacd963d51b640ca81c54d",
+      "rule_id": "PE3",
+      "file": "references/checks.md",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:90837273042d415e39d2a4594fefc5cc6988c2c74b29e45dbb875000015d8532",
+      "rule_id": "PE3",
+      "file": "references/checks.md",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:6899bc8eb72efdbd07c6f7c5de691f008750a511bc42863ccabb8dc460049d5a",
+      "rule_id": "PE3",
+      "file": "references/checks.md",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:92f219f81ba178003794fd20c5ae186457bdaf78e14aad9c131df94f81b5c0cf",
+      "rule_id": "PE3",
+      "file": "references/checks.md",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:c4a691b218b10c667ba473ff1441099c5ffec86d9fb6b38bdfc9852606b2ec2d",
+      "rule_id": "PE3",
+      "file": "references/checks.md",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:bc82d6c6fc0b99b46acbadb48d81fb3efd327f06372a7ce5c8b90cfb87d5c7c2",
+      "rule_id": "PE3",
+      "file": "references/patterns.md",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:13eaca60b4125c00cb3a06fe66e0531529be3fc7799c2002d0b4396c0d0c452a",
+      "rule_id": "PE3",
+      "file": "references/patterns.md",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:afe825f68ed7b749d68860eea048be4118abdb8f9d808277d016144992cf0467",
+      "rule_id": "PE3",
+      "file": "references/patterns.md",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:b35477138ba13c6b57a087d787eea813d2fc30690beebe4666547fcf2599352b",
+      "rule_id": "PE3",
+      "file": "references/patterns.md",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:d2e20b3443287f2eb10628d9425d8a78dda2e2ae3895a228c287a65fdea3d8b0",
+      "rule_id": "PE3",
+      "file": "references/patterns.md",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:fb86379345c8932823e6e44d1610a066233da7c2ae1ea812bd5e491dd0285054",
+      "rule_id": "PE3",
+      "file": "references/patterns.md",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:0d6bf3757ab2a0cffd560ea92babe929d054f2c693bc63f1dca936d625be8e47",
+      "rule_id": "PE3",
+      "file": "scripts/ship_gate_scanner.py",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:7de274b0035090563ba70b254dc6975cc21434d3b7453b8acc33d4a35b68da79",
+      "rule_id": "PE3",
+      "file": "scripts/ship_gate_scanner.py",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:b2ad92c75061210e5d9a4d44612a545464df2a081b01a8a0e1e72b286ec5b35c",
+      "rule_id": "PE3",
+      "file": "scripts/ship_gate_scanner.py",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:54e517a987be76ec88f99a4e86bf7dbda48e579d10c106676e6d824fd15de8c4",
+      "rule_id": "PE3",
+      "file": "scripts/ship_gate_scanner.py",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:8bfd4ef660e31a8455d4e6c9e6e4d781527610afa29c9bc1d9a793116eb8aa68",
+      "rule_id": "PE3",
+      "file": "scripts/ship_gate_scanner.py",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:ebffdd9a59b488c71ae4daeb29e27e8891c156bd293449b17694ac6e429a16e4",
+      "rule_id": "PE3",
+      "file": "scripts/ship_gate_scanner.py",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:b582dd305214e0f2e32c291c0f8fbca7f4fe49bcf4cdc8df1bfe484631c38b69",
+      "rule_id": "PE3",
+      "file": "scripts/ship_gate_scanner.py",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:5a7b81d6911eaee66f884f2bd8ad05b00513b8da456f091a4e01038a5a36ed1e",
+      "rule_id": "PE3",
+      "file": "scripts/ship_gate_scanner.py",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:5c3db40f4bb64859d6e175979710562f89fc4ea3f056bf7c39a127f0417d2ad5",
+      "rule_id": "PE3",
+      "file": "scripts/ship_gate_scanner.py",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:e4d1f508e4e47953aa387c90b00b4a34ba727d79f9f8ebbf07e66f777a655c15",
+      "rule_id": "PE3",
+      "file": "scripts/ship_gate_scanner.py",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:d5a54ae78086a29cf891ba52e9d5070de9c6d4456fea4eb4ef22de46b1d4adf9",
+      "rule_id": "PE3",
+      "file": "scripts/ship_gate_scanner.py",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    },
+    {
+      "hash": "sha256:c1cd584b20706e8a2feb4d09a402adba9f6db0e1e71ff5eef9ae527908bcd2ec",
+      "rule_id": "PE3",
+      "file": "scripts/ship_gate_scanner.py",
+      "reason": "SEC rule text and checks for accidentally exposed configuration. Reports contain location metadata only. No credential value is returned."
+    }
+  ]
+}

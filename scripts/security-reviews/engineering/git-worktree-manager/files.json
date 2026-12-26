@@ -1,0 +1,8 @@
+{
+  "README.md": "f50d318567114db46620ce72137a61e781e93b00cefa7e750380bd07aa8c6d49",
+  "SKILL.md": "11ad1ada9c2c846968f1712a1f597c982e7bf711ed3210a1d88cd2f405d64392",
+  "references/docker-compose-patterns.md": "c95986632c880e1aa6fffa91cbfc02ed53ce654c34f95178f44c9194512b4fc1",
+  "references/port-allocation-strategy.md": "460a886d8e89f524f09faa2c44caae48dc476d3955577bd067a900b9a502224a",
+  "scripts/worktree_cleanup.py": "f22d9bd6cbc478f8bc156a8b38f090ebd0fc67b9b33ff635eccc152b3c822dbd",
+  "scripts/worktree_manager.py": "fece275f0f8765c5dbf49df91463d2188145d2dcd7fe869e0df8090347bced66"
+}

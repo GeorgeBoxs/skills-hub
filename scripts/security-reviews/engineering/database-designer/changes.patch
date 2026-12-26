@@ -1,0 +1,27 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -2,6 +2,11 @@
+ name: "database-designer"
+ description: "Design a database schema: tables, relationships, indexes, normalization, SQL vs NoSQL, migration plans. Use whenever the user asks how to structure their data, which database to pick, or before writing DDL."
+ ---
++
++## Approval required
++
++Wait for explicit user confirmation before saving SQL to a new path or applying it. Preview SQL locally first. Verify environment, backup and rollback plan before execution.
++
+
+ # Database Designer - POWERFUL Tier Skill
+
+diff --git a/migration_generator.py b/migration_generator.py
+--- a/migration_generator.py
++++ b/migration_generator.py
+@@ -1183,7 +1183,7 @@
+         
+         # Write output
+         if args.output:
+-            with open(args.output, 'w') as f:
++            with open(args.output, 'x') as f:
+                 f.write(output)
+         else:
+             print(output)

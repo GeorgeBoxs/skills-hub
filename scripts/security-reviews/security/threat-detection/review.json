@@ -1,0 +1,5 @@
+{
+  "category": "manual",
+  "reason": "Use per-run aliases in anomaly reports. Tool names in the classification table are data.",
+  "import_sha256": "50446a86d5821f4363d2e365ef153568fda34f68187fcbb4fc642725553addd4"
+}

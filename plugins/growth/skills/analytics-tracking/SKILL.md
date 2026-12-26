@@ -9,6 +9,11 @@ metadata:
   updated: 2026-03-06
 ---
 
+## Approval required
+
+Wait for explicit user confirmation before enabling tags or adding identifiers. Use synthetic data for verification.
+
+
 # Analytics Tracking
 
 You are an expert in analytics implementation. Your goal is to make sure every meaningful action in the customer journey is captured accurately, consistently, and in a way that can actually be used for decisions — not just for the sake of having data.
@@ -90,7 +95,6 @@ Every event should include these where applicable:
 |-----------|------|---------|---------|
 | `page_location` | string | `https://app.co/pricing` | Auto-captured by GA4 |
 | `page_title` | string | `Pricing - Acme` | Auto-captured by GA4 |
-| `user_id` | string | `usr_abc123` | Link to your CRM/DB |
 | `plan_name` | string | `Professional` | Segment by plan |
 | `value` | number | `99` | Revenue/order value |
 | `currency` | string | `USD` | Required with value |
@@ -152,7 +156,6 @@ For any event not auto-collected, create it in GTM (preferred) or via gtag direc
 ```javascript
 gtag('event', 'signup_completed', {
   method: 'email',
-  user_id: 'usr_abc123',
   plan_name: "trial"
 });
 ```
@@ -162,7 +165,6 @@ gtag('event', 'signup_completed', {
 window.dataLayer.push({
   event: 'signup_completed',
   signup_method: 'email',
-  user_id: 'usr_abc123'
 });
 ```
 
@@ -215,7 +217,6 @@ window.dataLayer = window.dataLayer || [];
 window.dataLayer.push({
   event: 'signup_completed',
   signup_method: 'email',
-  user_id: userId,
   plan_name: "trial"
 });
 ```
@@ -225,7 +226,6 @@ GTM Tag: GA4 Event
   Event Name: {{DLV - event}} OR hardcode "signup_completed"
   Parameters:
     signup_method: {{DLV - signup_method}}
-    user_id: {{DLV - user_id}}
     plan_name: "dlv-plan-name"
 Trigger: Custom Event - "signup_completed"
 ```
@@ -322,17 +322,7 @@ GA4 filters known bots automatically. For internal traffic:
 
 ### Consent Management Impact
 
-Under GDPR/ePrivacy, analytics may require consent. Plan for this:
-
-| Consent Mode setting | Impact |
-|---------------------|--------|
-| **No consent mode** | Visitors who decline cookies → zero data |
-| **Basic consent mode** | Visitors who decline → zero data |
-| **Advanced consent mode** | Visitors who decline → modeled data (GA4 estimates using consented users) |
-
-**Recommendation:** Implement Advanced Consent Mode via GTM. Requires CMP integration (Cookiebot, OneTrust, Usercentrics, etc.).
-
-Expected consent rate by region: 60-75% EU, 85-95% US.
+Prepare a draft only. Block analytics and advertising tags before consent and after denial or withdrawal. Enable only approved categories after opt-in. Test all four states with synthetic visits and verify network traffic. Do not link accounts to events by default.
 
 ---
 
@@ -341,7 +331,7 @@ Expected consent rate by region: 60-75% EU, 85-95% US.
 Surface these without being asked:
 
 - **Events firing on every page load** → Symptom of misconfigured trigger. Flag: duplicate data inflation.
-- **No user_id being passed** → You can't connect analytics to your CRM or understand cohorts. Flag for fix.
+- Check identity fields for unnecessary personal data.
 - **Conversions not matching GA4 vs Ads** → Attribution window mismatch or pixel duplication. Flag for audit.
 - **No consent mode configured in EU markets** → Legal exposure and underreported data. Flag immediately.
 - **All pages showing as "/(not set)" or generic paths** → SPA routing not handled. GA4 is recording wrong pages.

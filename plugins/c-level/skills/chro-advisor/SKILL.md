@@ -12,6 +12,11 @@ metadata:
   frameworks: people-strategy, comp-frameworks, org-design
 ---
 
+## Approval required
+
+Wait for explicit user confirmation before private review or CSV export. Keep individual compensation inside an authorized local workspace. Share only aggregate totals for groups of five or more.
+
+
 # CHRO Advisor
 
 People strategy and operational HR frameworks for business-aligned hiring, compensation, org design, and culture that scales.

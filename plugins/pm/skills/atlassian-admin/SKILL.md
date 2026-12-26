@@ -3,18 +3,19 @@ name: "atlassian-admin"
 description: "Use for Atlassian org administration: Jira or Confluence users and groups, permissions, SSO, marketplace apps or security policy. Audits permissions with permission_audit_tool.py."
 ---
 
+## Approval required
+
+Wait for explicit user confirmation for each mutation below. Default to read-only local exports. Show the organization, account, existing and proposed roles, groups, owners and product access. Confirm recipients and notifications separately.
+
+
 # Atlassian Administrator Expert
 
 ## Workflows
 
 ### User Provisioning
-1. Create user account: `admin.atlassian.com > User management > Invite users`
-   - REST API: `POST /rest/api/3/user` with `{"emailAddress": "...", "displayName": "...","products": [...]}`
-2. Add to appropriate groups: `admin.atlassian.com > User management > Groups > [group] > Add members`
-3. Assign product access (Jira, Confluence) via `admin.atlassian.com > Products > [product] > Access`
-4. Configure default permissions per group scheme
-5. Send welcome email with onboarding info
-6. **NOTIFY**: Relevant team leads of new member
+1. Prepare an invitation draft and a before/after comparison of product and group access.
+2. Check the intended tenant and least-privilege permissions.
+3. Validate the approved change in a read-only export. Prepare notifications separately.
 7. **VERIFY**: Confirm user appears active at `admin.atlassian.com/o/{orgId}/users` and can log in
 
 ### User Deprovisioning
@@ -29,7 +30,7 @@ description: "Use for Atlassian org administration: Jira or Confluence users and
 3. Remove from all groups: `admin.atlassian.com > User management > [user] > Groups`
 4. Revoke product access
 5. Deactivate account: `admin.atlassian.com > User management > [user] > Deactivate`
-   - REST API: `DELETE /rest/api/3/user?accountId={accountId}`
+   - Deactivation and deletion are distinct. Never substitute deletion.
 6. **VERIFY**: Confirm `GET /rest/api/3/user?accountId={accountId}` returns `"active": false`
 7. Document deprovisioning in audit log
 8. **USE**: Jira Expert to reassign any remaining issues

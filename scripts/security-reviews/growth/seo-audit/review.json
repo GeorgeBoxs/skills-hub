@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Explicitly approved HTTPS with pinned public destination, bounded response and no redirects.",
+  "import_sha256": "22c50e0ffd9fa148a770c16a03913247d1ab7ba2fb5ee3899fa7cbf704c29d30"
+}

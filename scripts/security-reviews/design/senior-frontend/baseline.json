@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "scanner_version": "2.13.8",
+  "rules": [],
+  "fingerprints": [
+    {
+      "hash": "sha256:dbe44062e672d5a1c6fdb9b76de84f819a52294beaf5b80faa40b0ed81804ec3",
+      "rule_id": "PE3",
+      "file": "scripts/frontend_scaffolder.py",
+      "reason": "The two environment filenames are exclusions in the generated gitignore template."
+    },
+    {
+      "hash": "sha256:2f8563b44c1db3fdf967e4459274691b4de97b1d84b6f10e7acb7db79cfc6759",
+      "rule_id": "PE3",
+      "file": "scripts/frontend_scaffolder.py",
+      "reason": "The two environment filenames are exclusions in the generated gitignore template."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "SKILL.md": "b9bab13962c6b0b1c5b5cd638662e20620cf252c910f79c905c9e5a2b6d8d12b",
+  "assets/permission_scheme_template.json": "a082f240b7deba78c9af4cbb78a2eb153df0f282fdd2cee6687b5e450d9db9d0",
+  "references/security-hardening-guide.md": "7558cec32d97e3ce7285a6f6ae645262a673ad3a3c12d5f70e70c834df875c66",
+  "references/user-provisioning-checklist.md": "3de44a3a68e04050d5cb1b133252568bda6437a36d9dfb4f09630df77616c762",
+  "scripts/permission_audit_tool.py": "34c0e4e6bc6b6bfe30014ae7417d5bab8868e95397e4136ad50a2f92ba106cc6"
+}

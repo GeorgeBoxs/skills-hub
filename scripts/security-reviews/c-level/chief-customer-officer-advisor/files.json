@@ -1,0 +1,10 @@
+{
+  "SKILL.md": "9ba16478d64e858e71031e47cff8720d88d21cceda6f3d9f37862373d687b7a4",
+  "references/cs_coverage_model.md": "ab9fc811346f780fdf6121dcc0a3770cb3e6a12403a0a60036fee7fa13859ecb",
+  "references/cs_team_org_evolution.md": "f2b6c8d994b1be8531f9fd09f40454ad2ae0e7b28fc1da35519350ed3dfbeec7",
+  "references/customer_segmentation_strategy.md": "f8e7aec8773f6611d0f16689f230ea58ed75cb872faeeb3bcbeb121fa7536c66",
+  "references/retention_decomposition.md": "ae893dacd758fc2f614db5028f7b3d430a62c45ab7077a85ea08e8f7a7abb821",
+  "scripts/cs_coverage_calculator.py": "d7fca426a22c5e3287e052355d3202382bfbe53de51ff42557bad6594f80f178",
+  "scripts/customer_segmentation_designer.py": "be94f28768d3dde1007d6ffe2834ba2d76c153f6007f0ad6c1b905a512e0d23a",
+  "scripts/retention_decomposition_analyzer.py": "6603bf755ae236fe425e84efcc17fa8cb2f9011d2ad3d148e3016cd1ab832587"
+}

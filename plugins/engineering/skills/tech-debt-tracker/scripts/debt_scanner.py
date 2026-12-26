@@ -256,10 +256,10 @@ class DebtScanner:
                     if pattern_name == "todo":
                         self._add_debt_item(
                             "todo_comment",
-                            f"TODO/FIXME comment: {match.group(0)}",
+                            "TODO/FIXME comment",
                             file_path,
                             "low",
-                            {"line_number": i + 1, "comment": match.group(0).strip()}
+                            {"line_number": i + 1, "comment": "[redacted]"}
                         )
         
         # Code smells
@@ -272,7 +272,7 @@ class DebtScanner:
                     f"Code smell detected: {smell_name}",
                     file_path,
                     "medium",
-                    {"line_number": line_num, "pattern": match.group(0)[:100]}
+                    {"line_number": line_num, "pattern": "[redacted]"}
                 )
     
     def _detect_duplicates(self, directory: str):

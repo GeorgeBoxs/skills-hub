@@ -110,7 +110,7 @@ async function updateProduct(id: string, data: ProductData) {
   await db.products.update({ where: { id }, data });
 
   // Revalidate specific path
-  revalidatePath(`/products/${id}`);
+  revalidatePath(('/products/' + (id)));
 
   // Or revalidate by tag
   revalidateTag('products');
@@ -506,7 +506,7 @@ const robotoMono = Roboto_Mono({
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${robotoMono.variable}`}>
+    <html lang="en" className={[inter.variable, robotoMono.variable].join(' ')}>
       <body className="font-sans">{children}</body>
     </html>
   );

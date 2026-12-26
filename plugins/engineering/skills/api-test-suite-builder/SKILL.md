@@ -3,6 +3,11 @@ name: "api-test-suite-builder"
 description: "Use when asked to write API, integration or contract tests for REST endpoints. Builds the suite from the routes: happy paths, auth, validation errors and edge cases per endpoint."
 ---
 
+## Approval required
+
+Wait for explicit user confirmation for an isolated local test server and disposable data store. Refuse production endpoints and shared databases. Restrict cleanup to fixtures created during this run.
+
+
 # API Test Suite Builder
 
 **Tier:** POWERFUL

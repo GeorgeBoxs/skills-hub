@@ -94,7 +94,15 @@ Upstream licenses and attribution are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NO
 
 CI scans each added or modified skill directory with [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) v2.13.8 before the consumer pilot. Static scanning runs without an LLM or API keys. A scanner failure, incomplete coverage or a `DO_NOT_INSTALL` recommendation fails verification. An automatic import with `CAUTION` requires a recorded review. The Actions summary names each skill and the corresponding JSON report in the seven-day artifact. Weekly syncs can still open a review PR with a failed status so the owner can inspect the findings.
 
-The game UI review records four documentation findings about controller button labels, an exit confirmation and reduced motion. CI applies their NVIDIA fingerprints only when the full set of files and their SHA-256 hashes match the [review](scripts/security-reviews/game-dev/game-ui-design/). A changed file, added file, executable or symlink triggers a scan without that baseline. The scanner records each reviewed finding and its reason in the JSON report.
+CI can apply an exact NVIDIA finding fingerprint only to a reviewed bundle. For example, the [game UI review](scripts/security-reviews/game-dev/game-ui-design/) records four findings about button labels, exit confirmation and reduced motion. Each baseline has a SHA-256 digest in its review record. Glob rules are forbidden. A changed file, added file, executable, symlink or modified baseline invalidates approval. A stale fingerprint count fails the scan. The JSON reports retain the reviewed findings. Keep these records under independent code review because a contributor able to edit both code and records can propose a new approval.
+
+### Changes for existing consumers
+
+- Recompile old harness plans. Inspect the paths, tool hashes and structured arguments. Keep the digest printed by `init` outside the project and supply it with `verify --approved "$APPROVAL"`. Supported outcomes are project-relative `test -s`, `-f` and `-d` checks. Help and samples require separate evidence. Use an isolated worker for untrusted code.
+- The worktree helpers take CLI options and can produce JSON. Environment transfer requires an explicit `--copy-env` filename. It cannot run alongside dependency installation. Cleanup leaves dirty or ignored files intact.
+- Pass `--strict` to the environment auditor in CI. The skill auditor reads a local checkout only. Keep third-party instructions and scan results private.
+- Preview the SaaS scaffold before using `--apply`. Choose a fresh directory. The SEO checker uses local input by default. A direct, public HTTPS fetch needs `--allow-network` and rejects redirects.
+- The landing skill defaults to embedded assets. Analytics tags require opt-in. Reports omit raw secrets, prompts and incident messages. Keep source evidence separately in an authorized workspace.
 
 ## Release categories
 

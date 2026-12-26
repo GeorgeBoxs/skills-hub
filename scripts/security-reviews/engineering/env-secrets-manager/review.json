@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "No matched input in reports. Strict CI mode and separate rotation procedure.",
+  "import_sha256": "410dc42015e5c1d902d490bf599ab1f9ed90cc13883af611db9a6d051c1af044"
+}

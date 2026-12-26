@@ -1,0 +1,15 @@
+{
+  "SKILL.md": "54b13f595cfa511aa2aefb02605d6f828e3228ca359e8c2b17ffb0be23e8f167",
+  "assets/executive_business_review_template.md": "6db74584eff31aa9056b58538f4d4fc31c56a2070c30f1425b45bd8cee1cc54c",
+  "assets/expected_output.json": "cf4c4623bb81ffbf047e1bc0f4b3fa4838e37544ed286934cd86b996366458a8",
+  "assets/onboarding_checklist_template.md": "238ed39d71afdc5f7db53d50f179c821f81e6c4664be13134a87ca40d01e92c3",
+  "assets/qbr_template.md": "09f70ccd3e245cb576f2fc51846f7d65b781e3758b2f2285d65191a04d18111c",
+  "assets/sample_customer_data.json": "4d6b0edb04c7c38c5fbc4299edd0ffc6e4e82864956dfd504bc5bbb20a2998f6",
+  "assets/success_plan_template.md": "a57ff20ccc43144de5b4432ed571b1ae3c50f44aea6ab7a2c63eaa16c7446be4",
+  "references/cs-metrics-benchmarks.md": "d4c1c6416162d3159ce619388b09a85728614a205b9c1ce955641fe00eb32469",
+  "references/cs-playbooks.md": "2cbc6f6caa69ce752a067cef4ff1366edceaba237079ea77d4f0f09ff60db670",
+  "references/health-scoring-framework.md": "b1029b9b89cc1d7c309404b288463c295601e376d74e5fa4fb5505cf99e66916",
+  "scripts/churn_risk_analyzer.py": "28f1220ce71076d7b688ba54a084f74c49dbc9c4071caad97913dcf59ea59102",
+  "scripts/expansion_opportunity_scorer.py": "849b133c3d6f11366ee2942f9a1a5095721e8eccc4f00ba3e55a672e2a5d9b90",
+  "scripts/health_score_calculator.py": "8e9ff7b91def6b7e090c54a9145595d614508d6ba57e7413d47ea38127a14648"
+}

@@ -1,0 +1,6 @@
+{
+  "SKILL.md": "ccc5af84c2fb72127c04464cf3ebf4837980562fa4ca975cac90b143dd0ade32",
+  "references/monorepo-patterns.md": "649431c7614f51d51079ed8c1e0e1806741188bd940e8b3dc02c30b588d79ad1",
+  "references/monorepo-tooling-reference.md": "9c7d0277023fec4cd87553d7b768bebf49a20b32457812f036f3b02fc2742ea5",
+  "scripts/monorepo_analyzer.py": "5f81ce4626db4aeeac60d14ea434a12a3c59055c9148144ede52af629449470c"
+}

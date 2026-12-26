@@ -1,0 +1,6 @@
+{
+  "category": "confirm",
+  "reason": "CLI-only Git operations. No automatic transfer or forced cleanup. Restrict explicit copies to ignored test settings.",
+  "import_sha256": "137809f4bf1435ede780b17bea6672fdd35b2d6b1f8a05fc3b23afe6eb8da553",
+  "baseline_sha256": "481869ce154b82792911c41944ce198c9e52589e75c1fd8f4fae6a5b0edee4f3"
+}

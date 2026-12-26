@@ -17,6 +17,7 @@ Usage:
 """
 
 import argparse
+import hashlib
 import datetime
 import json
 import re
@@ -74,7 +75,16 @@ def build_task(idx, skill, goal, defaults):
     tool_cmds = []
     for tool in skill.get("tools", []):
         tool_cmds.append("python3 %s --help  # discover flags first" % shlex.quote(tool["script"]))
-        checks.extend(tool.get("verification", []))
+        script = Path(tool["script"])
+        if not script.is_absolute() or script.is_symlink() or not script.is_file():
+            raise ValueError("Rebuild the manifest from an installed plugin")
+        for spec in tool.get("verification", []):
+            words = shlex.split(spec.get("cmd", ""))
+            if (len(words) != 3 or words[:2] != ["python3", str(script)]
+                    or words[2] not in ("--help", "--sample")):
+                raise ValueError("Only installed tool smoke checks are supported")
+            checks.append({"argv": words, "expect_exit": 0, "kind": "smoke",
+                           "sha256": hashlib.sha256(script.read_bytes()).hexdigest()})
     if not checks:
         checks.append({
             "cmd": "MANUAL: state the observable evidence that this task met "
@@ -235,8 +245,13 @@ def main():
              for i, (_, _, _, sk) in enumerate(eligible[: args.max_tasks])]
     if args.check:
         checks = [c for c in tasks[0]["verification"] if c.get("kind") != "manual-evidence"]
-        tasks[0]["verification"] = checks + [
-            {"cmd": cmd, "expect_exit": 0, "kind": "outcome"} for cmd in args.check]
+        for cmd in args.check:
+            words = shlex.split(cmd)
+            if (len(words) != 3 or words[0] != "test" or words[1] not in ("-s", "-f", "-d")
+                    or Path(words[2]).is_absolute() or ".." in Path(words[2]).parts):
+                ap.error("Use test -s, -f or -d with a project-relative path")
+            checks.append({"argv": words, "expect_exit": 0, "kind": "outcome"})
+        tasks[0]["verification"] = checks
 
     plan = {
         "schema": SCHEMA,

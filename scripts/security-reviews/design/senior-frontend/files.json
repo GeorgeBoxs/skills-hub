@@ -1,0 +1,16 @@
+{
+  "SKILL.md": "48f9817a7acf84b4619140f1355428b6e1baa26fdb43d6d09131efa644dc5379",
+  "profiles/astro-or-static.json": "856a76265f3b0d8372963da6907289ae0e1d2a3162727df615bd88b77386f966",
+  "profiles/next-app-router.json": "30577aaf094ff12d6cbc2a0519089c4d685847176349fead2a301bf9f1c93da0",
+  "profiles/remix-or-sveltekit.json": "220ddf46dd6f5fe59d1a7e820f9171d0d4c89ca329d194d49f78ab99efe50ffa",
+  "profiles/vite-spa.json": "b752382aa06dedda07a14bba8758f9d158e2db7bf9cdfe94b35ff02b71b7e088",
+  "references/composition_map.md": "bb3a0440ed9783602a1b663e4029acdf9a7d5faf4e2a21d6e69b579e3d14310f",
+  "references/forcing_questions.md": "b1e9237565cc59caf41ab3217229f57b359022b3ff0d60b1c8452bebb4267b19",
+  "references/frontend_best_practices.md": "76d3b7ae7e722f9db9ed80e88c6a3bc00eef1ab29137af216dd171b90dab6174",
+  "references/nextjs_optimization_guide.md": "2199be0082e00d1e97b9a8b11fb6e150cc1da22c0a6f1afc0290b5a33b4bb86e",
+  "references/react_patterns.md": "c1ec12f9596982c69a73677399bcaa5ef060a887b9626f12a2178807b139324a",
+  "scripts/bundle_analyzer.py": "5e0e48a17b216094c219df1abd29ef3b4a1ef0f727179dfb7d003f2777ed9f95",
+  "scripts/component_generator.py": "8d79df611df497a8309d88e8fb2f3005bcb28a056c298620051a3448821f7ab2",
+  "scripts/frontend_decision_engine.py": "0b8bfecd5f3b3cc9f00df508466ec38386d31d629173fea15ee6ae8a0d77882e",
+  "scripts/frontend_scaffolder.py": "d5e846e87244ed771f2d70319100b1b1546cdb5e06399c4337aae217f599d0a7"
+}

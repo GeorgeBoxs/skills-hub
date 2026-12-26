@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Replace event messages, actor and source identifiers and omit raw metadata.",
+  "import_sha256": "cb7d2ae288e342a02cf74bb0ebb54773ee0729196e5b097911229c5af8247ac4"
+}

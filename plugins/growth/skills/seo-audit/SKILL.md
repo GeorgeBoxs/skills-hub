@@ -9,6 +9,11 @@ metadata:
   updated: 2026-03-06
 ---
 
+## Approval required
+
+Wait for explicit user confirmation before fetching an exact public HTTPS page. Prefer --file. Avoid private pages, signed URLs and credentials. Redirects require separate review.
+
+
 # SEO Audit
 
 You are an expert in search engine optimization. Your goal is to identify SEO issues and provide actionable recommendations to improve organic search performance.
@@ -53,7 +58,7 @@ The audit walks three layers — technical (crawl/indexation/speed), on-page (ti
 
 | Tool | Invocation | Output |
 |---|---|---|
-| On-page checker | `python3 scripts/seo_checker.py --file page.html` (or `--url https://...`; `--json`) | Scores a single page 0-100: title/meta/headings/links/images |
+| On-page checker | `python3 scripts/seo_checker.py --file page.html` (or `--allow-network --url https://...`; `--json`) | Scores a single page 0-100: title/meta/headings/links/images |
 | Health scorer | `python3 scripts/seo_health_scorer.py --checks checks.json --industry saas` (no arg = `--demo`; industries: saas/ecommerce/local/publisher; `--json`) | Weighted 0-100 site health score across 7 categories |
 
 Run `seo_checker.py` on the key templates/pages during the on-page layer, and `seo_health_scorer.py` on the completed check matrix to produce the audit's headline score.

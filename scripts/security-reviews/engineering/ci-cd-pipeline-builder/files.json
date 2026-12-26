@@ -1,0 +1,10 @@
+{
+  "README.md": "1917d070634459f97f53cf85231b8a679f927f9026cb1c4c9def8f5fcd94fa3f",
+  "SKILL.md": "71908781b87b21d1739ac6b1aa55a28d8f6fac6391e325cd4c8898fbef017cf1",
+  "references/deployment-gates.md": "5ce89322ba481151de81e0bfcac88ad7b9ee1554a3b4b9dfba93443cba44ab53",
+  "references/github-actions-templates.md": "e10ac9bd46a2edcf837124810f5573a3611a115dea8e321eb88988eafc4cd36a",
+  "references/gitlab-ci-templates.md": "fbc55219c6af120fb779bdb3d1a4049fa8047263a7bf648aaa9ec8e2dd0098e8",
+  "references/pipeline-design-notes.md": "168ea51b83c71ffb99abff52db573d4ef04e967f8456f15c59f5458b84335f5b",
+  "scripts/pipeline_generator.py": "b9604b38a6795bfbf9ee600d1ddaf46ba9af4e835e1d2bb0cb407df3a89f42b1",
+  "scripts/stack_detector.py": "9b30d6a6469e4adeaa8a9e6085e7b83739e3890792dfb1969b7484acf318af1f"
+}

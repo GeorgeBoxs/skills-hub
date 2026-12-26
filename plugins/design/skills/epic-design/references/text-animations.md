@@ -247,7 +247,7 @@ function initWordScrollLighting(containerEl, textEl) {
   ScrollTrigger.create({
     trigger: containerEl,
     start: 'top top',
-    end: `+=${totalWords * 80}px`, // ~80px per word
+    end: '+=' + (totalWords * 80) + 'px', // ~80px per word
     pin: true,
     scrub: 0.5,
     onUpdate: (self) => {
@@ -523,7 +523,7 @@ function initReactiveMarquee(wrapperEl) {
       currentX += trackWidth;
     }
 
-    track.style.transform = `translateX(${currentX}px)`;
+    track.style.transform = ('translateX(' + (currentX) + 'px)');
     requestAnimationFrame(animate);
   }
   animate();

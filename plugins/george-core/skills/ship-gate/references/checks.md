@@ -159,7 +159,7 @@ Use `git filter-branch` or BFG to remove from history if needed.
 ### DB-03: Parameterized queries
 
 Search for string concatenation in SQL queries:
-- Template literals with SQL keywords: `` `SELECT ... ${` ``
+- Template literals that interpolate variables directly into SQL statements
 - String concatenation: `"SELECT " + variable`
 - f-strings with SQL: `f"SELECT ... {variable}"`
 

@@ -102,12 +102,28 @@ def select_node_install(signals: Dict[str, Any]) -> str:
     return "npm ci"
 
 
+def checked_commands(stack: Dict[str, Any], stage: str) -> List[str]:
+    """Accept only the fixed vocabulary emitted by the local stack detector."""
+    allowed = {
+        "lint": {"npm run lint", "python3 -m ruff check .", "go vet ./...", "hadolint Dockerfile"},
+        "test": {"npm test", "python3 -m pytest", "go test ./..."},
+        "build": {"npm run build", "go build ./...", "docker build -t app:ci ."},
+    }
+    terraform = {"lint": "fmt -check -recursive", "test": "validate", "build": "plan -input=false"}
+    allowed[stage].update(f"terraform -chdir={path} {terraform[stage]}" for path in (".", "terraform"))
+    commands = stack.get(stage + "_commands", [])
+    if not isinstance(commands, list) or any(
+            not isinstance(cmd, str) or cmd not in allowed[stage] for cmd in commands):
+        raise CLIError("Unreviewed pipeline command. Review the draft separately.")
+    return commands or [f"echo 'No {stage} command configured'"]
+
+
 def github_yaml(stack: Dict[str, Any]) -> str:
     langs = stack.get("languages", [])
     signals = stack.get("signals", {})
-    lint_cmds = stack.get("lint_commands", []) or ["echo 'No lint command configured'"]
-    test_cmds = stack.get("test_commands", []) or ["echo 'No test command configured'"]
-    build_cmds = stack.get("build_commands", []) or ["echo 'No build command configured'"]
+    lint_cmds = checked_commands(stack, "lint")
+    test_cmds = checked_commands(stack, "test")
+    build_cmds = checked_commands(stack, "build")
 
     lines: List[str] = [
         "name: CI",
@@ -148,8 +164,8 @@ def github_yaml(stack: Dict[str, Any]) -> str:
                 "        with:",
                 "          python-version: '3.12'",
                 "      - run: python3 -m pip install -U pip",  # noqa: SEC-AUDITOR (step text in the generated CI file)
-                "      - run: python3 -m pip install -r requirements.txt || true",  # noqa: SEC-AUDITOR (step text in the generated CI file)
-                "      - run: python3 -m pytest || true",
+                "      - run: python3 -m pip install -r requirements.txt",  # noqa: SEC-AUDITOR (step text in the generated CI file)
+                "      - run: python3 -m pytest",
             ]
         )
 
@@ -189,9 +205,9 @@ def github_yaml(stack: Dict[str, Any]) -> str:
 def gitlab_yaml(stack: Dict[str, Any]) -> str:
     langs = stack.get("languages", [])
     signals = stack.get("signals", {})
-    lint_cmds = stack.get("lint_commands", []) or ["echo 'No lint command configured'"]
-    test_cmds = stack.get("test_commands", []) or ["echo 'No test command configured'"]
-    build_cmds = stack.get("build_commands", []) or ["echo 'No build command configured'"]
+    lint_cmds = checked_commands(stack, "lint")
+    test_cmds = checked_commands(stack, "test")
+    build_cmds = checked_commands(stack, "build")
 
     lines: List[str] = [
         "stages:",
@@ -248,8 +264,8 @@ def gitlab_yaml(stack: Dict[str, Any]) -> str:
                 "  stage: test",
                 "  script:",
                 "    - python3 -m pip install -U pip",  # noqa: SEC-AUDITOR (step text in the generated CI file)
-                "    - python3 -m pip install -r requirements.txt || true",  # noqa: SEC-AUDITOR (step text in the generated CI file)
-                "    - python3 -m pytest || true",
+                "    - python3 -m pip install -r requirements.txt",  # noqa: SEC-AUDITOR (step text in the generated CI file)
+                "    - python3 -m pytest",
             ]
         )
 
@@ -306,7 +322,8 @@ def main() -> int:
     if args.output:
         out = Path(args.output)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(yaml_content, encoding="utf-8")
+        with out.open("x", encoding="utf-8") as target:
+            target.write(yaml_content)
     else:
         print(yaml_content, end="")
 

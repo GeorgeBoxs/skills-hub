@@ -1,0 +1,4 @@
+{
+  "category": "manual",
+  "reason": "Approval digest binds checks, scripts and project. Only structured checks. No shell or output excerpts."
+}

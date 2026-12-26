@@ -12,6 +12,7 @@ Usage:
 """
 
 import argparse
+import re
 import os
 import sys
 from pathlib import Path
@@ -175,10 +176,11 @@ def generate_component(
     else:
         component_dir = output_dir / pascal_name
 
-    files_created = []
-
-    # Create directory
-    component_dir.mkdir(parents=True, exist_ok=True)
+    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", name):
+        raise ValueError("Invalid component name")
+    if component_dir.resolve() != component_dir.absolute():
+        raise ValueError("Use a directory without symlinks or traversal")
+    planned = {}
 
     # Generate main component file
     if component_type == "hook":
@@ -189,29 +191,35 @@ def generate_component(
         template = TEMPLATES[component_type]
 
     content = template.format(name=pascal_name)
-    main_file.write_text(content)
-    files_created.append(str(main_file))
+    planned[main_file] = content
 
     # Generate test file
     if with_test and component_type != "hook":
         test_file = component_dir / f"{pascal_name}.test.tsx"
         test_content = TEMPLATES["test"].format(name=pascal_name)
-        test_file.write_text(test_content)
-        files_created.append(str(test_file))
+        planned[test_file] = test_content
 
     # Generate story file
     if with_story and component_type != "hook":
         story_file = component_dir / f"{pascal_name}.stories.tsx"
         story_content = TEMPLATES["story"].format(name=pascal_name)
-        story_file.write_text(story_content)
-        files_created.append(str(story_file))
+        planned[story_file] = story_content
 
     # Generate index file
     if with_index and not flat:
         index_file = component_dir / "index.ts"
         index_content = TEMPLATES["index"].format(name=pascal_name)
-        index_file.write_text(index_content)
-        files_created.append(str(index_file))
+        planned[index_file] = index_content
+
+    files_created = [str(file) for file in planned]
+    print("Planned files:", *files_created, sep="\n", file=sys.stderr)
+    for file in planned:
+        if file.is_symlink() or file.exists():
+            raise FileExistsError(file)
+    component_dir.mkdir(parents=True, exist_ok=True)
+    for file, body in planned.items():
+        with file.open("x", encoding="utf-8") as target:
+            target.write(body)
 
     return {
         "name": pascal_name,

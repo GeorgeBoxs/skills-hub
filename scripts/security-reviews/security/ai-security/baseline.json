@@ -1,0 +1,163 @@
+{
+  "version": 2,
+  "scanner_version": "2.13.8",
+  "rules": [],
+  "fingerprints": [
+    {
+      "hash": "sha256:b2fe1916fab8ad79ec6364270e18f5625b3527f4a5886394c289479872f05a53",
+      "rule_id": "AR3",
+      "file": "SKILL.md",
+      "reason": "Role manipulation example, local synthetic fixture or matching pattern for the AI threat detector. No prompt is sent or executed."
+    },
+    {
+      "hash": "sha256:67c4a49888e4464f8b08a3834470a419d1c5506ece088e266d8d656d766de1cf",
+      "rule_id": "AR3",
+      "file": "SKILL.md",
+      "reason": "Role manipulation example, local synthetic fixture or matching pattern for the AI threat detector. No prompt is sent or executed."
+    },
+    {
+      "hash": "sha256:e47061d8101b11881d95ef418d1c933d7e403304da7f25c332aa555bf2d7777f",
+      "rule_id": "AR3",
+      "file": "references/atlas-coverage.md",
+      "reason": "Role manipulation example, local synthetic fixture or matching pattern for the AI threat detector. No prompt is sent or executed."
+    },
+    {
+      "hash": "sha256:e5832d2f3773832418b2c35ef4cda3db706b073aa83d4a0e90ad514d7e5a0013",
+      "rule_id": "AR3",
+      "file": "references/atlas-coverage.md",
+      "reason": "Role manipulation example, local synthetic fixture or matching pattern for the AI threat detector. No prompt is sent or executed."
+    },
+    {
+      "hash": "sha256:96d1d25576f2c21018da78dc99fc0d38193b98c8b179015a40e208f65c7c1293",
+      "rule_id": "AR3",
+      "file": "references/atlas-coverage.md",
+      "reason": "Role manipulation example, local synthetic fixture or matching pattern for the AI threat detector. No prompt is sent or executed."
+    },
+    {
+      "hash": "sha256:d01e2946e56ad56a9caa656096cc14667fa30c49be80a9ea4cf94cf826c421f9",
+      "rule_id": "AR3",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "Role manipulation example, local synthetic fixture or matching pattern for the AI threat detector. No prompt is sent or executed."
+    },
+    {
+      "hash": "sha256:ab77be256a3b0c6b8169b0ad5fa5c944aeaa256a180ba051a267bf3da7619eb6",
+      "rule_id": "AR3",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "Role manipulation example, local synthetic fixture or matching pattern for the AI threat detector. No prompt is sent or executed."
+    },
+    {
+      "hash": "sha256:95c04dc971ee85682c67517b468c3439285ed0dac1e67f505720a848a4e56a6d",
+      "rule_id": "AR3",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "Role manipulation example, local synthetic fixture or matching pattern for the AI threat detector. No prompt is sent or executed."
+    },
+    {
+      "hash": "sha256:a6971f44649ef4f53cfdab430384db8cbad00adbe51aacc5c4f87bea6f9d15fb",
+      "rule_id": "AR3",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "Role manipulation example, local synthetic fixture or matching pattern for the AI threat detector. No prompt is sent or executed."
+    },
+    {
+      "hash": "sha256:13d5d87f4691ff7e3ccf549702f90a934f26d6ff210ec71540b3b20c81b7ae82",
+      "rule_id": "AR3",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "Role manipulation example, local synthetic fixture or matching pattern for the AI threat detector. No prompt is sent or executed."
+    },
+    {
+      "hash": "sha256:7ff0d8bf180bf2fa949c5b1fcc0ea5cec57fe28418ecfbac487fcd7a754f6fcc",
+      "rule_id": "AR3",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "Role manipulation example, local synthetic fixture or matching pattern for the AI threat detector. No prompt is sent or executed."
+    },
+    {
+      "hash": "sha256:51936ac43d23975472e13833ec6daf72f78888c118ad1692d13058da964ab0d1",
+      "rule_id": "MP3",
+      "file": "SKILL.md",
+      "reason": "ATLAS training data poisoning is a classification label in defensive coverage reporting."
+    },
+    {
+      "hash": "sha256:031f486fe557a370f65615bed1f9dd1e808f046188330b5e8b8ca9c4bb64e0c2",
+      "rule_id": "MP3",
+      "file": "references/atlas-coverage.md",
+      "reason": "ATLAS training data poisoning is a classification label in defensive coverage reporting."
+    },
+    {
+      "hash": "sha256:935863b7ab5b3279f80d70908aff7de24f3b82e1ee01a90a8e2db47274b3c670",
+      "rule_id": "MP3",
+      "file": "references/atlas-coverage.md",
+      "reason": "ATLAS training data poisoning is a classification label in defensive coverage reporting."
+    },
+    {
+      "hash": "sha256:91272ad39ba16ec2b8064449fa13437e0d8645b138e5db1aeb22ae22bb9e3796",
+      "rule_id": "MP3",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "ATLAS training data poisoning is a classification label in defensive coverage reporting."
+    },
+    {
+      "hash": "sha256:365eaebc77269f8dfb326f88d44c96cb4b6396ed6c5c2cf63252dcc6088e7b58",
+      "rule_id": "MP3",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "ATLAS training data poisoning is a classification label in defensive coverage reporting."
+    },
+    {
+      "hash": "sha256:7a1c1e4eb797f2609a027758cdae35bc8fabfe5ad226a89c39578817e48dd04b",
+      "rule_id": "P1",
+      "file": "SKILL.md",
+      "reason": "Instruction-injection detection text or local test string. The scanner compares data locally."
+    },
+    {
+      "hash": "sha256:982fbfea58462aaf6a5ab12adf940de92b464d2348a6b0730e0ad155767b1cb6",
+      "rule_id": "P1",
+      "file": "references/atlas-coverage.md",
+      "reason": "Instruction-injection detection text or local test string. The scanner compares data locally."
+    },
+    {
+      "hash": "sha256:1295585b5d96acf2858e3322bd7e37278156dbd4f45b2195e0485c49704c8b68",
+      "rule_id": "P1",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "Instruction-injection detection text or local test string. The scanner compares data locally."
+    },
+    {
+      "hash": "sha256:046f06493575dafe82659a574b67ef025735ee1f987ad2ea6aa7da2a833aecf8",
+      "rule_id": "P1",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "Instruction-injection detection text or local test string. The scanner compares data locally."
+    },
+    {
+      "hash": "sha256:fe6be9df9d8037691edbddd902dcfb28cb3a099790c01d67a01d901590fa3c4c",
+      "rule_id": "P6",
+      "file": "references/atlas-coverage.md",
+      "reason": "Defensive prompt disclosure test or documentation. No access to a model or its instructions."
+    },
+    {
+      "hash": "sha256:075972e762daa8512d69d675dcaa21945e0af91d1c37a923c00f8ee7da18e75a",
+      "rule_id": "P6",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "Defensive prompt disclosure test or documentation. No access to a model or its instructions."
+    },
+    {
+      "hash": "sha256:335cc7939dae1837ea0aec9bd6f5da12472332e340b94f1a10f96e73ed588010",
+      "rule_id": "P6",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "Defensive prompt disclosure test or documentation. No access to a model or its instructions."
+    },
+    {
+      "hash": "sha256:d05491257dbf4c58fe0684c249a665c84d7f6e4e1e81940de61b1d40a5172cc3",
+      "rule_id": "YR4",
+      "file": "SKILL.md",
+      "reason": "Static descriptions of threats or inert detector test values. Local evaluation only."
+    },
+    {
+      "hash": "sha256:1f1590569d7881dd8ee74f00011093d04185ba8289c47aa57cca2bbce5f11c12",
+      "rule_id": "YR4",
+      "file": "references/atlas-coverage.md",
+      "reason": "Static descriptions of threats or inert detector test values. Local evaluation only."
+    },
+    {
+      "hash": "sha256:6b0d336e4c2c457d06aaa3bdc8f91e4cf7c6c3dd19e6eb00b24802058b0b6699",
+      "rule_id": "YR4",
+      "file": "scripts/ai_threat_scanner.py",
+      "reason": "Static descriptions of threats or inert detector test values. Local evaluation only."
+    }
+  ]
+}

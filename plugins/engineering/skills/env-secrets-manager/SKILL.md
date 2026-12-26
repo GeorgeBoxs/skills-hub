@@ -3,6 +3,11 @@ name: "env-secrets-manager"
 description: "Use when auditing .env files, planning credential rotation, chasing a missing env var in production or hardening a repo against leaked secrets. Scans for committed secrets and drift with env_auditor.py."
 ---
 
+## Approval required
+
+Wait for explicit user confirmation before rotating keys or changing repository history. Inspect local files only. Do not copy secret values into reports or command arguments.
+
+
 # Env & Secrets Manager
 
 **Tier:** POWERFUL
@@ -41,7 +46,7 @@ Manage environment-variable hygiene and secrets safety across local development 
 python3 scripts/env_auditor.py /path/to/repo
 
 # JSON output for CI pipelines
-python3 scripts/env_auditor.py /path/to/repo --json
+python3 scripts/env_auditor.py /path/to/repo --json --strict
 ```
 
 ---
@@ -258,3 +263,5 @@ This skill covers env hygiene and secret detection. For deeper coverage of relat
 | **CI/CD Pipeline Builder** | `engineering/ci-cd-pipeline-builder` | Pipeline architecture, secret injection patterns |
 | **Infrastructure as Code** | `engineering/infrastructure-as-code` | Terraform/Pulumi secret backend configuration |
 | **Container Orchestration** | `engineering/container-orchestration` | Kubernetes secret mounting, sealed secrets |
+
+Use `--strict` in CI to fail on findings. Share only locations and rule names.

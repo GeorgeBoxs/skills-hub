@@ -1,0 +1,72 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -2,6 +2,11 @@
+ name: "migration-architect"
+ description: "Plan a migration with zero or minimal downtime: phased plan, compatibility check, rollback scripts, for schemas, databases and services. Load whenever the user must change a live table, move a database or cut over without downtime."
+ ---
++
++## Approval required
++
++Wait for explicit user confirmation before a rollback. Treat every generated command as draft text. Verify the environment, trigger conditions, backup and target version.
++
+
+ # Migration Architect
+
+diff --git a/scripts/rollback_generator.py b/scripts/rollback_generator.py
+--- a/scripts/rollback_generator.py
++++ b/scripts/rollback_generator.py
+@@ -520,7 +520,7 @@
+                     "duration_minutes": 5
+                 },
+                 evaluation_window_minutes=5,
+-                auto_execute=True,
++                auto_execute=False,
+                 escalation_contacts=["on_call_engineer", "migration_lead"]
+             ),
+             RollbackTriggerCondition(
+@@ -548,7 +548,7 @@
+                     "duration_minutes": 2
+                 },
+                 evaluation_window_minutes=2,
+-                auto_execute=True,
++                auto_execute=False,
+                 escalation_contacts=["sre_team", "incident_commander"]
+             )
+         ])
+@@ -567,7 +567,7 @@
+                         "duration_minutes": 1
+                     },
+                     evaluation_window_minutes=1,
+-                    auto_execute=True,
++                    auto_execute=False,
+                     escalation_contacts=["dba_team", "data_team"]
+                 ),
+                 RollbackTriggerCondition(
+@@ -613,7 +613,7 @@
+                         "duration_minutes": 20
+                     },
+                     evaluation_window_minutes=20,
+-                    auto_execute=True,
++                    auto_execute=False,
+                     escalation_contacts=["development_team", "sre_team"]
+                 )
+             ])
+@@ -1073,7 +1073,7 @@
+         if args.format in ["json", "both"]:
+             runbook_dict = asdict(runbook)
+             if args.output:
+-                with open(args.output, 'w') as f:
++                with open(args.output, 'x') as f:
+                     json.dump(runbook_dict, f, indent=2)
+                 print(f"Rollback runbook saved to {args.output}")
+             else:
+@@ -1083,7 +1083,7 @@
+             human_runbook = generator.generate_human_readable_runbook(runbook)
+             text_output = args.output.replace('.json', '.txt') if args.output else None
+             if text_output:
+-                with open(text_output, 'w') as f:
++                with open(text_output, 'x') as f:
+                     f.write(human_runbook)
+                 print(f"Human-readable runbook saved to {text_output}")
+             else:

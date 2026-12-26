@@ -1,0 +1,7 @@
+{
+  "SKILL.md": "b66de63de10987b336c2a8cfeb2bf72c05382036bfb337a888292c69aec088c8",
+  "references/debugging-playbook.md": "2066378db356ed75ecb450e9d485de2b82715049689bb9cf8d97830cc45751e0",
+  "references/event-taxonomy-guide.md": "7b8c1075b417ca53dce9026db0c078379537474190d0ce8518a44bf99ea210cf",
+  "references/gtm-patterns.md": "9ba856b1ca0119f3e7ed4f4d472f38f20dfa73d6c5930cb0c558f67d1da4265d",
+  "scripts/tracking_plan_generator.py": "6156484c182b2301037e9196a1addbf390afdfee9675fa3ad2a55f0bcd5e70f3"
+}

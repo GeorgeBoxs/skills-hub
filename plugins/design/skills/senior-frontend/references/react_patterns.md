@@ -60,9 +60,9 @@ function SelectOption({ value, children }: { value: string; children: React.Reac
   return (
     <div
       onClick={() => context.onChange(value)}
-      className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${
+      className={'px-4 py-2 cursor-pointer hover:bg-gray-100 ' + (
         context.value === value ? 'bg-blue-50' : ''
-      }`}
+      )}
     >
       {children}
     </div>
@@ -540,7 +540,7 @@ function VirtualList({ items }: { items: Item[] }) {
   return (
     <div ref={parentRef} className="h-[400px] overflow-auto">
       <div
-        style={{ height: `${virtualizer.getTotalSize()}px`, position: 'relative' }}
+        style={{ height: virtualizer.getTotalSize(), position: 'relative' }}
       >
         {virtualizer.getVirtualItems().map(virtualRow => (
           <div
@@ -550,8 +550,8 @@ function VirtualList({ items }: { items: Item[] }) {
               top: 0,
               left: 0,
               width: '100%',
-              height: `${virtualRow.size}px`,
-              transform: `translateY(${virtualRow.start}px)`,
+              height: ((virtualRow.size) + 'px'),
+              transform: ('translateY(' + (virtualRow.start) + 'px)'),
             }}
           >
             {items[virtualRow.index].name}

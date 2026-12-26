@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Classifications only by default. Local transcripts require explicit approval.",
+  "import_sha256": "f93a2d6449e20072e9abcc2f89aa865d8b1773e9907cefa19f81e5daea0f2361"
+}

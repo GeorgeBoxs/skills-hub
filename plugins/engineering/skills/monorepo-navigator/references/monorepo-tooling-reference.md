@@ -87,7 +87,7 @@ turbo run build
 
 ```bash
 # Install
-npx create-nx-workspace@latest my-monorepo
+# Use the reviewed workspace generator pinned in the project lockfile.
 
 # Visualize the project graph (opens browser)
 nx graph
@@ -325,14 +325,7 @@ echo "packages:\n  - 'apps/*'\n  - 'packages/*'" > pnpm-workspace.yaml
 # Step 2: Move repos with git history preserved
 mkdir -p apps packages
 
-# For each existing repo:
-git clone https://github.com/myorg/web-app
-cd web-app
-git filter-repo --to-subdirectory-filter apps/web  # rewrites history into subdir
-cd ..
-git remote add web-app ./web-app
-git fetch web-app --tags
-git merge web-app/main --allow-unrelated-histories
+# Only migrate history from approved, backed-up copies in a separate reviewed change.
 
 # Step 3: Update package names to scoped
 # In each package.json, change "name": "web" to "name": "@myorg/web"

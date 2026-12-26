@@ -148,7 +148,7 @@ console.log('══════════════════════�
 console.log(`File: ${filePath}\n`);
 
 results.forEach(r => {
-  console.log(`${r.status}  ${r.label}`);
+  console.log(r.status + '  ' + r.label);
   if (r.suggestion) {
     console.log(`   → ${r.suggestion}`);
   }

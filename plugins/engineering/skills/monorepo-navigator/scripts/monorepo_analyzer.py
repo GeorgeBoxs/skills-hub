@@ -12,6 +12,8 @@ from typing import Dict, List, Set
 
 
 def load_json(path: Path) -> Dict:
+    if path.is_symlink() or not path.is_file():
+        return {}
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except Exception:
@@ -37,7 +39,7 @@ def detect_repo_type(root: Path) -> List[str]:
 
 def parse_pnpm_workspace(root: Path) -> List[str]:
     workspace_file = root / "pnpm-workspace.yaml"
-    if not workspace_file.exists():
+    if workspace_file.is_symlink() or not workspace_file.is_file():
         return []
 
     patterns: List[str] = []
@@ -69,10 +71,19 @@ def parse_package_workspaces(root: Path) -> List[str]:
 def expand_workspace_patterns(root: Path, patterns: List[str]) -> List[Path]:
     paths: Set[Path] = set()
     for pattern in patterns:
-        for match in glob.glob(str(root / pattern)):
-            p = Path(match)
-            if p.is_dir() and (p / "package.json").exists():
-                paths.add(p.resolve())
+        parts = Path(pattern)
+        if parts.is_absolute() or ".." in parts.parts or not parts.parts:
+            continue
+        candidates = [root]
+        for part in parts.parts:
+            candidates = [child for directory in candidates
+                          for child in directory.glob(part)
+                          if not child.is_symlink() and child.is_dir()
+                          and root in child.resolve().parents and child.resolve() == child.absolute()]
+        for directory in candidates:
+            package = directory / "package.json"
+            if not package.is_symlink() and package.is_file():
+                paths.add(directory)
     return sorted(paths)
 
 

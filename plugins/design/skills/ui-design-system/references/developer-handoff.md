@@ -181,11 +181,11 @@ export type Theme = typeof theme;
 // styled-components usage
 import styled from 'styled-components';
 
-const Button = styled.button`
-  background: ${({ theme }) => theme.colors.primary['500']};
-  padding: ${({ theme }) => theme.spacing['2']} ${({ theme }) => theme.spacing['4']};
-  font-size: ${({ theme }) => theme.typography.fontSize.base};
-`;
+const Button = styled.button(({ theme }) => ({
+  background: theme.colors.primary['500'],
+  padding: [theme.spacing['2'], theme.spacing['4']].join(' '),
+  fontSize: theme.typography.fontSize.base
+}));
 ```
 
 ### Pattern 3: Tailwind Config
@@ -281,20 +281,18 @@ export function AppThemeProvider({ children }) {
 // Button.tsx
 import styled from 'styled-components';
 
-export const Button = styled.button<{ variant?: 'primary' | 'secondary' }>`
-  padding: ${({ theme }) => `${theme.spacing['2']} ${theme.spacing['4']}`};
-  font-size: ${({ theme }) => theme.typography.fontSize.base};
-  border-radius: ${({ theme }) => theme.radii.md};
-
-  ${({ variant = 'primary', theme }) => variant === 'primary' && `
-    background: ${theme.colors.primary['500']};
-    color: ${theme.colors.surface.background};
-
-    &:hover {
-      background: ${theme.colors.primary['600']};
-    }
-  `}
-`;
+export const Button = styled.button<{ variant?: 'primary' | 'secondary' }>(
+  ({ theme, variant = 'primary' }) => ({
+    padding: [theme.spacing['2'], theme.spacing['4']].join(' '),
+    fontSize: theme.typography.fontSize.base,
+    borderRadius: theme.radii.md,
+    ...(variant === 'primary' && {
+      background: theme.colors.primary['500'],
+      color: theme.colors.surface.background,
+      '&:hover': { background: theme.colors.primary['600'] }
+    })
+  })
+);
 ```
 
 ### Vue + CSS Variables

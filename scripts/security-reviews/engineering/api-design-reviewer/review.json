@@ -1,0 +1,5 @@
+{
+  "category": "manual",
+  "reason": "Local schema diff only. HTTP examples describe an API. Reports use exclusive creation.",
+  "import_sha256": "df30efc788667ef30a6d830673f84097cd043c5bd00f4725d55e7ee7bb38cea2"
+}

@@ -1,0 +1,14 @@
+{
+  "SKILL.md": "b0f542da1af519e8d22afa0862cacb280adc1267663c8cabe7f9363e69d2805e",
+  "assets/demo_script_template.md": "bef323ea7ebbf62f18b762b4313804acc8293f9994690428934c7a79ae238a43",
+  "assets/expected_output.json": "26f9a490888e04defc0c333dc827d1ebba4fbcd57936d7e8d1cfd10e103b6ed9",
+  "assets/poc_scorecard_template.md": "d2a4e3807cea536427a5895109a92f03b9d28a772ca4239e9839d020620239fb",
+  "assets/sample_rfp_data.json": "c59d41fcc5f4d57b14d1fa073497564a9104d8b3716fb68ad0fea2155f641592",
+  "assets/technical_proposal_template.md": "c52e3e350c2ace56f0c73d6cd46328d6d97472791ee44bdfd465eaa38c03ad58",
+  "references/competitive-positioning-framework.md": "d0cfbb2100bb6240444c8be0eeaa453a385fa19c26e210655096a6f3f553e2a5",
+  "references/poc-best-practices.md": "1f12e6df6e20da24587e72110dce68f3d8537e6c078d116724377c30feb70612",
+  "references/rfp-response-guide.md": "cb6e98d932890b45fcc562900c570c06b08551420726de0372763bb537ce1ab3",
+  "scripts/competitive_matrix_builder.py": "1670ee07b4999e47bc43960879092ec670ceae6b3aea2062cbe92736601edbaa",
+  "scripts/poc_planner.py": "25e8e7c92cebad02a518537bdc89fefa3cbd8fd189fd014f320decf5d41c6afa",
+  "scripts/rfp_response_analyzer.py": "97253f3ddddab50d7e4df8e56de58509d2406cb1cca687a366f5c7ef177a8e4e"
+}

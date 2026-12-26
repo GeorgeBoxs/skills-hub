@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "scanner_version": "2.13.8",
+  "rules": [],
+  "fingerprints": [
+    {
+      "hash": "sha256:899e5a9c6bc631d8e33d0ecee130c1f926af8d257a1bab492a9badde4dc6f114",
+      "rule_id": "PE3",
+      "file": "SKILL.md",
+      "reason": "Git index checklist and filename predicate. The validator lists paths and deliberately excludes environment files from content checks."
+    },
+    {
+      "hash": "sha256:72686e666885a51f8ec6e1cb424dc41cba32de290e8d904570a5f8ddd91f31cb",
+      "rule_id": "PE3",
+      "file": "SKILL.md",
+      "reason": "Git index checklist and filename predicate. The validator lists paths and deliberately excludes environment files from content checks."
+    },
+    {
+      "hash": "sha256:2dc054a1a5bdd5ebc3ec149ce3814c0e1bb6b4dbd1d68b83b00becc36089b373",
+      "rule_id": "PE3",
+      "file": "scripts/validate_project.py",
+      "reason": "Git index checklist and filename predicate. The validator lists paths and deliberately excludes environment files from content checks."
+    },
+    {
+      "hash": "sha256:cda2ccde0dd5a6181e971f71bf7a0f377fcdb86d0cc4e1f585eae4ba5b6f75b4",
+      "rule_id": "PE3",
+      "file": "scripts/validate_project.py",
+      "reason": "Git index checklist and filename predicate. The validator lists paths and deliberately excludes environment files from content checks."
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "scanner_version": "2.13.8",
+  "rules": [],
+  "fingerprints": [
+    {
+      "hash": "sha256:b04675c8cc1f28ab2f831c167a58b46c0414bdb5f2f53a9cbde4def66ecd3287",
+      "rule_id": "PE3",
+      "file": "scripts/skill_security_auditor.py",
+      "reason": "Credential-related detector pattern, remediation text or hidden filename check. The auditor does not open a credential store."
+    },
+    {
+      "hash": "sha256:f82370c2bd7f95dbff5b53ff9715deb00d4eec6b658bcff8116f10fb40ed051b",
+      "rule_id": "PE3",
+      "file": "scripts/skill_security_auditor.py",
+      "reason": "Credential-related detector pattern, remediation text or hidden filename check. The auditor does not open a credential store."
+    },
+    {
+      "hash": "sha256:c3a16feb8b24b9f6ea94c543b105652653f7edd6257dfe0014e204e8431a8510",
+      "rule_id": "PE3",
+      "file": "scripts/skill_security_auditor.py",
+      "reason": "Credential-related detector pattern, remediation text or hidden filename check. The auditor does not open a credential store."
+    },
+    {
+      "hash": "sha256:55a40790c87e04fc18e59bf65f456c4f05b0071db58016d19998e4ad8e3d75d2",
+      "rule_id": "PE3",
+      "file": "scripts/skill_security_auditor.py",
+      "reason": "Credential-related detector pattern, remediation text or hidden filename check. The auditor does not open a credential store."
+    },
+    {
+      "hash": "sha256:822042da284dd7435b7707fdc2f9f4469f0977fe4688c34ad7f5df9dd56f5d8c",
+      "rule_id": "PE3",
+      "file": "scripts/skill_security_auditor.py",
+      "reason": "Credential-related detector pattern, remediation text or hidden filename check. The auditor does not open a credential store."
+    },
+    {
+      "hash": "sha256:e87466ee33b951939faddb8508853fec2e3620a8020486f44e669a126b8b9faa",
+      "rule_id": "PE3",
+      "file": "scripts/skill_security_auditor.py",
+      "reason": "Credential-related detector pattern, remediation text or hidden filename check. The auditor does not open a credential store."
+    },
+    {
+      "hash": "sha256:3b9c58fb853c3999ae9ce94b157c1ad0d8ab6fa6034f5e3663af88ab7c4981a5",
+      "rule_id": "PE3",
+      "file": "scripts/skill_security_auditor.py",
+      "reason": "Credential-related detector pattern, remediation text or hidden filename check. The auditor does not open a credential store."
+    },
+    {
+      "hash": "sha256:f4eb223ae62734a1b5403e518dd3b6208b902f04a17f78c285f3e57fd6b29259",
+      "rule_id": "P1",
+      "file": "scripts/skill_security_auditor.py",
+      "reason": "Regex for detecting attempted system instruction overrides in untrusted files."
+    }
+  ]
+}

@@ -95,7 +95,7 @@ function initFloatingProduct() {
     scrub: 1.5,
     onUpdate: (self) => {
       gsap.to(productImg, {
-        y: `${self.progress * 8}vh`,
+        y: (self.progress * 8) + 'vh',
         scale: 1.1 - (self.progress * 0.2),
         duration: 0.1,
         overwrite: true,
@@ -272,7 +272,7 @@ function initClipPathBirth(sectionEl, productEl) {
     scrub: 1,
     onUpdate: (self) => {
       gsap.to(productEl, {
-        y: `${-self.progress * 50}%`,
+        y: ((-self.progress * 50) + '%'),
         opacity: 1 - self.progress,
         scale: 1 + self.progress * 0.2,
         duration: 0.1,

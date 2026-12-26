@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Preview by default. Require a new directory and explicit production configuration.",
+  "import_sha256": "637e17226c71a2cf1d090d87d3141b0d073d3d4050b969ef2383d04c67d987cb"
+}

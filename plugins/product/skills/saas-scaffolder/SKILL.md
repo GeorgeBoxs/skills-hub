@@ -3,6 +3,11 @@ name: "saas-scaffolder"
 description: "Use when starting a new SaaS app with auth, database, Stripe billing and a dashboard (Next.js App Router, TypeScript, Tailwind, shadcn/ui, Drizzle). Bootstraps it with project_bootstrapper.py."
 ---
 
+## Approval required
+
+Wait for explicit user confirmation for the exact new directory after preview. Use --apply only for that destination. Block deployment until credentials are provisioned locally and placeholder checks pass.
+
+
 # SaaS Scaffolder
 
 **Tier:** POWERFUL  
@@ -180,8 +185,8 @@ export async function POST(req: Request) {
     mode: "subscription",
     payment_method_types: ["card"],
     line_items: [{ price: priceId, quantity: 1 }],
-    success_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard?upgraded=true`,
-    cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing`,
+    success_url: process.env.NEXT_PUBLIC_APP_URL + '/dashboard?upgraded=true',
+    cancel_url: process.env.NEXT_PUBLIC_APP_URL + '/pricing',
     subscription_data: { trial_period_days: 14 },
   })
 
@@ -206,26 +211,12 @@ export default withAuth(
   { callbacks: { authorized: ({ token }) => !!token } }
 )
 
-export const config = {
-  matcher: ["/dashboard/:path*", "/settings/:path*", "/billing/:path*"],
-}
+// Apply this guard to dashboard, settings and billing routes, including nested pages.
 ```
 
-### Environment Variables Template
+### Environment configuration
 
-```bash
-# .env.example
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-DATABASE_URL=postgresql://user:pass@ep-xxx.us-east-1.aws.neon.tech/neondb?sslmode=require
-NEXTAUTH_SECRET=generate-with-openssl-rand-base64-32
-NEXTAUTH_URL=http://localhost:3000
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-STRIPE_SECRET_KEY=sk_test_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
-STRIPE_PRO_PRICE_ID=price_...
-```
+Keep an empty template with public URL, database connection, auth, OAuth and billing field names. Provision actual values through the project secret manager. Refuse missing settings or sample credentials on deployment.
 
 ---
 

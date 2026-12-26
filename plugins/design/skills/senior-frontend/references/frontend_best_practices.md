@@ -627,13 +627,7 @@ function Button({ className, variant, size, ...props }: ButtonProps) {
 </div>
 
 // Transitions
-<button className="
-  transition-all
-  duration-200
-  ease-in-out
-  hover:scale-105
-  active:scale-95
-">
+<button className="transition-all duration-200 ease-in-out hover:scale-105 active:scale-95">
   Hover me
 </button>
 

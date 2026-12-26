@@ -1,0 +1,48 @@
+diff --git a/scripts/breaking_change_detector.py b/scripts/breaking_change_detector.py
+--- a/scripts/breaking_change_detector.py
++++ b/scripts/breaking_change_detector.py
+@@ -337,7 +337,7 @@
+                 message=f"Parameter removed: {name} (in: {location})",
+                 old_value=old_param_map[param_key],
+                 new_value=None,
+-                migration_guide=f"Remove '{name}' parameter from {location} when calling this endpoint",
++                migration_guide=f"The {location} parameter {name} is no longer accepted by this endpoint",
+                 impact_description="Clients sending this parameter may receive validation errors"
+             ))
+         
+@@ -462,7 +462,7 @@
+                 message="Request body removed",
+                 old_value=old_body,
+                 new_value=None,
+-                migration_guide="Remove request body when calling this endpoint",
++                migration_guide="This endpoint no longer accepts a request body",
+                 impact_description="Clients sending request body may receive validation errors"
+             ))
+         
+@@ -657,7 +657,7 @@
+                 message=f"Property '{prop_name}' removed from {context}",
+                 old_value=old_props[prop_name],
+                 new_value=None,
+-                migration_guide=f"Remove references to '{prop_name}' property in client code",
++                migration_guide=f"Migrate clients away from '{prop_name}' property in client code",
+                 impact_description="Clients expecting this property will receive incomplete data"
+             ))
+         
+@@ -774,7 +774,7 @@
+                 message=f"Schema '{schema_name}' removed from components",
+                 old_value=old_schemas[schema_name],
+                 new_value=None,
+-                migration_guide=f"Remove references to schema '{schema_name}' or use alternative schemas",
++                migration_guide=f"Migrate clients away from schema '{schema_name}' or use alternative schemas",
+                 impact_description="References to this schema will fail validation"
+             ))
+         
+@@ -1091,7 +1091,7 @@
+     # Write output
+     if args.output:
+         try:
+-            with open(args.output, 'w') as f:
++            with open(args.output, 'x') as f:
+                 f.write(output)
+             print(f"Breaking change report written to {args.output}")
+         except IOError as e:

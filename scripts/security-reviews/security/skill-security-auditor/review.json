@@ -1,0 +1,6 @@
+{
+  "category": "manual",
+  "reason": "Scan local regular files only and ignore embedded review exceptions. No matched content in findings.",
+  "import_sha256": "95b69665a1830967f8eda07fc1a663fa7a324b8c1aba3934fa77ce10d0da1cb3",
+  "baseline_sha256": "d3fc72429c0a740cace9b01ea61d9c6b26f9e6e7329a346954911d10259404dd"
+}

@@ -205,11 +205,9 @@
 
 ## Post-Demo Actions
 
-- [ ] Send thank-you email with recording link (if recorded)
-- [ ] Share demo environment access credentials (if applicable) <!-- noqa: SEC-AUDITOR (demo checklist item, not an instruction to send credentials) -->
-- [ ] Send follow-up document addressing unanswered questions
-- [ ] Schedule next meeting (POC kickoff, technical deep-dive, etc.)
-- [ ] Update CRM with demo notes and next steps
+- [ ] Draft the follow-up using approved recipients and a summary of outstanding questions.
+- [ ] Check recording consent and viewing permissions. Prepare a single-use expiring demo invitation.
+- [ ] Confirm scope before sending, scheduling a meeting or updating CRM.
 - [ ] Debrief with AE on stakeholder reactions and concerns
 - [ ] Log key objections and responses for battlecard updates
 

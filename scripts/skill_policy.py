@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -34,6 +35,33 @@ def import_digest(mapping, review):
     return hashlib.sha256(spec + b"\0" + (review / "changes.patch").read_bytes()).hexdigest()
 
 
+def reviewed_findings(review, record, manifest):
+    """Only allow exact SkillSpector fingerprints bound to the reviewed bundle."""
+    path = review / "baseline.json"
+    if "baseline_sha256" not in record and not path.exists() and not path.is_symlink():
+        return
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Invalid baseline path")
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != record.get("baseline_sha256"):
+        raise ValueError("Unreviewed baseline")
+    baseline = json.loads(data)
+    if (not isinstance(baseline, dict)
+            or set(baseline) != {"version", "scanner_version", "rules", "fingerprints"}
+            or baseline["version"] != 2 or baseline["scanner_version"] != "2.13.8"
+            or baseline["rules"] != [] or not isinstance(baseline["fingerprints"], list)
+            or not baseline["fingerprints"]):
+        raise ValueError("Only exact versioned findings may be reviewed")
+    seen = set()
+    for item in baseline["fingerprints"]:
+        if (not isinstance(item, dict) or set(item) != {"hash", "file", "rule_id", "reason"}
+                or not all(isinstance(s, str) and s.strip() for s in item.values())
+                or not re.fullmatch(r"sha256:[0-9a-f]{64}", item["hash"])
+                or item["hash"] in seen or item["file"] not in manifest):
+            raise ValueError("Invalid reviewed finding")
+        seen.add(item["hash"])
+
+
 def validate(skill, review, mapping=None):
     if review.is_symlink():
         raise ValueError("Invalid review directory")
@@ -41,8 +69,10 @@ def validate(skill, review, mapping=None):
     category = record["category"]
     if category not in ("manual", "confirm") or not record["reason"].strip():
         raise ValueError("Missing review decision")
-    if files(skill) != json.loads((review / "files.json").read_text()):
+    manifest = files(skill)
+    if manifest != json.loads((review / "files.json").read_text()):
         raise ValueError("Bundle changed since review")
+    reviewed_findings(review, record, manifest)
     if mapping is not None:
         if mapping.get("pending"):
             raise ValueError(f"Upstream review pending for {mapping['pending']}")

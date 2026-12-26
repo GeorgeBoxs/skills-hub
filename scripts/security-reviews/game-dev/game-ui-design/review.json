@@ -1,4 +1,5 @@
 {
   "category": "manual",
-  "reason": "Controller labels, exit confirmation and reduced motion. See the four individually reviewed fingerprints."
+  "reason": "Controller labels, exit confirmation and reduced motion. See the four individually reviewed fingerprints.",
+  "baseline_sha256": "4718fe979d5d7683fd9c4573e91fb0ad7188aea4494b797dd2a4834ac5da26a3"
 }

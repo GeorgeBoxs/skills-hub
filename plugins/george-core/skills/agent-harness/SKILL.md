@@ -41,10 +41,12 @@ python3 "$CTRL" record --state "$STATE" --task T1 --phase execute --exit-code "$
 python3 "$CTRL" next --state "$STATE"
 ```
 
+Review paths, arguments and tool digests before init. Save its printed approval digest as APPROVAL outside the project. Never derive it from a resumed state. Recompile older string checks. Use only a trusted plugin installation and isolate unfamiliar projects. The supported outcome checks are test -s, -f and -d on project-relative paths.
+
 On the verify directive, run the checks from the consumer project. Inspect the brief against the requested design before closing. A new session can call `next` with the same state file to resume.
 
 ```bash
-python3 "$CTRL" verify --state "$STATE" --task T1 --cwd .
+python3 "$CTRL" verify --approved "$APPROVAL" --state "$STATE" --task T1 --cwd .
 python3 "$CTRL" close --state "$STATE"
 ```
 
@@ -71,10 +73,7 @@ A successful tool help check leaves the task awaiting outcome evidence. Supply a
    its own session against the durable state.
 7. **State lives in `.agent-harness/`** — never in `.agenthub/`, `.autoresearch/`, or
    `docs/TC/` (those belong to sibling skills).
-8. **Plan and state files are a trust boundary.** `verify` shell-executes each task's
-   check command; only run the harness on plan/state files you or `goal_compiler.py`
-   produced, never on files from untrusted input (see
-   [references/verification_discipline.md](references/verification_discipline.md)).
+8. **Keep the approval outside the project.** Re-review after changes to the task, tool or working directory. Never use secrets in arguments or manual evidence. See [verification discipline](references/verification_discipline.md).
 
 ## Forcing questions (ask before compiling; one per turn, with a recommended answer)
 

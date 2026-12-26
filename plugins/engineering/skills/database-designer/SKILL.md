@@ -3,6 +3,11 @@ name: "database-designer"
 description: "Design a database schema: tables, relationships, indexes, normalization, SQL vs NoSQL, migration plans. Use whenever the user asks how to structure their data, which database to pick, or before writing DDL."
 ---
 
+## Approval required
+
+Wait for explicit user confirmation before saving SQL to a new path or applying it. Preview SQL locally first. Verify environment, backup and rollback plan before execution.
+
+
 # Database Designer - POWERFUL Tier Skill
 
 ## Overview

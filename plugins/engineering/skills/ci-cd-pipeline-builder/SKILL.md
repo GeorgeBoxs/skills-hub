@@ -3,6 +3,11 @@ name: "ci-cd-pipeline-builder"
 description: "Generate a CI/CD workflow for a repo from its detected stack: lint, test, build, deploy. Load whenever the user says the repo has no CI, wants tests run on push, or needs a pipeline YAML."
 ---
 
+## Approval required
+
+Wait for explicit user confirmation before writing or deploying a pipeline. Review the generated YAML and ensure failed installation and tests block deployment.
+
+
 # CI/CD Pipeline Builder
 
 **Tier:** POWERFUL  

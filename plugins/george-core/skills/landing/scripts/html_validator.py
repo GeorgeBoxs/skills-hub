@@ -10,12 +10,7 @@ Checks:
   1. Has <!DOCTYPE html> + <html lang="...">
   2. Has <meta name="viewport">
   3. Has <title>
-  4. CDN deps present:
-     - Google Fonts link (fonts.googleapis.com)
-     - GSAP CDN script (cdnjs / unpkg)
-     - ScrollTrigger CDN script
-  5. NO external CSS files (no <link rel="stylesheet"> other than Google Fonts)
-  6. NO external JS files (no <script src=...> other than GSAP CDN)
+  4-6. Check external resources in offline output.
   7. Has 3 required sections:
      - .hero (or <header class="hero">)
      - .features (or <section class="features">)
@@ -48,7 +43,6 @@ SAMPLE_PASS_HTML = """<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quill AI — Async Standup Tool</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root { --navy: #0A1628; --teal: #00D4AA; }
     body { background: var(--navy); color: white; font-family: Inter, sans-serif; }
@@ -78,13 +72,8 @@ SAMPLE_PASS_HTML = """<!DOCTYPE html>
     <h2>Stop scheduling. Start shipping.</h2>
     <a class="btn-primary" href="/signup">Start free</a>
   </section>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
   <script>
-    gsap.set([".eyebrow", ".hero h1", ".subtitle", ".btn-primary"], { opacity: 0, y: 30 });
-    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-    tl.to(".eyebrow", { opacity: 1, y: 0, duration: 0.6 })
-      .to(".hero h1", { opacity: 1, y: 0, duration: 0.8 }, "-=0.3");
+    document.querySelector("h1").animate([{opacity: 0}, {opacity: 1}], 400);
   </script>
 </body>
 </html>
@@ -138,35 +127,25 @@ def validate(html: str) -> Dict[str, Any]:
     else:
         add("title", "WARN", "<title> missing")
 
-    # Rule 4: CDN deps
-    if "fonts.googleapis.com" in html:
-        add("cdn-fonts", "PASS", "Google Fonts CDN present")
-    else:
-        add("cdn-fonts", "WARN", "Google Fonts CDN not detected (Inter font not loaded?)")
-    if re.search(r"gsap[\w\-/.]*\.min\.js", html, re.IGNORECASE):
-        add("cdn-gsap", "PASS", "GSAP CDN present")
-    else:
-        add("cdn-gsap", "FAIL", "GSAP CDN script not detected (animations won't run)")
-    if re.search(r"ScrollTrigger[\w\-/.]*\.min\.js", html, re.IGNORECASE):
-        add("cdn-scrolltrigger", "PASS", "ScrollTrigger CDN present")
-    else:
-        add("cdn-scrolltrigger", "WARN", "ScrollTrigger CDN not detected (scroll-triggered reveals won't work)")
+    from html.parser import HTMLParser
 
-    # Rule 5: no external CSS (other than Google Fonts)
-    css_links = re.findall(r'<link[^>]+rel=["\']stylesheet["\'][^>]*>', html, re.IGNORECASE)
-    external_css = [l for l in css_links if "fonts.googleapis.com" not in l and "fonts.gstatic.com" not in l]
-    if external_css:
-        add("no-external-css", "FAIL", f"External stylesheet(s) detected (not allowed): {external_css}")
-    else:
-        add("no-external-css", "PASS", f"No external stylesheets ({len(css_links)} link(s), all Google Fonts)")
+    class Resources(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            for key, value in attrs:
+                if key in {"src", "srcset", "poster", "data", "background"} or (
+                        tag in {"link", "image", "use", "base"} and key in {"href", "xlink:href"}):
+                    if not (value or "").startswith(("data:", "#")):
+                        self.external = True
 
-    # Rule 6: no external JS (other than GSAP CDN)
-    js_scripts = re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', html, re.IGNORECASE)
-    external_js = [s for s in js_scripts if "cdnjs.cloudflare.com" not in s and "unpkg.com/gsap" not in s and "fonts.googleapis.com" not in s]
-    if external_js:
-        add("no-external-js", "FAIL", f"External script(s) not from allowed CDN: {external_js}")
+    resources = Resources()
+    resources.external = False
+    resources.feed(html)
+    resources.close()
+    remote_css = re.search(r"""@import|url\(\s*['"]?(?!data:|#)[^'")\s]""", html, re.I)
+    if resources.external or remote_css:
+        add("offline-assets", "FAIL", "Embed external resources for offline delivery")
     else:
-        add("no-external-js", "PASS", f"No external JS files outside allowed CDN ({len(js_scripts)} script(s))")
+        add("offline-assets", "PASS", "No external resource tags detected")
 
     # Rule 7: 3 required sections
     if re.search(r'class=["\'][^"\']*\bhero\b', html, re.IGNORECASE):
@@ -199,7 +178,7 @@ def validate(html: str) -> Dict[str, Any]:
     elif has_gsap_set:
         add("gsap-fouc-prevention", "PASS", "gsap.set() present (no animations to flash)")
     else:
-        add("gsap-fouc-prevention", "WARN", "No GSAP animations detected (skill may not have rendered them)")
+        add("native-animation", "PASS", "No GSAP initialization required")
 
     # Rule 9: responsive breakpoints at 900px AND 580px
     has_900 = bool(re.search(r"@media[^{]*max-width:\s*900px", html, re.IGNORECASE))

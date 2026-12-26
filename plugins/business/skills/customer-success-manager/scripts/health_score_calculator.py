@@ -295,7 +295,6 @@ def calculate_health_score(customer: Dict[str, Any]) -> Dict[str, Any]:
 
     return {
         "customer_id": customer.get("customer_id", "unknown"),
-        "name": customer.get("name", "Unknown"),
         "segment": segment,
         "arr": customer.get("arr", 0),
         "overall_score": overall,
@@ -347,7 +346,7 @@ def format_text(results: List[Dict[str, Any]]) -> str:
     for r in results:
         label = CLASSIFICATION_LABELS.get(r["classification"], "UNKNOWN")
         lines.append("-" * 72)
-        lines.append(f"Customer: {r['name']} ({r['customer_id']})")
+        lines.append(f"Customer ID: {r['customer_id']}")
         lines.append(f"Segment:  {r['segment'].title()}  |  ARR: ${r['arr']:,.0f}")
         lines.append(f"Overall Score: {r['overall_score']}/100  [{label}]")
         lines.append("")

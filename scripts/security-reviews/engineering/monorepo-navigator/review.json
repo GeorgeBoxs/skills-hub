@@ -1,0 +1,5 @@
+{
+  "category": "manual",
+  "reason": "Reject workspace escapes and linked manifests. Isolate history migration.",
+  "import_sha256": "e6bf46ee3507702600766d2b7338899035d309a103beca073f075ab8c7edabb6"
+}

@@ -1,0 +1,8 @@
+{
+  "SKILL.md": "444e71f634600621943b804f7a3afd63e4fbe0bb42253b6fd16e055d58ed696d",
+  "references/ops_cadence.md": "969b3ea9c941c734648273449d292be8a1c1494b2c1594cff5e2188056c65977",
+  "references/process_frameworks.md": "e8dcb785c783e0f3fe53e608dab5b6ccac0b6f622060b91c257a3c4ed7b76280",
+  "references/scaling_playbook.md": "123a4f66b5d09f9cb43aaa885ad8d90dc30dbd055374f218fb121b45499ba5fa",
+  "scripts/okr_tracker.py": "a9fa517416e16f56ddd0e2b624e622f257e39143e47c0ed992f25559d30ead25",
+  "scripts/ops_efficiency_analyzer.py": "abe5bce8daf8b87a2db9763d1f358f4d2323c85178c8bd0795d56d60081dd04f"
+}

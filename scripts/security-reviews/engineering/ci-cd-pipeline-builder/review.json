@@ -1,0 +1,5 @@
+{
+  "category": "confirm",
+  "reason": "Generated Python pipelines propagate failed installs and tests on both platforms.",
+  "import_sha256": "a89d5966b645a4feedb1c1a9bdc9c3d5731cdde1a5549a8311c4059d2451c2b8"
+}

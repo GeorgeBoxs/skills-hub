@@ -146,7 +146,7 @@ handleTabKeydown(event: KeyboardEvent, index: number): void {
   event.preventDefault();
   this.selectTab(this.tabs[newIndex]);
   // Move focus to the new tab button
-  const tabElement = document.getElementById(`tab-${this.tabs[newIndex].id}`);
+  const tabElement = document.getElementById('tab-' + this.tabs[newIndex].id);
   tabElement?.focus();
 }
 ```

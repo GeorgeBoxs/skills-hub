@@ -1,0 +1,6 @@
+{
+  "category": "manual",
+  "reason": "Use read-only Git index and ignore queries to distinguish tracked files from local settings.",
+  "import_sha256": "09aa9ccfaa287efc32ad338b5215e08bdcd67c3a83f9fd4b87ce5a50204aa8da",
+  "baseline_sha256": "b8c58cd11b76947a38b98ff72e30d200f899bfe0f554c3488e4bda444a799537"
+}

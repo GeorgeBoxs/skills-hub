@@ -92,17 +92,13 @@ const breakpoints = {
 function mediaQuery(breakpoint, type = 'min') {
   const value = breakpoints[breakpoint];
   if (type === 'min') {
-    return `@media (min-width: ${value}px)`;
+    return ('@media (min-width: ' + (value) + 'px)');
   }
-  return `@media (max-width: ${value - 1}px)`;
+  return ('@media (max-width: ' + (value - 1) + 'px)');
 }
 
 // Usage
-const styles = `
-  ${mediaQuery('md')} {
-    display: flex;
-  }
-`;
+const styles = mediaQuery('md') + ' { display: flex; }';
 ```
 
 ---

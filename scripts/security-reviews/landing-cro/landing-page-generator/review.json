@@ -1,0 +1,5 @@
+{
+  "category": "manual",
+  "reason": "Validate CTA schemes, escape untrusted markup and constrain inline theme values.",
+  "import_sha256": "2e634b9edb9192c6628b62f0cb8fb27a2fb34338f7395c8f4c8bf3c17a8ecd34"
+}

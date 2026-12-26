@@ -1,0 +1,145 @@
+diff --git a/references/frontend_best_practices.md b/references/frontend_best_practices.md
+--- a/references/frontend_best_practices.md
++++ b/references/frontend_best_practices.md
+@@ -627,13 +627,7 @@
+ </div>
+
+ // Transitions
+-<button className="
+-  transition-all
+-  duration-200
+-  ease-in-out
+-  hover:scale-105
+-  active:scale-95
+-">
++<button className="transition-all duration-200 ease-in-out hover:scale-105 active:scale-95">
+   Hover me
+ </button>
+
+diff --git a/references/nextjs_optimization_guide.md b/references/nextjs_optimization_guide.md
+--- a/references/nextjs_optimization_guide.md
++++ b/references/nextjs_optimization_guide.md
+@@ -110,7 +110,7 @@
+   await db.products.update({ where: { id }, data });
+
+   // Revalidate specific path
+-  revalidatePath(`/products/${id}`);
++  revalidatePath(('/products/' + (id)));
+
+   // Or revalidate by tag
+   revalidateTag('products');
+@@ -506,7 +506,7 @@
+
+ export default function RootLayout({ children }) {
+   return (
+-    <html lang="en" className={`${inter.variable} ${robotoMono.variable}`}>
++    <html lang="en" className={[inter.variable, robotoMono.variable].join(' ')}>
+       <body className="font-sans">{children}</body>
+     </html>
+   );
+diff --git a/references/react_patterns.md b/references/react_patterns.md
+--- a/references/react_patterns.md
++++ b/references/react_patterns.md
+@@ -60,9 +60,9 @@
+   return (
+     <div
+       onClick={() => context.onChange(value)}
+-      className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${
++      className={'px-4 py-2 cursor-pointer hover:bg-gray-100 ' + (
+         context.value === value ? 'bg-blue-50' : ''
+-      }`}
++      )}
+     >
+       {children}
+     </div>
+@@ -540,7 +540,7 @@
+   return (
+     <div ref={parentRef} className="h-[400px] overflow-auto">
+       <div
+-        style={{ height: `${virtualizer.getTotalSize()}px`, position: 'relative' }}
++        style={{ height: virtualizer.getTotalSize(), position: 'relative' }}
+       >
+         {virtualizer.getVirtualItems().map(virtualRow => (
+           <div
+@@ -550,8 +550,8 @@
+               top: 0,
+               left: 0,
+               width: '100%',
+-              height: `${virtualRow.size}px`,
+-              transform: `translateY(${virtualRow.start}px)`,
++              height: ((virtualRow.size) + 'px'),
++              transform: ('translateY(' + (virtualRow.start) + 'px)'),
+             }}
+           >
+             {items[virtualRow.index].name}
+diff --git a/scripts/component_generator.py b/scripts/component_generator.py
+--- a/scripts/component_generator.py
++++ b/scripts/component_generator.py
+@@ -12,6 +12,7 @@
+ """
+
+ import argparse
++import re
+ import os
+ import sys
+ from pathlib import Path
+@@ -175,10 +176,11 @@
+     else:
+         component_dir = output_dir / pascal_name
+
+-    files_created = []
+-
+-    # Create directory
+-    component_dir.mkdir(parents=True, exist_ok=True)
++    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", name):
++        raise ValueError("Invalid component name")
++    if component_dir.resolve() != component_dir.absolute():
++        raise ValueError("Use a directory without symlinks or traversal")
++    planned = {}
+
+     # Generate main component file
+     if component_type == "hook":
+@@ -189,29 +191,35 @@
+         template = TEMPLATES[component_type]
+
+     content = template.format(name=pascal_name)
+-    main_file.write_text(content)
+-    files_created.append(str(main_file))
++    planned[main_file] = content
+
+     # Generate test file
+     if with_test and component_type != "hook":
+         test_file = component_dir / f"{pascal_name}.test.tsx"
+         test_content = TEMPLATES["test"].format(name=pascal_name)
+-        test_file.write_text(test_content)
+-        files_created.append(str(test_file))
++        planned[test_file] = test_content
+
+     # Generate story file
+     if with_story and component_type != "hook":
+         story_file = component_dir / f"{pascal_name}.stories.tsx"
+         story_content = TEMPLATES["story"].format(name=pascal_name)
+-        story_file.write_text(story_content)
+-        files_created.append(str(story_file))
++        planned[story_file] = story_content
+
+     # Generate index file
+     if with_index and not flat:
+         index_file = component_dir / "index.ts"
+         index_content = TEMPLATES["index"].format(name=pascal_name)
+-        index_file.write_text(index_content)
+-        files_created.append(str(index_file))
++        planned[index_file] = index_content
++
++    files_created = [str(file) for file in planned]
++    print("Planned files:", *files_created, sep="\n", file=sys.stderr)
++    for file in planned:
++        if file.is_symlink() or file.exists():
++            raise FileExistsError(file)
++    component_dir.mkdir(parents=True, exist_ok=True)
++    for file, body in planned.items():
++        with file.open("x", encoding="utf-8") as target:
++            target.write(body)
+
+     return {
+         "name": pascal_name,

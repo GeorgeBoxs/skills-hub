@@ -58,14 +58,14 @@ EVENT_TEMPLATES = {
             {
                 "event": "signup_completed",
                 "trigger": "User account successfully created",
-                "parameters": ["method", "user_id", "plan_name"],
+                "parameters": ["method", "plan_name"],
                 "priority": "critical",
                 "is_conversion": True
             },
             {
                 "event": "trial_started",
                 "trigger": "Free trial begins",
-                "parameters": ["plan_name", "trial_length_days", "user_id"],
+                "parameters": ["plan_name", "trial_length_days"],
                 "priority": "critical",
                 "is_conversion": True
             }
@@ -74,25 +74,25 @@ EVENT_TEMPLATES = {
             {
                 "event": "onboarding_started",
                 "trigger": "User enters onboarding flow",
-                "parameters": ["user_id", "onboarding_variant"],
+                "parameters": ["onboarding_variant"],
                 "priority": "high"
             },
             {
                 "event": "onboarding_step_completed",
                 "trigger": "User completes each onboarding step",
-                "parameters": ["step_name", "step_number", "user_id", "time_spent_seconds"],
+                "parameters": ["step_name", "step_number", "time_spent_seconds"],
                 "priority": "high"
             },
             {
                 "event": "onboarding_completed",
                 "trigger": "User completes full onboarding",
-                "parameters": ["steps_total", "user_id", "time_to_complete_seconds"],
+                "parameters": ["steps_total", "time_to_complete_seconds"],
                 "priority": "high"
             },
             {
                 "event": "feature_activated",
                 "trigger": "User activates a key feature for first time",
-                "parameters": ["feature_name", "user_id", "activation_method"],
+                "parameters": ["feature_name", "activation_method"],
                 "priority": "medium"
             }
         ],
@@ -173,7 +173,7 @@ EVENT_TEMPLATES = {
 
 CUSTOM_DIMENSIONS = {
     "user_scoped": [
-        {"name": "User ID", "parameter": "user_id", "description": "Internal user identifier"},
+
         {"name": "Plan Name", "parameter": "plan_name", "description": "Current subscription plan"},
         {"name": "Billing Period", "parameter": "billing_period", "description": "Monthly or annual"},
         {"name": "Signup Method", "parameter": "signup_method", "description": "Email, Google, SSO"},
@@ -193,7 +193,6 @@ def generate_tracking_plan(inputs):
     biz_type = inputs.get("business_type", "saas")
     templates = EVENT_TEMPLATES.get(biz_type, EVENT_TEMPLATES["saas"])
     paid = inputs.get("paid_channels", [])
-    consent = inputs.get("consent_required", False)
     conversions = inputs.get("conversion_actions", [])
 
     # Build event taxonomy
@@ -245,23 +244,22 @@ def generate_tracking_plan(inputs):
         gtm_tags.append({
             "tag_name": "Meta Pixel - Base",
             "tag_type": "html_tag",
-            "trigger": "All Pages",
-            "note": "Meta base pixel — fires on all pages. Add Standard Events separately."
+            "trigger": "Advertising consent granted",
+            "note": "Meta base pixel — requires explicit advertising consent. Add Standard Events separately."
         })
 
-    # Consent configuration
-    consent_config = None
-    if consent:
-        consent_config = {
-            "mode": "advanced",
-            "defaults": {
-                "analytics_storage": "denied",
-                "ad_storage": "denied",
-                "functionality_storage": "denied"
-            },
-            "update_trigger": "cookie_consent_update",
-            "note": "Implement before GTM loads. Requires CMP integration (Cookiebot, OneTrust, etc.)."
-        }
+    for tag in gtm_tags:
+        tag["requires_consent"] = "analytics_storage" if tag["tag_type"] == "ga4_event" else "ad_storage"
+    consent_config = {
+        "mode": "basic",
+        "defaults": {
+            "analytics_storage": "denied", "ad_storage": "denied",
+            "ad_user_data": "denied", "ad_personalization": "denied",
+            "functionality_storage": "denied"
+        },
+        "update_trigger": "cookie_consent_update",
+        "note": "Block all tags until opt-in. Stop on withdrawal. Verify with a test visit."
+    }
 
     return {
         "event_taxonomy": [
@@ -291,7 +289,7 @@ def generate_tracking_plan(inputs):
             "5. Mark conversion events in GA4 (Admin > Conversions)",
             "6. Link GA4 to Google Ads if running paid search",
             "7. Enable internal traffic filter",
-            "8. Implement consent mode if required"
+            "8. Check denied, undecided, granted and revoked consent before publishing"
         ]
     }
 
@@ -339,7 +337,7 @@ def print_report(result, inputs):
     print(f"   Variables to create:{gtm['variable_count']}")
 
     if result["consent_mode"]:
-        print(f"\n🔒 CONSENT MODE: Advanced (required)")
+        print(f"\n🔒 CONSENT MODE: Basic (opt-in required)")
         print(f"   Default state: analytics_storage=denied, ad_storage=denied")
 
     print(f"\n📋 IMPLEMENTATION ORDER")

@@ -3,6 +3,11 @@ name: "product-manager-toolkit"
 description: "PM toolkit: RICE prioritization, customer interview synthesis, PRDs and go-to-market. Use whenever the user asks what to build next, to rank features, write a PRD or sum up interview notes."
 ---
 
+## Approval required
+
+Wait for explicit user confirmation before using --local-quotes. Keep this output local. Only share reviewed, anonymized themes and counts.
+
+
 # Product Manager Toolkit
 
 Essential tools and frameworks for modern product management, from discovery to delivery.

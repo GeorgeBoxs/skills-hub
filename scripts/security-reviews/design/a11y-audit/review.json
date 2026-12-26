@@ -1,0 +1,5 @@
+{
+  "category": "manual",
+  "reason": "Accessibility findings omit source excerpts. Reviewed JSX examples.",
+  "import_sha256": "17123c8624d846ce64a38e078ebce2058b5261dde14e5b11c600b8c7024cf46a"
+}

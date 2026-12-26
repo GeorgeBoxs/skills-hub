@@ -1,0 +1,6 @@
+{
+  "category": "manual",
+  "reason": "Preflight component paths and use exclusive creation. The HTML reference uses sanitized data.",
+  "import_sha256": "80621635d426d21995cec2b8ee01f34457b98fb0a652c21f9a9a66f6f0d5092a",
+  "baseline_sha256": "6ac9926d050a14e7d5e39ab366222fbee95f1436ac3b1a3462d083146c59bd3c"
+}

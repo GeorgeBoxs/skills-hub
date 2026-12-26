@@ -90,7 +90,6 @@ class Severity(str, Enum):
 class Finding:
     file: str
     line: int
-    snippet: str = ""
 
 
 @dataclass
@@ -189,7 +188,6 @@ def grep_files(
                         results.append(Finding(
                             file=relpath,
                             line=lineno,
-                            snippet=line.rstrip()[:120],
                         ))
                         if len(results) >= max_findings:
                             return results
@@ -1068,7 +1066,7 @@ def print_report(all_results: List[Result], stack: Stack, scan_time: float,
             if r.message:
                 print(f"          {dim(r.message)}")
             for f in r.findings[:3]:
-                print(f"          {dim(f.file)}:{f.line}  {dim(f.snippet[:80])}")
+                print(f"          {dim(f.file)}:{f.line}")
         print()
 
     if critical:
@@ -1124,7 +1122,7 @@ def print_json_report(all_results: List[Result], stack: Stack, scan_time: float)
                 "status": r.status.value,
                 "message": r.message,
                 "findings": [
-                    {"file": f.file, "line": f.line, "snippet": f.snippet}
+                    {"file": f.file, "line": f.line}
                     for f in r.findings
                 ],
             }

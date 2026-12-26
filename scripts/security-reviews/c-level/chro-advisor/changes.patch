@@ -1,0 +1,120 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -11,6 +11,11 @@
+   python-tools: hiring_plan_modeler.py, comp_benchmarker.py
+   frameworks: people-strategy, comp-frameworks, org-design
+ ---
++
++## Approval required
++
++Wait for explicit user confirmation before private review or CSV export. Keep individual compensation inside an authorized local workspace. Share only aggregate totals for groups of five or more.
++
+
+ # CHRO Advisor
+
+diff --git a/scripts/comp_benchmarker.py b/scripts/comp_benchmarker.py
+--- a/scripts/comp_benchmarker.py
++++ b/scripts/comp_benchmarker.py
+@@ -272,7 +272,7 @@
+     return "█" * filled + "░" * (width - filled)
+
+
+-def print_report(roster: CompRoster):
++def print_report(roster: CompRoster, *, private=False):
+     WIDTH = 76
+     SEP = "=" * WIDTH
+     sep = "-" * WIDTH
+@@ -288,6 +288,9 @@
+
+     # Summary stats
+     total_emps = len(roster.employees)
++    if total_emps < 5:
++        print("Group too small to report.")
++        return
+     flagged = sum(1 for a in analyses if any(s in ["CRITICAL", "HIGH"] for s, _ in a["flags"]))
+     total_payroll = sum(e.base_salary for e in roster.employees)
+     avg_total_comp = sum(a["total_comp"] for a in analyses) // total_emps if total_emps else 0
+@@ -300,6 +303,9 @@
+     print(f"  Avg total comp:          {fmt(avg_total_comp)}/year")
+     if cr_dist:
+         print(f"  Avg compa-ratio:         {cr_dist['avg_compa_ratio']:.3f}")
++
++    if not private:
++        return
+
+     # Compa-ratio distribution
+     if cr_dist:
+@@ -587,11 +593,16 @@
+   python comp_benchmarker.py --export-json            # Output JSON template
+         """
+     )
++    parser.add_argument("--private", action="store_true", help="Authorized local individual review")
+     parser.add_argument("--config", help="Path to JSON roster file")
+     parser.add_argument("--export-csv", action="store_true", help="Export analysis as CSV")
+     parser.add_argument("--export-json", action="store_true", help="Export sample roster as JSON template")
+     args = parser.parse_args()
+
++    if args.config and args.export_json:
++        parser.error("JSON templates are available for synthetic data only")
++    if args.config and args.export_csv and not args.private:
++        parser.error("CSV requires an approved private review")
+     if args.config:
+         roster = load_roster_from_json(args.config)
+     else:
+@@ -602,11 +613,12 @@
+         print(json.dumps(data, indent=2))
+         return
+
++    for index, employee in enumerate(roster.employees, 1):
++        employee.name = f"Employee-{index}"
+     if args.export_csv:
+         print(export_csv(roster))
+         return
+-
+-    print_report(roster)
++    print_report(roster, private=args.private)
+
+
+ if __name__ == "__main__":
+diff --git a/scripts/hiring_plan_modeler.py b/scripts/hiring_plan_modeler.py
+--- a/scripts/hiring_plan_modeler.py
++++ b/scripts/hiring_plan_modeler.py
+@@ -212,8 +212,8 @@
+         risks.append({
+             "severity": "HIGH",
+             "category": "Financial",
+-            "finding": f"Revenue per employee declining from ${totals['revenue_per_employee_current']:,.0f} to "
+-                       f"${totals['revenue_per_employee_target']:,.0f} — a {((totals['revenue_per_employee_target']/totals['revenue_per_employee_current'])-1)*100:.0f}% drop.",
++            "finding": f"Revenue per employee declining from USD {totals['revenue_per_employee_current']:,.0f} to "
++                       f"USD {totals['revenue_per_employee_target']:,.0f} — a {((totals['revenue_per_employee_target']/totals['revenue_per_employee_current'])-1)*100:.0f}% drop.",
+             "recommendation": "Validate that revenue model supports this headcount. Is target revenue achievable with this team?"
+         })
+
+@@ -224,7 +224,7 @@
+         risks.append({
+             "severity": "MEDIUM",
+             "category": "Prioritization",
+-            "finding": f"{len(low_priority_hires)} 'Low' priority hires consuming ${lp_cost:,.0f} in first-year costs.",
++            "finding": f"{len(low_priority_hires)} 'Low' priority hires consuming USD {lp_cost:,.0f} in first-year costs.",
+             "recommendation": "Consider deferring Low priority hires to preserve runway. Cut these first if budget tightens."
+         })
+
+@@ -243,7 +243,7 @@
+         risks.append({
+             "severity": "LOW",
+             "category": "Cost",
+-            "finding": f"${totals['total_recruiter_fees']:,.0f} in recruiter fees. "
++            "finding": f"USD {totals['total_recruiter_fees']:,.0f} in recruiter fees. "
+                        "Consider whether internal recruiter investment would be cheaper at this hiring volume.",
+             "recommendation": f"Internal recruiter at $120–150K fully loaded pays off at 3–4 hires/year vs. agency fees."
+         })
+@@ -265,7 +265,7 @@
+ # ---------------------------------------------------------------------------
+
+ def fmt(n: int) -> str:
+-    return f"${n:,.0f}"
++    return f"USD {n:,.0f}"
+
+
+ def pct(n: float) -> str:

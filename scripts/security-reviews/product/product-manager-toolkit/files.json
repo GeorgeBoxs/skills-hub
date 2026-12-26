@@ -1,0 +1,10 @@
+{
+  "SKILL.md": "84b66e14f40cb0b572593bedcde2d049d653bb8fa43b1b8c77cac90c4fdd899e",
+  "assets/prd_template.md": "8cca95e7a6d7cbdd75cbad2d7c545fc9651b50ee8ec133f8f288d9b44255f186",
+  "assets/rice_input_template.csv": "e112d1f5b1cfddffeb753cc6209f9c319fca9a353d410d0675a0ef7a3511ed71",
+  "references/frameworks.md": "6ce2eb6a15bc67040d16fdd4bcc0f2ef3c37f384d19b7dcdfa2065c7f4ee324d",
+  "references/input-output-examples.md": "2bd22268392286df74a35a1be774dfd9bb632a0a369e6a90ad1bd1cef32471fe",
+  "references/prd_templates.md": "cd0d50ea82142ad801e2cd5a9c1a7ce88ce024259df7da15923b9d6bf2d3c85d",
+  "scripts/customer_interview_analyzer.py": "4f32fa1057f5ee98149f7c3a3a36ac27e59ce83dc89e661860487f77d3868102",
+  "scripts/rice_prioritizer.py": "9ceb1964ebb949f6aaa7afda9651cd8d4ea1502df2fe58ed9e8cceb080a3f043"
+}

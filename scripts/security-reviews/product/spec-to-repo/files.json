@@ -1,0 +1,6 @@
+{
+  "SKILL.md": "0a4ef6bce29703fb13284e38851236dcdcf39f7a42047715eb393dbb39040e58",
+  "references/spec-parsing-guide.md": "b1dc379337bfcd45f402867f38ae4f29c3046c44df624c815ab81bb4cd02d913",
+  "references/stack-templates.md": "8c810df71bb675f97e41a4ae644204940a1c5ae430220f9a19a48a1212095cc1",
+  "scripts/validate_project.py": "dc821ac02ccb3a724d13c99175027e5d2eba787a6f95d551ca5f44e5f99d078c"
+}

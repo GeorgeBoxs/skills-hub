@@ -8,32 +8,12 @@
       "sha": "40b19f35dbeb989f87fae219f700cbc7af635a61",
       "mappings": [
         {
-          "from": "engineering-team/a11y-audit/skills/a11y-audit",
-          "to": "plugins/design/skills/a11y-audit"
-        },
-        {
           "from": "marketing-skill/skills/aeo",
           "to": "plugins/growth/skills/aeo"
         },
         {
-          "from": "c-level-advisor/skills/agent-protocol",
-          "to": "plugins/c-level/skills/agent-protocol"
-        },
-        {
           "from": "engineering/skills/agent-workflow-designer",
           "to": "plugins/engineering/skills/agent-workflow-designer"
-        },
-        {
-          "from": "marketing-skill/skills/analytics-tracking",
-          "to": "plugins/growth/skills/analytics-tracking"
-        },
-        {
-          "from": "engineering/skills/api-design-reviewer",
-          "to": "plugins/engineering/skills/api-design-reviewer"
-        },
-        {
-          "from": "engineering/skills/api-test-suite-builder",
-          "to": "plugins/engineering/skills/api-test-suite-builder"
         },
         {
           "from": "marketing-skill/skills/app-store-optimization",
@@ -42,10 +22,6 @@
         {
           "from": "product-team/apple-hig-expert/skills/apple-hig-expert",
           "to": "plugins/design/skills/apple-hig-expert"
-        },
-        {
-          "from": "project-management/skills/atlassian-admin",
-          "to": "plugins/pm/skills/atlassian-admin"
         },
         {
           "from": "project-management/skills/atlassian-templates",
@@ -80,10 +56,6 @@
           "to": "plugins/c-level/skills/chief-ai-officer-advisor"
         },
         {
-          "from": "c-level-advisor/skills/chief-customer-officer-advisor",
-          "to": "plugins/c-level/skills/chief-customer-officer-advisor"
-        },
-        {
           "from": "c-level-advisor/skills/chief-data-officer-advisor",
           "to": "plugins/c-level/skills/chief-data-officer-advisor"
         },
@@ -92,16 +64,8 @@
           "to": "plugins/c-level/skills/chief-of-staff"
         },
         {
-          "from": "c-level-advisor/skills/chro-advisor",
-          "to": "plugins/c-level/skills/chro-advisor"
-        },
-        {
           "from": "marketing-skill/skills/churn-prevention",
           "to": "plugins/growth/skills/churn-prevention"
-        },
-        {
-          "from": "engineering/skills/ci-cd-pipeline-builder",
-          "to": "plugins/engineering/skills/ci-cd-pipeline-builder"
         },
         {
           "from": "c-level-advisor/skills/ciso-advisor",
@@ -140,10 +104,6 @@
           "to": "plugins/business/skills/contract-and-proposal-writer"
         },
         {
-          "from": "c-level-advisor/skills/coo-advisor",
-          "to": "plugins/c-level/skills/coo-advisor"
-        },
-        {
           "from": "marketing-skill/skills/copywriting",
           "to": "plugins/landing-cro/skills/copywriting"
         },
@@ -168,28 +128,12 @@
           "to": "plugins/c-level/skills/culture-architect"
         },
         {
-          "from": "business-growth/skills/customer-success-manager",
-          "to": "plugins/business/skills/customer-success-manager"
-        },
-        {
-          "from": "engineering/skills/database-designer",
-          "to": "plugins/engineering/skills/database-designer"
-        },
-        {
           "from": "c-level-advisor/skills/decision-logger",
           "to": "plugins/c-level/skills/decision-logger"
         },
         {
           "from": "marketing-skill/skills/email-sequence",
           "to": "plugins/growth/skills/email-sequence"
-        },
-        {
-          "from": "engineering/skills/env-secrets-manager",
-          "to": "plugins/engineering/skills/env-secrets-manager"
-        },
-        {
-          "from": "engineering-team/skills/epic-design",
-          "to": "plugins/design/skills/epic-design"
         },
         {
           "from": "product-team/skills/experiment-designer",
@@ -212,10 +156,6 @@
           "to": "plugins/c-level/skills/general-counsel-advisor"
         },
         {
-          "from": "engineering/skills/git-worktree-manager",
-          "to": "plugins/engineering/skills/git-worktree-manager"
-        },
-        {
           "from": "c-level-advisor/skills/internal-narrative",
           "to": "plugins/c-level/skills/internal-narrative"
         },
@@ -226,10 +166,6 @@
         {
           "from": "project-management/skills/jira-expert",
           "to": "plugins/pm/skills/jira-expert"
-        },
-        {
-          "from": "product-team/skills/landing-page-generator",
-          "to": "plugins/landing-cro/skills/landing-page-generator"
         },
         {
           "from": "marketing-skill/skills/launch-strategy",
@@ -252,14 +188,6 @@
           "to": "plugins/pm/skills/meeting-analyzer"
         },
         {
-          "from": "engineering/skills/migration-architect",
-          "to": "plugins/engineering/skills/migration-architect"
-        },
-        {
-          "from": "engineering/skills/monorepo-navigator",
-          "to": "plugins/engineering/skills/monorepo-navigator"
-        },
-        {
           "from": "marketing-skill/skills/onboarding-cro",
           "to": "plugins/landing-cro/skills/onboarding-cro"
         },
@@ -272,10 +200,6 @@
           "to": "plugins/landing-cro/skills/page-cro"
         },
         {
-          "from": "engineering/skills/pr-review-expert",
-          "to": "plugins/engineering/skills/pr-review-expert"
-        },
-        {
           "from": "marketing-skill/skills/pricing-strategy",
           "to": "plugins/growth/skills/pricing-strategy"
         },
@@ -286,10 +210,6 @@
         {
           "from": "product-team/skills/product-discovery",
           "to": "plugins/product/skills/product-discovery"
-        },
-        {
-          "from": "product-team/skills/product-manager-toolkit",
-          "to": "plugins/product/skills/product-manager-toolkit"
         },
         {
           "from": "product-team/skills/product-strategist",
@@ -316,14 +236,6 @@
           "to": "plugins/finance/skills/saas-metrics-coach"
         },
         {
-          "from": "product-team/skills/saas-scaffolder",
-          "to": "plugins/product/skills/saas-scaffolder"
-        },
-        {
-          "from": "business-growth/skills/sales-engineer",
-          "to": "plugins/business/skills/sales-engineer"
-        },
-        {
           "from": "c-level-advisor/skills/scenario-war-room",
           "to": "plugins/c-level/skills/scenario-war-room"
         },
@@ -332,32 +244,12 @@
           "to": "plugins/growth/skills/schema-markup"
         },
         {
-          "from": "project-management/skills/scrum-master",
-          "to": "plugins/pm/skills/scrum-master"
-        },
-        {
-          "from": "engineering-team/skills/senior-frontend",
-          "to": "plugins/design/skills/senior-frontend"
-        },
-        {
           "from": "project-management/skills/senior-pm",
           "to": "plugins/pm/skills/senior-pm"
         },
         {
-          "from": "marketing-skill/skills/seo-audit",
-          "to": "plugins/growth/skills/seo-audit"
-        },
-        {
           "from": "marketing-skill/skills/signup-flow-cro",
           "to": "plugins/landing-cro/skills/signup-flow-cro"
-        },
-        {
-          "from": "engineering/skills/spec-driven-workflow",
-          "to": "plugins/engineering/skills/spec-driven-workflow"
-        },
-        {
-          "from": "product-team/skills/spec-to-repo",
-          "to": "plugins/product/skills/spec-to-repo"
         },
         {
           "from": "finance/skills/stock-analysis",
@@ -372,14 +264,6 @@
           "to": "plugins/pm/skills/team-communications"
         },
         {
-          "from": "engineering/skills/tech-debt-tracker",
-          "to": "plugins/engineering/skills/tech-debt-tracker"
-        },
-        {
-          "from": "product-team/skills/ui-design-system",
-          "to": "plugins/design/skills/ui-design-system"
-        },
-        {
           "from": "product-team/skills/ux-researcher-designer",
           "to": "plugins/design/skills/ux-researcher-designer"
         },
@@ -388,16 +272,8 @@
           "to": "plugins/c-level/skills/vpe-advisor"
         },
         {
-          "from": "engineering-team/skills/ai-security",
-          "to": "plugins/security/skills/ai-security"
-        },
-        {
           "from": "engineering-team/skills/cloud-security",
           "to": "plugins/security/skills/cloud-security"
-        },
-        {
-          "from": "engineering-team/skills/incident-commander",
-          "to": "plugins/security/skills/incident-commander"
         },
         {
           "from": "engineering-team/skills/incident-response",
@@ -406,26 +282,6 @@
         {
           "from": "engineering-team/skills/red-team",
           "to": "plugins/security/skills/red-team"
-        },
-        {
-          "from": "engineering-team/skills/security-pen-testing",
-          "to": "plugins/security/skills/security-pen-testing"
-        },
-        {
-          "from": "engineering-team/skills/senior-secops",
-          "to": "plugins/security/skills/senior-secops"
-        },
-        {
-          "from": "engineering-team/skills/senior-security",
-          "to": "plugins/security/skills/senior-security"
-        },
-        {
-          "from": "engineering-team/skills/threat-detection",
-          "to": "plugins/security/skills/threat-detection"
-        },
-        {
-          "from": "engineering/skills/skill-security-auditor",
-          "to": "plugins/security/skills/skill-security-auditor"
         },
         {
           "from": "engineering/skills/agent-regression-evals",
@@ -461,6 +317,387 @@
           "from": "engineering/skills/sql-database-assistant",
           "to": "plugins/engineering/skills/sql-database-assistant",
           "tree": "480f58aeca45ff001a914fc6d26da3d6ae1a18da",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering-team/a11y-audit/skills/a11y-audit",
+          "to": "plugins/design/skills/a11y-audit",
+          "tree": "90ecb176c90151e241a45f6b513acf5cba31418b",
+          "include": [
+            "SKILL.md",
+            "assets",
+            "expected_outputs",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "c-level-advisor/skills/agent-protocol",
+          "to": "plugins/c-level/skills/agent-protocol",
+          "tree": "ec2f2688501948f1eb00d9ba49690b9aa4f7f479",
+          "include": [
+            "SKILL.md",
+            "references"
+          ]
+        },
+        {
+          "from": "marketing-skill/skills/analytics-tracking",
+          "to": "plugins/growth/skills/analytics-tracking",
+          "tree": "d6d0bf093bc6cfd7ff90f640ccf0aa52584c2c58",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering/skills/api-design-reviewer",
+          "to": "plugins/engineering/skills/api-design-reviewer",
+          "tree": "bb4bd111ed6c987cd4e5c6f49f80eaf9fc3f7b70",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering/skills/api-test-suite-builder",
+          "to": "plugins/engineering/skills/api-test-suite-builder",
+          "tree": "0b8bb7341cfd19565a1770d4de90909ae41ffec1",
+          "include": [
+            "SKILL.md",
+            "references"
+          ]
+        },
+        {
+          "from": "project-management/skills/atlassian-admin",
+          "to": "plugins/pm/skills/atlassian-admin",
+          "tree": "982aa7eca2fe56f1d2b4d13d82e928784f861929",
+          "include": [
+            "SKILL.md",
+            "assets",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "c-level-advisor/skills/chief-customer-officer-advisor",
+          "to": "plugins/c-level/skills/chief-customer-officer-advisor",
+          "tree": "d2128570de59581e15bf7e0202e96f45149360cc",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "c-level-advisor/skills/chro-advisor",
+          "to": "plugins/c-level/skills/chro-advisor",
+          "tree": "53cd58c2ad982ecfa57971676062013f40e5a263",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering/skills/ci-cd-pipeline-builder",
+          "to": "plugins/engineering/skills/ci-cd-pipeline-builder",
+          "tree": "6db268d65aa8978f3cd75579f5e7eb9ace79d14d",
+          "include": [
+            "README.md",
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "c-level-advisor/skills/coo-advisor",
+          "to": "plugins/c-level/skills/coo-advisor",
+          "tree": "70b453bc3babba1df3ac1411394b81d593f27281",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "business-growth/skills/customer-success-manager",
+          "to": "plugins/business/skills/customer-success-manager",
+          "tree": "980dd713eb994f4b90673fc511560599a358def4",
+          "include": [
+            "SKILL.md",
+            "assets",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering/skills/database-designer",
+          "to": "plugins/engineering/skills/database-designer",
+          "tree": "d46acda76d3c09b65fc317af3a0d511a8c927be0",
+          "include": [
+            "README.md",
+            "SKILL.md",
+            "assets",
+            "expected_outputs",
+            "index_optimizer.py",
+            "migration_generator.py",
+            "references",
+            "schema_analyzer.py"
+          ]
+        },
+        {
+          "from": "engineering/skills/env-secrets-manager",
+          "to": "plugins/engineering/skills/env-secrets-manager",
+          "tree": "d836197b5886c9bc2c1361b6c99386311d86e475",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering-team/skills/epic-design",
+          "to": "plugins/design/skills/epic-design",
+          "tree": "8c13144471cf5e8edcfb9fd9239a574d9f8d88b9",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering/skills/git-worktree-manager",
+          "to": "plugins/engineering/skills/git-worktree-manager",
+          "tree": "7d442031bfdc87df75995ecac0f859627b701737",
+          "include": [
+            "README.md",
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "product-team/skills/landing-page-generator",
+          "to": "plugins/landing-cro/skills/landing-page-generator",
+          "tree": "8b3998ef79c928bb186b29d6c9ccc657b5a13026",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering/skills/migration-architect",
+          "to": "plugins/engineering/skills/migration-architect",
+          "tree": "30dbfeec298da05415cdf729823658fb8854aaf3",
+          "include": [
+            "README.md",
+            "SKILL.md",
+            "assets",
+            "expected_outputs",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering/skills/monorepo-navigator",
+          "to": "plugins/engineering/skills/monorepo-navigator",
+          "tree": "c6a9a3e9aee344c5694e6ea9e848cd2a5a3d5b02",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering/skills/pr-review-expert",
+          "to": "plugins/engineering/skills/pr-review-expert",
+          "tree": "b644f998c82a3a27c02de8b5da1fb950e968108e",
+          "include": [
+            "SKILL.md"
+          ]
+        },
+        {
+          "from": "product-team/skills/product-manager-toolkit",
+          "to": "plugins/product/skills/product-manager-toolkit",
+          "tree": "7c13a240db00fe035cb421c300ba95497e448da1",
+          "include": [
+            "SKILL.md",
+            "assets",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "product-team/skills/saas-scaffolder",
+          "to": "plugins/product/skills/saas-scaffolder",
+          "tree": "d69d9b09f9ac708300a7b2fc1e8387ddf726f834",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "business-growth/skills/sales-engineer",
+          "to": "plugins/business/skills/sales-engineer",
+          "tree": "920de537a1b5ca8e5af8adf0d6f6c561e7b67ba0",
+          "include": [
+            "SKILL.md",
+            "assets",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "project-management/skills/scrum-master",
+          "to": "plugins/pm/skills/scrum-master",
+          "tree": "b4baf611a4fc42db671517433ba6e17b6e60926f",
+          "include": [
+            "SKILL.md",
+            "assets",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering-team/skills/senior-frontend",
+          "to": "plugins/design/skills/senior-frontend",
+          "tree": "e084c0975815ecdd6a9e9ff8339f80395964b436",
+          "include": [
+            "SKILL.md",
+            "profiles",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "marketing-skill/skills/seo-audit",
+          "to": "plugins/growth/skills/seo-audit",
+          "tree": "bdf611c6d0b28214e33f237cbbef01cfe41834d0",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering/skills/spec-driven-workflow",
+          "to": "plugins/engineering/skills/spec-driven-workflow",
+          "tree": "0b3e72236c3afe7e82cbbc4bc43ff28c3f3597bc",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "product-team/skills/spec-to-repo",
+          "to": "plugins/product/skills/spec-to-repo",
+          "tree": "513660e603de0a194d3cd3adef23b554c3ce1e3c",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering/skills/tech-debt-tracker",
+          "to": "plugins/engineering/skills/tech-debt-tracker",
+          "tree": "bd0ffe90eb97c746e80d853b96f018f02ea1557d",
+          "include": [
+            "README.md",
+            "SKILL.md",
+            "assets",
+            "expected_outputs",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "product-team/skills/ui-design-system",
+          "to": "plugins/design/skills/ui-design-system",
+          "tree": "bd58f0481fe18b48c8b25d28dc425ae63cf499db",
+          "include": [
+            "SKILL.md",
+            "assets",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering-team/skills/ai-security",
+          "to": "plugins/security/skills/ai-security",
+          "tree": "141b952c4a7e836ff7a24f4ee83e855a48876ffc",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering-team/skills/incident-commander",
+          "to": "plugins/security/skills/incident-commander",
+          "tree": "b922888faa8523a550911a3fb8d52692d6322055",
+          "include": [
+            "README.md",
+            "SKILL.md",
+            "assets",
+            "expected_outputs",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering-team/skills/security-pen-testing",
+          "to": "plugins/security/skills/security-pen-testing",
+          "tree": "e7bac563a0c58b213bceeb76406315c62a1c3c87",
+          "include": [
+            "SKILL.md",
+            "references/responsible_disclosure.md",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering-team/skills/senior-secops",
+          "to": "plugins/security/skills/senior-secops",
+          "tree": "f24a9b68e8b7b60f0a3746b8e1f2de971bf80ffc",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering-team/skills/senior-security",
+          "to": "plugins/security/skills/senior-security",
+          "tree": "ce4033ec26fcd340c17c9bcc15c1f763799b388e",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering-team/skills/threat-detection",
+          "to": "plugins/security/skills/threat-detection",
+          "tree": "0dd78583da06f17a36e11bb3f8d2873ed7bb15d7",
+          "include": [
+            "SKILL.md",
+            "references",
+            "scripts"
+          ]
+        },
+        {
+          "from": "engineering/skills/skill-security-auditor",
+          "to": "plugins/security/skills/skill-security-auditor",
+          "tree": "363fb273c1d2b4330c91c5f472e89b622089c807",
           "include": [
             "SKILL.md",
             "references",
