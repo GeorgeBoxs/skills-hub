@@ -827,7 +827,7 @@
       "name": "gamedev-skills-awesome-gamedev-agent-skills",
       "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills.git",
       "branch": "main",
-      "sha": "2edd54a2af7234030770e862b155057df79988be",
+      "sha": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
       "mappings": [],
       "discovery_root": "skills",
       "reviewed_imports": [
@@ -840,7 +840,8 @@
             "references",
             "assets",
             "agents"
-          ]
+          ],
+          "pending": "2f56e98cde4d704c320e1dbe4a42c3512fe2b358"
         },
         {
           "from": "skills/disciplines/performance-optimization",
